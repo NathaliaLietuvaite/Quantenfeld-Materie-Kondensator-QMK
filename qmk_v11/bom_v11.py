@@ -1,13 +1,13 @@
 """
 qmk_v11/bom_v11.py
 
-Two-Tier Reproducible Laboratory Bill of Materials (`REGISTER_D`) for QMK-RVC-V11:
+Two-Tier Reproducible Laboratory Bill of Materials (`REGISTER_D`, Net Catalog Pricing) for QMK-RVC-V11:
   - Tier A (`MINIMAL_BENCHTOP`): Pure `1550 nm` telecom-wavelength fiber Mach-Zehnder +
-    LiNbO3 electro-optic phase-lock & CoolGaN ODOS cutoff rig (EUR 4,500, realistic
-    closed-loop round-trip latency 210.0 ns = 238.1x faster than T2* = 50 us).
+    Thorlabs LN53S-FC LiNbO3 electro-optic phase-lock & CoolGaN ODOS cutoff rig (EUR 8,450
+    net retail catalog price, realistic closed-loop latency 210.0 ns = 238.1x faster than T2*).
   - Tier B (`SERIOUS_INSTITUTIONAL`): Research-grade ZCU208 RFSoC + high-Q DBR microcavity
     (room-temp CsPbBr3 / 99.999% 12C NV-Diamond [532 nm + 2.87 GHz MW], or cryo GaAs)
-    testbed (EUR 116,500, realistic closed-loop latency 90.0 ns = 555.6x faster than T2*).
+    testbed (EUR 116,500 net, realistic closed-loop latency 90.0 ns = 555.6x faster than T2*).
 
 Zero unobtainable or speculative components — every item maps to commercially cataloged
 quantum-optics, RF, and FPGA hardware with realistic converter/FIFO latencies.
@@ -42,45 +42,45 @@ class BomItem:
 TIER_A_MINIMAL_ITEMS: Tuple[BomItem, ...] = (
     BomItem(
         subsystem="FPGA + Dual ADC/DAC Pipeline & Analog Frontend",
-        reference_part="Red Pitaya STEMlab 125-14 (Zynq-7010, 2x 125 MS/s 14-bit ADC/DAC, flashes qmk_v11 RTL)",
+        reference_part="Red Pitaya STEMlab 125-14 Starter Kit (Gen 2, Zynq-7010, 2x 125 MS/s 14-bit)",
         qty=1,
-        unit_cost_eur=590,
+        unit_cost_eur=760,
         latency_contribution_ns=185.0,
     ),
     BomItem(
         subsystem="1550 nm Coherent Optical Interferometer Plant",
-        reference_part="1550 nm Narrow-Linewidth DFB Laser + thermally shielded Fiber Mach-Zehnder Interferometer",
+        reference_part="1550 nm Narrow-Linewidth Butterfly DFB Laser + LD/TEC Driver + PM Fiber MZI",
         qty=1,
-        unit_cost_eur=1180,
+        unit_cost_eur=1650,
         latency_contribution_ns=0.0,
     ),
     BomItem(
-        subsystem="1550 nm LiNbO3 Electro-Optic Phase Modulator (EOM)",
-        reference_part="Commercial 1550 nm LiNbO3 Waveguide Phase Modulator (e.g. Thorlabs LN53S-FC) + RF Driver",
+        subsystem="1550 nm LiNbO3 Electro-Optic Phase Modulator + RF Driver",
+        reference_part="Thorlabs LN53S-FC (10 GHz 1550 nm LiNbO3 Phase Modulator) + Wideband RF Driver",
         qty=1,
-        unit_cost_eur=1240,
+        unit_cost_eur=3550,
         latency_contribution_ns=10.0,
     ),
     BomItem(
         subsystem="1550 nm Balanced Homodyne Photoreceiver",
-        reference_part="Thorlabs PDB450C (150 MHz Balanced InGaAs Photodetector, 800-1700 nm)",
+        reference_part="Thorlabs PDB450C (150 MHz Switchable-Gain Balanced InGaAs Receiver, 800-1700 nm)",
         qty=1,
-        unit_cost_eur=920,
+        unit_cost_eur=1850,
         latency_contribution_ns=12.0,
     ),
     BomItem(
         subsystem="Parallel Asynchronous ODOS Hardware Cutoff",
         reference_part="Infineon CoolGaN / GaN Systems Half-Bridge Fast Laser/Drive Rail Interlock",
         qty=1,
-        unit_cost_eur=220,
+        unit_cost_eur=240,
         latency_contribution_ns=0.0,
         parallel_cutoff_ns=9.0,
     ),
     BomItem(
         subsystem="RF Shielding, SMA Coax & Damped Benchtop Baseplate",
-        reference_part="RF Shielded Enclosure, Phase-Matched SMA Coax, Passive Damped Breadboard",
+        reference_part="RF Shielded Enclosure, Phase-Matched SMA Coax, Optical Breadboard",
         qty=1,
-        unit_cost_eur=350,
+        unit_cost_eur=400,
         latency_contribution_ns=3.0,
     ),
 )

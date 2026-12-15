@@ -172,7 +172,8 @@ class TestQmkV11Suite(unittest.TestCase):
         boms = evaluate_two_tier_bom()
         tier_a = boms["TIER_A_MINIMAL_BENCHTOP"]
         tier_b = boms["TIER_B_SERIOUS_INSTITUTIONAL"]
-        self.assertEqual(tier_a["total_cost_eur"], 4500)
+        self.assertEqual(tier_a["total_cost_eur"], 8450)
+        self.assertLess(int(tier_a["total_cost_eur"]), 10000)
         self.assertAlmostEqual(float(tier_a["closed_loop_latency_ns"]), 210.0, places=1)
         self.assertGreater(float(tier_a["t2_star_oversampling_ratio"]), 225.0)
         self.assertTrue(bool(tier_a["sub_decoherence_verified"]))

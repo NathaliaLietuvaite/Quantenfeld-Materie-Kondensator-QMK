@@ -132,7 +132,7 @@
       "closed_loop_latency_ns": 210.0,
       "sub_decoherence_verified": true,
       "t2_star_oversampling_ratio": 238.0952380952381,
-      "total_cost_eur": 4500
+      "total_cost_eur": 8450
     },
     "TIER_B_SERIOUS_INSTITUTIONAL": {
       "closed_loop_latency_ns": 90.0,

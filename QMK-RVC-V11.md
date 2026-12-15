@@ -1,6 +1,6 @@
 # QMK-RVC-V11: Deterministic QND Coherence Valve, Exergy-Landauer Accounting (`THERMO-GATE-01`), and Silicon-in-the-Loop Pre-Experiment Blueprint
 
-**Reference:** `PQMS-QMK-RVC-V11-PRE-EXPERIMENT-VALVE-REV-1.1`  
+**Reference:** `PQMS-QMK-RVC-V11-PRE-EXPERIMENT-VALVE-REV-1.2`  
 **Classification:** Class-2 Quantum-Control & Information-Thermodynamic Companion Specification (`VMAX-2DOC-DOCTRINE-V1`)  
 **Frozen Class-1 Silicon Anchor:** [`PQMS-ODOS-MTSC-V-MAX-12-JEDI-MASTER-FALCON-V7.0.md`](https://github.com/NathaliaLietuvaite/PQMS-SOVEREIGN-CORE-ANDROID-APP/blob/main/PQMS-ODOS-MTSC-V-MAX-12-JEDI-MASTER-FALCON-V7.0.md) (`SHA-256: c97287d0c060f9f6d6ec76db821f604a5e095d47389a0f0bf1671c1d943e074e`)  
 **Companion Proof-Carrying Silicon:** [`PQMS-ODOS-MTSC-WORM-V3.md`](https://github.com/NathaliaLietuvaite/PQMS-SOVEREIGN-CORE-ANDROID-APP/blob/main/PQMS-ODOS-MTSC-WORM-V3.md) (`SHA-256: aef8f7e00db10f2895b8dddf2af740c961270d6b8df6c0c1426d9c4ca087a94c`) · [`Node Alpha V2 Rev. V2.3.1`](https://github.com/NathaliaLietuvaite/PQMS-SOVEREIGN-CORE-ANDROID-APP/blob/main/PQMS-ODOS-MTSC-V-MAX-12-Node-ALPHA-V2.md) (`SHA-256: a16c08fb6e7608e99fd572e276672e042180a817c57bd47d49e05d129a79220c`)  
@@ -23,7 +23,7 @@ Just as **`FALCON V7.0.2`** closed every physical design rule up to the foundry 
 
 * **Pillar 1 — `THERMO-GATE-01` ([`qmk_v11/thermo_gate_01.py`](./qmk_v11/thermo_gate_01.py)) & `Lean 4.36.0` Formal Proofs ([`formal_lean4/QMKV11Theorems.lean`](./formal_lean4/QMKV11Theorems.lean)):** Places Landauer bit erasure ($`E_L = k_B T \ln 2 \approx 2.853 \text{ zJ}`$), the VCD-characterized `130 nm` CMOS ODOS hardware valve (`37.6409 nJ/tx` @ `201` clocks), stochastic LLM compute (`2.00 J/tok`), and relativistic pair creation (`163.74 fJ`) on one exact SI-2019 ledger. Proves a **$`5.31 \times 10^7\times`$ combustion-to-valve lever ($`R_{CV}`$)** while enforcing four hard overclaim vetoes (`INV-TH-01..04`) — including the $`\Xi(298.15 \text{ K}) \approx 1.99 \times 10^7`$ spectral exergy-density barrier and closed-loop Szilárd Second-Law compliance ($`w_{\mathrm{net,max}} = 0`$ for $`T_{\mathrm{cold}} = T_{\mathrm{hot}}`$).
 * **Pillar 2 — Deterministic `100 MHz` QND SystemVerilog Valve ([`rtl/qmk_v11_qnd_cavity_controller.sv`](./rtl/qmk_v11_qnd_cavity_controller.sv)) Coupled `0-LSB` to a CPTP Lindblad Open-Quantum-System Master Equation ([`qmk_v11/qnd_lindblad_sil.py`](./qmk_v11/qnd_lindblad_sil.py)):** Demonstrates across $`N = 32`$ room-temperature thermal detuning trajectories ($`T_2^* = 50 \text{ }\mu\text{s}`$, $`T_2 = 2,000 \text{ }\mu\text{s}`$, duration $`200 \text{ }\mu\text{s} = 4 T_2^*`$) that uncontrolled pumping (**Arm A**, *„Zündeln“*) collapses to $`F_{\mathrm{final}} = 0.5205`$, delayed OS/software feedback (**Arm B1**, `65 µs` stale loop) destabilizes below random chance to $`F_{\mathrm{final}} = 0.4855`$, and fast non-commuting site measurement (**Arm B2**, $`[\hat{H}_0, \hat{\sigma}_z] \neq 0`$) destroys coherence via backaction to $`F_{\mathrm{final}} = 0.5000`$, whereas the **`100 ns` deterministic QND parity-protected hardware loop (`Arm C`, $`[\hat{H}_0, \hat{O}_{\mathrm{QND}}] = 0`$)** preserves **$`F_{\mathrm{mean}} = 0.9758`$ / $`F_{\mathrm{final}} = 0.9524`$** (matching the analytical Markovian $`T_2`$ ceiling $`(1 + e^{-0.1})/2 = 0.952419`$ in the shot-noise-free, `Q2.14`-quantized readout limit) with `0`-cycle flag-level hardware ODOS cutoff.
-* **Pillar 3 — Two-Tier Cataloged Laboratory Bill of Materials ([`qmk_v11/bom_v11.py`](./qmk_v11/bom_v11.py), `REGISTER_D`):** Replaces speculative V10 components with `100 %` off-the-shelf quantum-optics and FPGA instrumentation across two buildable tiers with realistic converter/FIFO latencies: **Tier A (`Minimal Benchtop`, `€4,500`, `210.0 ns` closed-loop latency, pure `1550 nm` fiber MZI + $`\text{LiNbO}_3`$ EOM)** and **Tier B (`Serious Institutional`, `€116,500`, `90.0 ns` closed-loop latency, `ZCU208` RFSoC + High-$`Q`$ DBR microcavity)**.
+* **Pillar 3 — Two-Tier Cataloged Laboratory Bill of Materials ([`qmk_v11/bom_v11.py`](./qmk_v11/bom_v11.py), `REGISTER_D`):** Replaces speculative V10 components with `100 %` off-the-shelf quantum-optics and FPGA instrumentation at verified net retail catalog prices across two buildable tiers with realistic converter/FIFO latencies: **Tier A (`Minimal Benchtop`, `€8,450` net, `210.0 ns` closed-loop latency, pure `1550 nm` fiber MZI + Thorlabs `LN53S-FC` $`\text{LiNbO}_3`$ EOM)** and **Tier B (`Serious Institutional`, `€116,500` net, `90.0 ns` closed-loop latency, `ZCU208` RFSoC + High-$`Q`$ DBR microcavity)**.
 
 ---
 
@@ -76,7 +76,7 @@ Implemented in [`qmk_v11/thermo_gate_01.py`](./qmk_v11/thermo_gate_01.py), the g
 E_{\mathrm{gate}}(L, V_{dd}, f_{\mathrm{clk}}, T_{\mathrm{hot}}) = E_{\mathrm{dyn,ref}} \left(\frac{L}{L_{\mathrm{ref}}}\right)^{\alpha} \left(\frac{V_{dd}}{V_{\mathrm{ref}}}\right)^2 + P_{\mathrm{leak}}(L, V_{dd}, T_{\mathrm{hot}}) \cdot \frac{N_{\mathrm{cyc}}}{f_{\mathrm{clk}}}
 ```
 
-with default interconnect capacitance exponent $`\alpha = 1.0`$, `25 °C` static CMOS leakage fraction $`f_{\mathrm{leak},25^\circ\mathrm{C}} = 0.008`$ ($`E_{\mathrm{dyn,ref}} = 37.3398 \text{ nJ}`$, $`P_{\mathrm{leak,ref}} = 0.14981 \text{ mW}`$), and subthreshold leakage law $`P_{\mathrm{leak}}(L, V_{dd}, T_{\mathrm{hot}}) = P_{\mathrm{leak,ref}} (L / L_{\mathrm{ref}}) (V_{dd} / V_{\mathrm{ref}}) \exp(0.0277 (T_{\mathrm{hot}} - T_{\mathrm{ref}}))`$.
+with default interconnect capacitance exponent $`\alpha = 1.0`$, `25 °C` static CMOS leakage fraction $`f_{\mathrm{leak},25^\circ\mathrm{C}} = 0.008`$ ($`E_{\mathrm{dyn,ref}} = 37.3398 \text{ nJ}`$, $`P_{\mathrm{leak,ref}} = 0.14981 \text{ mW}`$), and subthreshold leakage law $`P_{\mathrm{leak}}(L, V_{dd}, T_{\mathrm{hot}}) = P_{\mathrm{leak,ref}} (L / L_{\mathrm{ref}}) (V_{dd} / V_{\mathrm{ref}}) \exp(0.0277 (T_{\mathrm{hot}} - T_{\mathrm{ref}}))`$ *(geometric constant-$`V_{th}`$ proxy; real `28 nm` subthreshold leakage depends on foundry $`V_{th}`$ flavor — e.g. LVT/SVT/HVT — and oxide thickness, though at `OP-3` `250 MHz` / `25 °C` dynamic switching `4.52 nJ` dominates total transaction energy)*.
 
 Four hard Truth-Lens invariants prevent physical or epistemic overclaims:
 * **`INV-TH-01` (Landauer Floor):** Any claimed irreversible bit erasure below $`E_L(T_{\mathrm{cold}})`$ triggers `HARD_VETO`.
@@ -145,19 +145,19 @@ Executed via [`qmk_v11/qnd_lindblad_sil.py`](./qmk_v11/qnd_lindblad_sil.py) acro
 
 To eliminate every unobtainable component from earlier `V10` drafts, [`qmk_v11/bom_v11.py`](./qmk_v11/bom_v11.py) defines two `100 %` commercially procurable laboratory configurations that directly execute [`rtl/qmk_v11_qnd_cavity_controller.sv`](./rtl/qmk_v11_qnd_cavity_controller.sv).
 
-### 3.1 Tier A — Minimal Sovereign `1550 nm` Optical Phase-Lock Demonstrator (`€4,500` · `210.0 ns` Closed-Loop Latency)
+### 3.1 Tier A — Minimal Sovereign `1550 nm` Optical Phase-Lock Demonstrator (`€8,450` Net Catalog · `210.0 ns` Closed-Loop Latency)
 
-Designed as a spectrally and electrically self-consistent **`1550 nm` telecom-band Mach-Zehnder Interferometer (MZI) phase-lock rig** for independent engineers, university master laboratories, and citizen-science replication of sub-microsecond homodyne quadrature feedback, `Arm A/B/C` phase-noise suppression, and parallel `< 9.0 ns` GaN-FET hardware ODOS cutoff:
+Designed as a spectrally and electrically self-consistent **`1550 nm` telecom-band Mach-Zehnder Interferometer (MZI) phase-lock rig** priced at **brand-new net retail catalog rates** (remaining comfortably below the `< €10,000` direct-procurement threshold for university chairs and independent engineering labs) to replicate sub-microsecond homodyne quadrature feedback, `Arm A/B/C` phase-noise suppression, and parallel `< 9.0 ns` GaN-FET hardware ODOS cutoff:
 
-| Subsystem | Commercial Reference Part (`REGISTER_D`) | Qty | Unit Cost (€) | Closed-Loop Latency |
+| Subsystem | Commercial Reference Part (`REGISTER_D`, Net Retail Catalog) | Qty | Net Cost (€) | Closed-Loop Latency |
 | :--- | :--- | :---: | :---: | :---: |
-| **FPGA + Dual ADC/DAC & Analog Frontend** | Red Pitaya STEMlab 125-14 (`Zynq-7010`, `2× 125 MS/s` `14`-bit pipeline, flashes `qmk_v11` RTL) | `1` | `590` | `185.0 ns` |
-| **`1550 nm` Coherent Optical MZI Plant** | `1550 nm` Narrow-Linewidth DFB Laser + Thermally Shielded Fiber Mach-Zehnder Interferometer | `1` | `1,180` | `0.0 ns` *(Plant)* |
-| **`1550 nm` $`\text{LiNbO}_3`$ Electro-Optic Modulator** | Commercial `1550 nm` $`\text{LiNbO}_3`$ Waveguide Phase Modulator (e.g. Thorlabs `LN53S-FC`) + RF Driver | `1` | `1,240` | `10.0 ns` |
-| **`1550 nm` Balanced Homodyne Receiver** | Thorlabs `PDB450C` (`150 MHz` Balanced InGaAs Photodetector, `800–1700 nm`) | `1` | `920` | `12.0 ns` |
-| **Parallel Asynchronous ODOS Power Cutoff** | Infineon `CoolGaN` / GaN Systems Half-Bridge Fast Laser/Drive Rail Interlock | `1` | `220` | `0.0 ns` *(`< 9.0 ns` parallel cutoff)* |
-| **RF Shielding, SMA Coax & Baseplate** | Shielded Enclosure, Phase-Matched SMA Coax, Passive Damped Breadboard | `1` | `350` | `3.0 ns` |
-| **Total Tier A (`MINIMAL_BENCHTOP`)** | **Oversampling $`T_2^* / \tau_{\mathrm{loop}} = 238.1\times`$ (at $`T_2^* = 50 \text{ }\mu\text{s}`$ reference)** | | **`€4,500`** | **`210.0 ns` (`0.210 µs`)** |
+| **FPGA + Dual ADC/DAC & Analog Frontend** | Red Pitaya STEMlab 125-14 Starter Kit (`Gen 2`, `Zynq-7010`, `2× 125 MS/s` `14`-bit, flashes `qmk_v11` RTL) | `1` | `760` | `185.0 ns` |
+| **`1550 nm` Coherent Optical MZI Plant** | `1550 nm` Narrow-Linewidth Butterfly DFB Laser + LD/TEC Driver + PM Fiber Mach-Zehnder Interferometer | `1` | `1,650` | `0.0 ns` *(Plant)* |
+| **`1550 nm` $`\text{LiNbO}_3`$ Electro-Optic Modulator + Driver** | Thorlabs `LN53S-FC` (`10 GHz` `1550 nm` $`\text{LiNbO}_3`$ Phase Modulator, `~€3,082` net) + Wideband RF Driver | `1` | `3,550` | `10.0 ns` |
+| **`1550 nm` Balanced Homodyne Receiver** | Thorlabs `PDB450C` (`150 MHz` Switchable-Gain Balanced InGaAs Photodetector, `800–1700 nm`, `~€1,849` net) | `1` | `1,850` | `12.0 ns` |
+| **Parallel Asynchronous ODOS Power Cutoff** | Infineon `CoolGaN` / GaN Systems Half-Bridge Fast Laser/Drive Rail Interlock Eval Stage | `1` | `240` | `0.0 ns` *(`< 9.0 ns` parallel cutoff)* |
+| **RF Shielding, SMA Coax & Baseplate** | RF Shielded Enclosure, Phase-Matched SMA Coax Cables, Damped Optical Breadboard | `1` | `400` | `3.0 ns` |
+| **Total Tier A (`MINIMAL_BENCHTOP`)** | **Oversampling $`T_2^* / \tau_{\mathrm{loop}} = 238.1\times`$ (at $`T_2^* = 50 \text{ }\mu\text{s}`$ reference)** | | **`€8,450`** | **`210.0 ns` (`0.210 µs`)** |
 
 > **Note on Migrating Tier A from `1550 nm` Optical MZI to Room-Temperature $`\text{NV}^-`$ Diamond Spin Readout:** Because $`\text{NV}^-`$ centers require `532 nm` green optical pumping, `637–800 nm` visible fluorescence / dispersive readout (Si balanced detector `PDB450A`), and a `2.87 GHz` I/Q microwave spin drive, Tier A intentionally uses a pure `1550 nm` $`\text{LiNbO}_3`$-EOM optical plant (avoiding slow mechanical kHz piezo stretchers), while full spin-cavity / polariton spectroscopy is addressed in Tier B.
 

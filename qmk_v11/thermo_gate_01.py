@@ -112,7 +112,7 @@ def _compute_gate_energy_split(params: ThermoGateParams) -> Tuple[float, float]:
     volt_scale = (params.vdd_v / ANCHOR_VDD_V) ** 2
     e_dyn = e_dyn_ref * geom_scale * volt_scale
 
-    # Subthreshold leakage scales with effective gate width (L / L_ref), Vdd, and exp(0.0277 * dT)
+    # Geometric constant-Vth proxy (L / L_ref) — real deep-submicron leakage depends on Vth flavor
     temp_exp = math.exp(0.0277 * (params.t_hot_k - ANCHOR_TEMP_K))
     width_scale = params.node_nm / ANCHOR_NODE_NM
     p_leak_w = p_leak_ref_w * width_scale * (params.vdd_v / ANCHOR_VDD_V) * temp_exp
