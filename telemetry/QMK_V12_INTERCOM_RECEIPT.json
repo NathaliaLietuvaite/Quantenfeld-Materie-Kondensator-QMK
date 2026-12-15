@@ -1,0 +1,97 @@
+{
+  "date": "2026-12-15",
+  "huelga_n_opt_at_50us": 40.0,
+  "lean4_v12_formal_proofs": {
+    "lean_compiled": true,
+    "lean_sha256": "31f7c8989d9c8a08d5625965650f680e399f624718b440657a32ffa8a9ed2e0a",
+    "passed": true,
+    "zero_sorry": true
+  },
+  "n_twin_heisenberg_scaling": {
+    "N_01": {
+      "classical_sql_fisher": 0.951229424500714,
+      "common_mode_rejection_db": 0.0,
+      "echo_chamber_fisher": 0.951229424500714,
+      "n_twins": 1,
+      "open_loop_ghz_eff_qfi": 0.13010275447382197,
+      "open_loop_ghz_fidelity": 0.680348797108424,
+      "qnd_intercom_eff_qfi": 0.9512291854429403,
+      "qnd_intercom_ghz_fidelity": 0.9876548947367749,
+      "quantum_gain_over_sql": 0.9999997486854721,
+      "t_int_us": 50.0
+    },
+    "N_02": {
+      "classical_sql_fisher": 1.902458849001428,
+      "common_mode_rejection_db": 84.28839878591464,
+      "echo_chamber_fisher": 0.951229424500714,
+      "n_twins": 2,
+      "open_loop_ghz_eff_qfi": 0.05117438155305216,
+      "open_loop_ghz_fidelity": 0.5565543883979462,
+      "qnd_intercom_eff_qfi": 3.619345692767662,
+      "qnd_intercom_ghz_fidelity": 0.9756144507875879,
+      "quantum_gain_over_sql": 1.90245675729985,
+      "t_int_us": 50.0
+    },
+    "N_04": {
+      "classical_sql_fisher": 3.804917698002856,
+      "common_mode_rejection_db": 84.28839878591464,
+      "echo_chamber_fisher": 0.951229424500714,
+      "n_twins": 4,
+      "open_loop_ghz_eff_qfi": 0.0,
+      "open_loop_ghz_fidelity": 0.5,
+      "qnd_intercom_eff_qfi": 13.099638455342987,
+      "qnd_intercom_ghz_fidelity": 0.9524177835416443,
+      "quantum_gain_over_sql": 3.442817820269487,
+      "t_int_us": 50.0
+    },
+    "N_08": {
+      "classical_sql_fisher": 7.609835396005712,
+      "common_mode_rejection_db": 84.28839878591464,
+      "echo_chamber_fisher": 0.951229424500714,
+      "n_twins": 8,
+      "open_loop_ghz_eff_qfi": 0.18804496744430874,
+      "open_loop_ghz_fidelity": 0.5271025949694735,
+      "qnd_intercom_eff_qfi": 42.89979942550726,
+      "qnd_intercom_ghz_fidelity": 0.9093621153769456,
+      "quantum_gain_over_sql": 5.637414897045568,
+      "t_int_us": 50.0
+    },
+    "N_12": {
+      "classical_sql_fisher": 11.414753094008567,
+      "common_mode_rejection_db": 84.28839878591464,
+      "echo_chamber_fisher": 0.951229424500714,
+      "n_twins": 12,
+      "open_loop_ghz_eff_qfi": 0.0,
+      "open_loop_ghz_fidelity": 0.5,
+      "qnd_intercom_eff_qfi": 79.02612255956159,
+      "qnd_intercom_ghz_fidelity": 0.8704026585267488,
+      "quantum_gain_over_sql": 6.92315654212803,
+      "t_int_us": 50.0
+    }
+  },
+  "passed": true,
+  "rtl_v12_n_twin_intercom": {
+    "icarus_tb_pass": true,
+    "passed": true,
+    "rtl_sha256": "6453d38a1c61d853533614b604ae1947612e76d398a4ecc1bd9234265c2659d5",
+    "verilator_wall_clean": true
+  },
+  "schema": "PQMS-QMK-RVC-V12-N-TWIN-INTERCOM-RECEIPT-V1",
+  "signature_mode": "HYBRID_ECDSA_P256_ML-DSA-65",
+  "v12_intercom_bom_summary": {
+    "TIER_A2_DUAL_TWIN_GRADIOMETER": {
+      "closed_loop_latency_ns": 220.0,
+      "n_twins": 2,
+      "sub_decoherence_verified": true,
+      "t2_star_oversampling_ratio": 113.63636363636364,
+      "total_cost_eur": 14800
+    },
+    "TIER_B12_FALCON_12_TWIN_ARRAY": {
+      "closed_loop_latency_ns": 95.0,
+      "n_twins": 12,
+      "sub_decoherence_verified": true,
+      "t2_star_oversampling_ratio": 43.85964912280702,
+      "total_cost_eur": 192000
+    }
+  }
+}

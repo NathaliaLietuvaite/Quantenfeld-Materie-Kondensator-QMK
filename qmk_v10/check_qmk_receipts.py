@@ -2,17 +2,19 @@
 """
 qmk_v10/check_qmk_receipts.py
 
-Independent Forensic Verifier for `Quantenfeld-Materie-Kondensator-QMK` (V10 + V11):
+Independent Forensic Verifier for `Quantenfeld-Materie-Kondensator-QMK` (V10 + V11 + V12):
 1. Verifies `OP02` AST quality (`0` semicolons, `0` tabs, `max McCabe CC <= 6`) across
-   all modules in `qmk_v10/` and `qmk_v11/`.
+   all 20 modules in `qmk_v10/`, `qmk_v11/`, and `qmk_v12/`.
 2. Verifies `bridge/ACE_SYNC_LEDGER.json` Class-1 `FALCON V7.0.2` (`c97287d0...`) parity
    and colocated sibling repository cryptographic hashes (`WORM-V3`, `Node Alpha V2`).
-3. Executes `Verilator --lint-only -Wall` (`0` warnings) and `Icarus Verilog -g2012` (`11/11` TB)
-   across `rtl/qmk_v10_voxel_synthesizer.sv` and `rtl/qmk_v11_qnd_cavity_controller.sv`.
-4. Verifies `formal_lean4/QMKV11Theorems.lean` (`5/5` theorems, `0 sorry`) under `Lean 4.36.0`.
+3. Executes `Verilator --lint-only -Wall` (`0` warnings) and `Icarus Verilog -g2012` (`18/18` TB)
+   across V10 (`5/5`), V11 (`6/6`), and V12 (`7/7`) SystemVerilog hardware modules.
+4. Verifies `formal_lean4/QMKV11Theorems.lean` (`5/5`) and `formal_lean4/QMKV12Theorems.lean`
+   (`6/6`, total `11/11` theorems, `0 sorry`) under `Lean 4.36.0`.
 5. Audits all active Markdown manuscripts via `tools/github_math_guard.py` (`PASS`).
-6. Writes `telemetry/QMK_BASELINE_FALCON_V702_RECEIPT.json` and
-   `telemetry/QMK_V11_PRE_EXPERIMENT_RECEIPT.json` (`< 20 KB`), and seals `SHA256SUMS.txt`.
+6. Writes `telemetry/QMK_BASELINE_FALCON_V702_RECEIPT.json`,
+   `telemetry/QMK_V11_PRE_EXPERIMENT_RECEIPT.json`, and
+   `telemetry/QMK_V12_INTERCOM_RECEIPT.json` (`< 20 KB`), and seals `SHA256SUMS.txt` (`46` files).
 
 OP02-AST-clean: 0 semicolons, 0 tabs, flat functions (max McCabe CC <= 5).
 """
@@ -39,11 +41,17 @@ from qmk_v10.voxel_l2_manifold import QMKVoxelManifold
 from qmk_v11.bom_v11 import evaluate_two_tier_bom
 from qmk_v11.qnd_lindblad_sil import run_four_arm_qnd_benchmark
 from qmk_v11.thermo_gate_01 import canonical_operating_points
+from qmk_v12.bom_v12 import evaluate_v12_intercom_bom
+from qmk_v12.twin_intercom_sil import (
+    huelga_optimal_twin_count,
+    run_n_twin_heisenberg_benchmark,
+)
 
 MAX_RECEIPT_BYTES = 20480
 
 ACTIVE_MARKDOWN_RELS: List[str] = [
     "README.md",
+    "QMK-RVC-V12.md",
     "QMK-RVC-V11.md",
     "QMK-RVC-V10.md",
     "2025/README.md",
@@ -55,6 +63,7 @@ ACTIVE_MARKDOWN_RELS: List[str] = [
 SEALED_ARTIFACT_RELS: List[str] = [
     "LICENSE.txt",
     "README.md",
+    "QMK-RVC-V12.md",
     "QMK-RVC-V11.md",
     "QMK-RVC-V10.md",
     "docs/figures/QMK-RVC-V11-PRE-EXPERIMENT-BLUEPRINT.jpg",
@@ -65,9 +74,12 @@ SEALED_ARTIFACT_RELS: List[str] = [
     "rtl/tb_qmk_v10_voxel_synthesizer.sv",
     "rtl/qmk_v11_qnd_cavity_controller.sv",
     "rtl/tb_qmk_v11_qnd_cavity_controller.sv",
+    "rtl/qmk_v12_n_twin_intercom.sv",
+    "rtl/tb_qmk_v12_n_twin_intercom.sv",
     "formal_lean4/lean-toolchain",
     "formal_lean4/README.md",
     "formal_lean4/QMKV11Theorems.lean",
+    "formal_lean4/QMKV12Theorems.lean",
     "qmk_v10/__init__.py",
     "qmk_v10/substrate_anchors.py",
     "qmk_v10/q2_30_interlock.py",
@@ -82,12 +94,19 @@ SEALED_ARTIFACT_RELS: List[str] = [
     "qmk_v11/bom_v11.py",
     "qmk_v11/tests/__init__.py",
     "qmk_v11/tests/test_qmk_v11_suite.py",
+    "qmk_v12/__init__.py",
+    "qmk_v12/twin_intercom_sil.py",
+    "qmk_v12/renormalization_transducer.py",
+    "qmk_v12/bom_v12.py",
+    "qmk_v12/tests/__init__.py",
+    "qmk_v12/tests/test_qmk_v12_suite.py",
     "tools/github_math_guard.py",
     "bridge/ACE_SYNC_LEDGER.json",
     "bridge/FOUR_REPO_SYNC_POLICY.md",
     "telemetry/QMK_V10_COREWARE_BRIDGE_REPORT.json",
     "telemetry/QMK_BASELINE_FALCON_V702_RECEIPT.json",
     "telemetry/QMK_V11_PRE_EXPERIMENT_RECEIPT.json",
+    "telemetry/QMK_V12_INTERCOM_RECEIPT.json",
 ]
 
 
@@ -127,10 +146,11 @@ def _branch_weight(node: ast.AST) -> int:
 
 def audit_py_file_op02(py_path: Path) -> Dict[str, object]:
     """Audit one Python file for `0` semicolons, `0` tabs, and `max McCabe CC <= 6`."""
-    raw = py_path.read_text(encoding="utf-8")
+    resolved = py_path.resolve()
+    raw = resolved.read_text(encoding="utf-8")
     tabs = raw.count("\t")
     semis = raw.count(chr(59))
-    tree = ast.parse(raw, filename=str(py_path))
+    tree = ast.parse(raw, filename=str(resolved))
     max_cc = 1
     for node in ast.walk(tree):
         if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
@@ -138,7 +158,7 @@ def audit_py_file_op02(py_path: Path) -> Dict[str, object]:
             max_cc = max(max_cc, cc)
     clean = (tabs == 0) and (semis == 0) and (max_cc <= 6)
     return {
-        "file": str(py_path.relative_to(qmk_repo_root())),
+        "file": str(resolved.relative_to(qmk_repo_root().resolve())),
         "tabs": tabs,
         "semicolons": semis,
         "max_cc": max_cc,
@@ -147,9 +167,9 @@ def audit_py_file_op02(py_path: Path) -> Dict[str, object]:
 
 
 def audit_all_qmk_python(root: Path) -> Dict[str, object]:
-    """Audit all Python modules under `qmk_v10/` and `qmk_v11/` for strict OP02 compliance."""
+    """Audit all Python modules under `qmk_v10/`, `qmk_v11/`, and `qmk_v12/` for OP02 compliance."""
     reports: List[Dict[str, object]] = []
-    for pkg in ("qmk_v10", "qmk_v11"):
+    for pkg in ("qmk_v10", "qmk_v11", "qmk_v12"):
         for py_file in sorted((root / pkg).rglob("*.py")):
             reports.append(audit_py_file_op02(py_file))
     all_clean = all(bool(item["op02_clean"]) for item in reports)
@@ -199,7 +219,7 @@ def _audit_one_rtl_pair(
 
 
 def verify_rtl_toolchain(root: Path) -> Dict[str, object]:
-    """Verify both V10 voxel synthesizer and V11 QND cavity controller RTL modules."""
+    """Verify V10 voxel synthesizer, V11 QND valve, and V12 12-channel Intercom RTL modules."""
     env = build_eda_env()
     v10 = _audit_one_rtl_pair(
         root / "rtl" / "qmk_v10_voxel_synthesizer.sv",
@@ -213,22 +233,32 @@ def verify_rtl_toolchain(root: Path) -> Dict[str, object]:
         "v11",
         env,
     )
+    v12 = _audit_one_rtl_pair(
+        root / "rtl" / "qmk_v12_n_twin_intercom.sv",
+        root / "rtl" / "tb_qmk_v12_n_twin_intercom.sv",
+        "v12",
+        env,
+    )
+    all_ok = bool(v10["passed"]) and bool(v11["passed"]) and bool(v12["passed"])
     return {
         "rtl_sha256": v10["rtl_sha256"],
         "v11_rtl_sha256": v11["rtl_sha256"],
+        "v12_rtl_sha256": v12["rtl_sha256"],
         "v10_rtl": v10,
         "v11_rtl": v11,
-        "passed": bool(v10["passed"]) and bool(v11["passed"]),
+        "v12_rtl": v12,
+        "passed": all_ok,
     }
 
 
-def verify_lean4_theorems(root: Path) -> Dict[str, object]:
-    """Verify `formal_lean4/QMKV11Theorems.lean` compiles cleanly with 0 `sorry`."""
-    lean_file = root / "formal_lean4" / "QMKV11Theorems.lean"
+def _audit_one_lean_file(
+    lean_file: Path,
+    lean_bin: Optional[str],
+    env: Dict[str, str],
+) -> Dict[str, object]:
+    """Verify one Lean 4 proof file compiles cleanly with 0 `sorry` and 0 `native_decide`."""
     body = lean_file.read_text(encoding="utf-8").split("-/", 1)[-1]
     zero_sorry = ("sorry" not in body) and ("native_decide" not in body)
-    env = build_eda_env()
-    lean_bin = shutil.which("lean", path=env.get("PATH"))
     compiled: Optional[bool] = None
     if lean_bin is not None:
         proc = subprocess.run(
@@ -244,6 +274,24 @@ def verify_lean4_theorems(root: Path) -> Dict[str, object]:
         "zero_sorry": zero_sorry,
         "lean_compiled": compiled,
         "passed": zero_sorry and (compiled is not False),
+    }
+
+
+def verify_lean4_theorems(root: Path) -> Dict[str, object]:
+    """Verify both `QMKV11Theorems.lean` (5/5) and `QMKV12Theorems.lean` (6/6) under Lean 4.36.0."""
+    env = build_eda_env()
+    lean_bin = shutil.which("lean", path=env.get("PATH"))
+    v11 = _audit_one_lean_file(root / "formal_lean4" / "QMKV11Theorems.lean", lean_bin, env)
+    v12 = _audit_one_lean_file(root / "formal_lean4" / "QMKV12Theorems.lean", lean_bin, env)
+    both_ok = bool(v11["passed"]) and bool(v12["passed"])
+    return {
+        "lean_sha256": v11["lean_sha256"],
+        "v12_lean_sha256": v12["lean_sha256"],
+        "zero_sorry": bool(v11["zero_sorry"]) and bool(v12["zero_sorry"]),
+        "lean_compiled": bool(v11["lean_compiled"]) and bool(v12["lean_compiled"]),
+        "v11_lean": v11,
+        "v12_lean": v12,
+        "passed": both_ok,
     }
 
 
@@ -315,8 +363,29 @@ def _collect_v11_metrics() -> Dict[str, object]:
     return {"ops": ops, "arms": arms, "boms": bom_out}
 
 
+def _collect_v12_metrics() -> Dict[str, object]:
+    """Collect deterministic N = 1..12 Intercom Heisenberg scaling and V12 BOM summaries."""
+    scaling: Dict[str, object] = {}
+    for pt in run_n_twin_heisenberg_benchmark():
+        scaling[f"N_{pt.n_twins:02d}"] = pt.to_dict()
+    bom_out: Dict[str, object] = {}
+    for k, v in evaluate_v12_intercom_bom().items():
+        bom_out[k] = {
+            "n_twins": v["n_twins"],
+            "total_cost_eur": v["total_cost_eur"],
+            "closed_loop_latency_ns": v["closed_loop_latency_ns"],
+            "t2_star_oversampling_ratio": v["t2_star_oversampling_ratio"],
+            "sub_decoherence_verified": v["sub_decoherence_verified"],
+        }
+    return {
+        "huelga_n_opt_at_50us": round(huelga_optimal_twin_count(50.0), 4),
+        "scaling": scaling,
+        "boms": bom_out,
+    }
+
+
 def run_forensic_verification() -> int:
-    """Execute full QMK V10 + V11 audit, seal JSON receipts, and write `SHA256SUMS.txt`."""
+    """Execute full QMK V10 + V11 + V12 audit, seal JSON receipts, and write `SHA256SUMS.txt`."""
     root = qmk_repo_root()
     op02_res = audit_all_qmk_python(root)
     rtl_res = verify_rtl_toolchain(root)
@@ -326,6 +395,7 @@ def run_forensic_verification() -> int:
     colocated_res = verify_colocated_main_stack()
     manifold = QMKVoxelManifold()
     v11_m = _collect_v11_metrics()
+    v12_m = _collect_v12_metrics()
 
     checks = [
         bool(op02_res["all_op02_clean"]),
@@ -369,13 +439,26 @@ def run_forensic_verification() -> int:
         "thermo_gate_01_operating_points": v11_m["ops"],
         "qnd_lindblad_four_arm_benchmark": v11_m["arms"],
         "two_tier_bom_summary": v11_m["boms"],
-        "lean4_formal_proofs": lean_res,
+        "lean4_formal_proofs": lean_res["v11_lean"],
         "rtl_v11_qnd_controller": rtl_res["v11_rtl"],
+    }
+
+    v12_receipt = {
+        "schema": "PQMS-QMK-RVC-V12-N-TWIN-INTERCOM-RECEIPT-V1",
+        "date": "2026-12-15",
+        "passed": all_passed,
+        "signature_mode": manifold.signer.signature_mode,
+        "huelga_n_opt_at_50us": v12_m["huelga_n_opt_at_50us"],
+        "n_twin_heisenberg_scaling": v12_m["scaling"],
+        "v12_intercom_bom_summary": v12_m["boms"],
+        "lean4_v12_formal_proofs": lean_res["v12_lean"],
+        "rtl_v12_n_twin_intercom": rtl_res["v12_rtl"],
     }
 
     ok1 = _write_json_guarded(root / "telemetry" / "QMK_BASELINE_FALCON_V702_RECEIPT.json", base_receipt)
     ok2 = _write_json_guarded(root / "telemetry" / "QMK_V11_PRE_EXPERIMENT_RECEIPT.json", v11_receipt)
-    if not (ok1 and ok2):
+    ok3 = _write_json_guarded(root / "telemetry" / "QMK_V12_INTERCOM_RECEIPT.json", v12_receipt)
+    if not (ok1 and ok2 and ok3):
         print("[QMK-VERIFY] FAIL: receipt exceeds 20 KB quota guard")
         return 2
 

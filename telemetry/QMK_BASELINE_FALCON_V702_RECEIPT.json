@@ -32,6 +32,7 @@
   "github_math_guard": {
     "checked_files": [
       "README.md",
+      "QMK-RVC-V12.md",
       "QMK-RVC-V11.md",
       "QMK-RVC-V10.md",
       "2025/README.md",
@@ -45,11 +46,24 @@
     "lean_compiled": true,
     "lean_sha256": "b26883e6dd2949e7ecb663bb835b27e4d16954a89e500348e1aed236026ecbaa",
     "passed": true,
+    "v11_lean": {
+      "lean_compiled": true,
+      "lean_sha256": "b26883e6dd2949e7ecb663bb835b27e4d16954a89e500348e1aed236026ecbaa",
+      "passed": true,
+      "zero_sorry": true
+    },
+    "v12_lean": {
+      "lean_compiled": true,
+      "lean_sha256": "31f7c8989d9c8a08d5625965650f680e399f624718b440657a32ffa8a9ed2e0a",
+      "passed": true,
+      "zero_sorry": true
+    },
+    "v12_lean_sha256": "31f7c8989d9c8a08d5625965650f680e399f624718b440657a32ffa8a9ed2e0a",
     "zero_sorry": true
   },
   "op02_ast_audit": {
     "all_op02_clean": true,
-    "module_count": 14
+    "module_count": 20
   },
   "passed": true,
   "pq_hybrid_active": true,
@@ -68,7 +82,14 @@
       "rtl_sha256": "061d72df27511f88cf6bd1bc83593a91de45e5bb78ecdefe92f5bc9969612ff9",
       "verilator_wall_clean": true
     },
-    "v11_rtl_sha256": "061d72df27511f88cf6bd1bc83593a91de45e5bb78ecdefe92f5bc9969612ff9"
+    "v11_rtl_sha256": "061d72df27511f88cf6bd1bc83593a91de45e5bb78ecdefe92f5bc9969612ff9",
+    "v12_rtl": {
+      "icarus_tb_pass": true,
+      "passed": true,
+      "rtl_sha256": "6453d38a1c61d853533614b604ae1947612e76d398a4ecc1bd9234265c2659d5",
+      "verilator_wall_clean": true
+    },
+    "v12_rtl_sha256": "6453d38a1c61d853533614b604ae1947612e76d398a4ecc1bd9234265c2659d5"
   },
   "schema": "PQMS-QMK-BASELINE-FALCON-V702-ALIGNMENT-V1",
   "signature_mode": "HYBRID_ECDSA_P256_ML-DSA-65"
