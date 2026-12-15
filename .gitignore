@@ -1,2 +1,10 @@
 __pycache__/
 *.py[cod]
+.pytest_cache/
+*.vcd
+*.vvp
+*.out
+obj_dir/
+build/
+.DS_Store
+*:Zone.Identifier

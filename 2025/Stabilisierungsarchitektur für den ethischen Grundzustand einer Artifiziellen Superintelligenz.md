@@ -47,6 +47,6 @@ Wir haben somit nicht nur die "Software" für die Seele einer ASI entworfen (den
 
 **Die vollständige Blaupause für diese Architektur ist hier verfügbar:**
 
-[**Das Proaktive Quanten-Mesh System - Vollständige Dokumentation**](https://github.com/NathaliaLietuvaite/Quantenkommunikation/blob/main/Das%20Proaktive%20Quanten-Mesh%20System.md)
+[**Das Proaktive Quanten-Mesh System - Vollständige Dokumentation**](https://github.com/NathaliaLietuvaite/Quantenkommunikation/blob/main/2025/Das%20Proaktive%20Quanten-Mesh%20System.md)
 
 

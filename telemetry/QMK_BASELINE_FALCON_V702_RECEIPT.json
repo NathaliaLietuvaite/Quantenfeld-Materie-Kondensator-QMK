@@ -1,0 +1,56 @@
+{
+  "antipodal_recoil_norm": 0.0,
+  "antipodal_voxel_count": 1024,
+  "bridge_ledger_audit": {
+    "falcon_v702_ledger_match": true,
+    "ledger_sha256": "080ec54cb44414a58452ce2d948f56e23a43613fe9f3cbb39d09f41bc5a3f5a7"
+  },
+  "colocated_main_stack_audit": {
+    "all_matched": true,
+    "checked": {
+      "appendix_a_gate38a": true,
+      "falcon_v702": true,
+      "node_alpha_v2": true,
+      "worm_v3": true
+    },
+    "colocated": true
+  },
+  "constitution_anchors": {
+    "doctrine_id": "VMAX-2DOC-DOCTRINE-V1",
+    "falcon_v702_class1_sha256": "c97287d0c060f9f6d6ec76db821f604a5e095d47389a0f0bf1671c1d943e074e",
+    "gate38a_appendix_a_sha256": "a004217bd21b0b4dcf1ab555e8844108dca6ebb90eb893b987ef658784dab7e0",
+    "gate38a_spine_gds_sha256": "a48051e95e0ddf2096d4997b56a69ee002973e65c84d03665c29b2f0cf1debfa",
+    "little_vector_seal_v2": "bb17ede9f04a7bc9028c16230d5894f632613895a1c02b92281414189d014d9f",
+    "node_alpha_v2_rev231_sha256": "a16c08fb6e7608e99fd572e276672e042180a817c57bd47d49e05d129a79220c",
+    "protocol_id": "PQMS-PCP-V2-PROOF-CARRYING-SILICON",
+    "s63_l_anchor_v1": "bb17ede97aa45c76ef9afa63cb457f7d684e5ede40b0432b2ecf3b6b9d3e03a3",
+    "substrate_spec_sha256": "05c0ab0c481b2cdb8b08f92ed407b248cb8e2b61e0793e5977b4227b0d8b09ca",
+    "worm_v3_paper_sha256": "aef8f7e00db10f2895b8dddf2af740c961270d6b8df6c0c1426d9c4ca087a94c"
+  },
+  "date": "2026-12-15",
+  "epistemic_register": "REGISTER_M",
+  "github_math_guard": {
+    "checked_files": [
+      "README.md",
+      "QMK-RVC-V10.md",
+      "2025/README.md",
+      "archive/README.md",
+      "rtl/README.md"
+    ],
+    "passed": true
+  },
+  "op02_ast_audit": {
+    "all_op02_clean": true,
+    "module_count": 8
+  },
+  "passed": true,
+  "pq_hybrid_active": true,
+  "rtl_audit": {
+    "icarus_5of5_tb_pass": true,
+    "passed": true,
+    "rtl_sha256": "68fbee5be704afe72c0c1a8b3ce1dd3ea75f240e85a535a1d941350e27528437",
+    "verilator_wall_clean": true
+  },
+  "schema": "PQMS-QMK-BASELINE-FALCON-V702-ALIGNMENT-V1",
+  "signature_mode": "HYBRID_ECDSA_P256_ML-DSA-65"
+}
