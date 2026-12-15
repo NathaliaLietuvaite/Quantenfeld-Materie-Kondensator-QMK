@@ -1,0 +1,144 @@
+{
+  "date": "2026-12-15",
+  "lean4_formal_proofs": {
+    "lean_compiled": true,
+    "lean_sha256": "b26883e6dd2949e7ecb663bb835b27e4d16954a89e500348e1aed236026ecbaa",
+    "passed": true,
+    "zero_sorry": true
+  },
+  "passed": true,
+  "qnd_lindblad_four_arm_benchmark": {
+    "ARM_A_OPEN_LOOP_ZUENDELN": {
+      "arm_id": "ARM_A_OPEN_LOOP_ZUENDELN",
+      "final_fidelity": 0.5204974488154598,
+      "max_trace": 1.0000000000000113,
+      "mean_fidelity": 0.6237206447141814,
+      "min_eigenvalue": 2.4999375010270608e-05,
+      "min_trace": 0.9999999999999873,
+      "odos_cutoff_triggered": false
+    },
+    "ARM_B1_OS_JITTER_LOOP": {
+      "arm_id": "ARM_B1_OS_JITTER_LOOP",
+      "final_fidelity": 0.48545362327006547,
+      "max_trace": 1.0000000000000129,
+      "mean_fidelity": 0.620388197388402,
+      "min_eigenvalue": 2.4999375010270608e-05,
+      "min_trace": 0.9999999999999863,
+      "odos_cutoff_triggered": false
+    },
+    "ARM_B2_NAIVE_SITE_BACKACTION": {
+      "arm_id": "ARM_B2_NAIVE_SITE_BACKACTION",
+      "final_fidelity": 0.5000000000427682,
+      "max_trace": 1.0000000000000115,
+      "mean_fidelity": 0.5005081996280513,
+      "min_eigenvalue": 0.16485673456343702,
+      "min_trace": 0.9999999999999896,
+      "odos_cutoff_triggered": false
+    },
+    "ARM_C_FALCON_QND_VALVE": {
+      "arm_id": "ARM_C_FALCON_QND_VALVE",
+      "final_fidelity": 0.9524186977749423,
+      "max_trace": 1.0000000000000107,
+      "mean_fidelity": 0.9758010032457296,
+      "min_eigenvalue": 2.4999375010270608e-05,
+      "min_trace": 0.9999999999999876,
+      "odos_cutoff_triggered": false
+    }
+  },
+  "rtl_v11_qnd_controller": {
+    "icarus_tb_pass": true,
+    "passed": true,
+    "rtl_sha256": "061d72df27511f88cf6bd1bc83593a91de45e5bb78ecdefe92f5bc9969612ff9",
+    "verilator_wall_clean": true
+  },
+  "schema": "PQMS-QMK-RVC-V11-PRE-EXPERIMENT-RECEIPT-V1",
+  "signature_mode": "HYBRID_ECDSA_P256_ML-DSA-65",
+  "thermo_gate_01_operating_points": {
+    "OP-1_REGISTER_M_25C": {
+      "carnot_efficiency_max": 0.0,
+      "e_gate_dyn_j": 3.733977280000001e-08,
+      "e_gate_leak_j": 3.0112720000000006e-10,
+      "e_gate_total_j": 3.764090000000001e-08,
+      "epistemic_register": "REGISTER_M",
+      "gamma_ff_landauer_ratio": 52801864.15670323,
+      "hard_veto": false,
+      "landauer_bit_j": 2.8532745152874053e-21,
+      "latency_us": 2.01,
+      "pair_creation_status": "JOULE_EQUIVALENT_REACHED_BUT_MODE_DENSITY_BELOW_THRESHOLD_BY_1.99e+07X",
+      "pair_joule_equivalents_in_gate": 229879.1601439398,
+      "pair_threshold_j": 1.6374211553770685e-13,
+      "r_combustion_to_valve": 53133692.339981236,
+      "triggered_vetoes": [],
+      "w_szilard_net_max_j": 0.0,
+      "xi_spectral_exergy_gap": 19888970.569740277
+    },
+    "OP-2_SLOW_CORNER_125C": {
+      "carnot_efficiency_max": 0.0,
+      "e_gate_dyn_j": 3.0245215968000015e-08,
+      "e_gate_leak_j": 6.92002755328859e-09,
+      "e_gate_total_j": 3.7165243521288604e-08,
+      "epistemic_register": "REGISTER_T",
+      "gamma_ff_landauer_ratio": 39040406.67536595,
+      "hard_veto": false,
+      "landauer_bit_j": 3.8102674769803126e-21,
+      "latency_us": 3.216,
+      "pair_creation_status": "JOULE_EQUIVALENT_REACHED_BUT_MODE_DENSITY_BELOW_THRESHOLD_BY_1.49e+07X",
+      "pair_joule_equivalents_in_gate": 226974.24788511492,
+      "pair_threshold_j": 1.6374211553770685e-13,
+      "r_combustion_to_valve": 53813719.76896589,
+      "triggered_vetoes": [],
+      "w_szilard_net_max_j": 0.0,
+      "xi_spectral_exergy_gap": 14893624.451508386
+    },
+    "OP-3_SCALED_28NM_250MHZ": {
+      "carnot_efficiency_max": 0.0,
+      "e_gate_dyn_j": 4.523857089230771e-09,
+      "e_gate_leak_j": 9.033808320000003e-11,
+      "e_gate_total_j": 4.614195172430771e-09,
+      "epistemic_register": "REGISTER_T",
+      "gamma_ff_landauer_ratio": 6472696.101506749,
+      "hard_veto": false,
+      "landauer_bit_j": 2.8532745152874053e-21,
+      "latency_us": 0.804,
+      "pair_creation_status": "JOULE_EQUIVALENT_REACHED_BUT_MODE_DENSITY_BELOW_THRESHOLD_BY_1.99e+07X",
+      "pair_joule_equivalents_in_gate": 28179.647962153056,
+      "pair_threshold_j": 1.6374211553770685e-13,
+      "r_combustion_to_valve": 433445037.5982675,
+      "triggered_vetoes": [],
+      "w_szilard_net_max_j": 0.0,
+      "xi_spectral_exergy_gap": 19888970.569740277
+    },
+    "OP-4_CRYO_SINK_77K": {
+      "carnot_efficiency_max": 0.7417407345295992,
+      "e_gate_dyn_j": 3.733977280000001e-08,
+      "e_gate_leak_j": 3.01126944e-10,
+      "e_gate_total_j": 3.764089974400001e-08,
+      "epistemic_register": "REGISTER_T",
+      "gamma_ff_landauer_ratio": 52801863.79759181,
+      "hard_veto": false,
+      "landauer_bit_j": 2.8532745152874053e-21,
+      "latency_us": 2.01,
+      "pair_creation_status": "JOULE_EQUIVALENT_REACHED_BUT_MODE_DENSITY_BELOW_THRESHOLD_BY_1.99e+07X",
+      "pair_joule_equivalents_in_gate": 229879.15858050575,
+      "pair_threshold_j": 1.6374211553770685e-13,
+      "r_combustion_to_valve": 53133692.70134946,
+      "triggered_vetoes": [],
+      "w_szilard_net_max_j": 2.116389934783866e-21,
+      "xi_spectral_exergy_gap": 19888970.569740277
+    }
+  },
+  "two_tier_bom_summary": {
+    "TIER_A_MINIMAL_BENCHTOP": {
+      "closed_loop_latency_ns": 137.0,
+      "sub_decoherence_verified": true,
+      "t2_star_oversampling_ratio": 364.963503649635,
+      "total_cost_eur": 4500
+    },
+    "TIER_B_SERIOUS_INSTITUTIONAL": {
+      "closed_loop_latency_ns": 41.5,
+      "sub_decoherence_verified": true,
+      "t2_star_oversampling_ratio": 1204.8192771084337,
+      "total_cost_eur": 116500
+    }
+  }
+}

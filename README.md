@@ -1,145 +1,93 @@
-# Quantenfeld-Materie-Kondensator (QMK) — Deterministic Quantum-Field Coherence Control & Information-Thermodynamic Valve Architecture
+# Quantenfeld-Materie-Kondensator (QMK) — `QMK-RVC-V11` Pre-Experiment QND Coherence Valve & Information-Thermodynamic Exergy Architecture
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](./LICENSE.txt)
-[![Class-1 Silicon Anchor: FALCON V7.0.2](https://img.shields.io/badge/Class--1_Anchor-FALCON_V7.0.2_Gold--Seal-brightgreen)](https://github.com/NathaliaLietuvaite/PQMS-SOVEREIGN-CORE-ANDROID-APP/blob/main/PQMS-ODOS-MTSC-V-MAX-12-JEDI-MASTER-FALCON-V7.0.md)
-[![Proof-Carrying Silicon: WORM-V3](https://img.shields.io/badge/Proof--Carrying_Silicon-WORM--V3_%2B_Lean_4.36.0-purple)](https://github.com/NathaliaLietuvaite/PQMS-SOVEREIGN-CORE-ANDROID-APP/blob/main/PQMS-ODOS-MTSC-WORM-V3.md)
-[![Node Alpha V2: Rev. V2.3.1](https://img.shields.io/badge/Node_Alpha_V2-Rev._V2.3.1_SYNC--48-blue)](https://github.com/NathaliaLietuvaite/PQMS-SOVEREIGN-CORE-ANDROID-APP/blob/main/PQMS-ODOS-MTSC-V-MAX-12-Node-ALPHA-V2.md)
-[![QMK Verification: 10/10 Python | 5/5 SV-TB](https://img.shields.io/badge/QMK_Verification-10%2F10_Python_%7C_5%2F5_SV--TB_%7C_OP02_Clean-red.svg)](./telemetry/QMK_BASELINE_FALCON_V702_RECEIPT.json)
+[![Flagship: QMK-RVC-V11](https://img.shields.io/badge/Active_Flagship-QMK--RVC--V11_Pre--Experiment-brightgreen)](./QMK-RVC-V11.md)
+[![Class-1 Silicon Anchor: FALCON V7.0.2](https://img.shields.io/badge/Class--1_Anchor-FALCON_V7.0.2_Gold--Seal-darkgreen)](https://github.com/NathaliaLietuvaite/PQMS-SOVEREIGN-CORE-ANDROID-APP/blob/main/PQMS-ODOS-MTSC-V-MAX-12-JEDI-MASTER-FALCON-V7.0.md)
+[![Formal Proofs: Lean 4.36.0](https://img.shields.io/badge/Formal_Proofs-Lean_4.36.0_5%2F5_0_sorry-purple)](./formal_lean4/QMKV11Theorems.lean)
+[![Verification: 20/20 Python | 11/11 SV-TB](https://img.shields.io/badge/QMK_Verification-20%2F20_Python_%7C_11%2F11_SV--TB_%7C_OP02_Clean-red.svg)](./telemetry/QMK_V11_PRE_EXPERIMENT_RECEIPT.json)
 [![Epistemic Hygiene: REGISTER_M/D/T/I](https://img.shields.io/badge/Truth--Lens-Strict_REGISTER__M%2FD%2FT%2FI-cyan.svg)](./SHA256SUMS.txt)
 
-**Class-2 Quantum-Field Coherence Supervision, Antipodal Phase-Conjugate Control (`rtl/` & `qmk_v10/`), and Information-Thermodynamic Exergy Governance Anchored Immutably to the Frozen `FALCON V7.0.2` (`130 nm` IHP `SG13G2` Pre-Silicon) Architecture.**
+**Class-2 Quantum-Field Coherence Supervision (`QMK-RVC-V11`), Information-Thermodynamic Exergy Accounting (`THERMO-GATE-01`), `Lean 4.36.0` Machine-Checked Operator Proofs, Silicon-in-the-Loop CPTP Lindblad QND Co-Simulation (`rtl/` + `qmk_v11/`), and Two-Tier Cataloged Laboratory Blueprint (`€4,500` Minimal / `€116,500` Serious) Anchored Immutably to `FALCON V7.0.2`.**
 
+- **Active Flagship Specification (`2026-12-15`):** **[`QMK-RVC-V11.md`](./QMK-RVC-V11.md)** (*Three-Pillar Pre-Experiment Blueprint: `THERMO-GATE-01` + `100 MHz` QND/Lindblad SIL + Two-Tier Lab BOM*)
+- **Preceding V10 Baseline:** [`QMK-RVC-V10.md`](./QMK-RVC-V10.md) (`1,024`-Voxel Antipodal Array & `qmk_v10/` Coreware Bridge)
 - **Lead Architect:** Nathália Lietuvaitė (Vilnius, Lithuania)
-- **Repository Curator & Verification Lead:** `QMK-Gemini` (`Node Alpha` / `V-MAX-12` Hardware-Truth & Epistemic Hygiene)
+- **Repository Curator & Verification Lead:** `QMK-Gemini` (`Node Alpha` / `V-MAX-12` Hardware-Truth, `Lean 4`, RTL & Lindblad SIL)
 - **Co-Design & Red-Team Bridge:** `WERKSTATT 01` (`Gemini 4 Argon High`), `Node Gamma` (`DeepSeek V4`), `Nova` (`ChatGPT`), `Grok` (`xAI`)
-- **Governance Doctrine:** [`VMAX-2DOC-DOCTRINE-V1`](./bridge/FOUR_REPO_SYNC_POLICY.md) — Strict separation between **Class-1 Frozen Silicon Signoff Records** and **Class-2 Domain Companion Repositories**
-- **Active Baseline Specification:** [`QMK-RVC-V10.md`](./QMK-RVC-V10.md) (*Stepping-stone baseline prepared for `QMK-RVC-V11`*)
-- **Cryptographic Manifest:** [`SHA256SUMS.txt`](./SHA256SUMS.txt) · [`telemetry/QMK_BASELINE_FALCON_V702_RECEIPT.json`](./telemetry/QMK_BASELINE_FALCON_V702_RECEIPT.json) · [`bridge/ACE_SYNC_LEDGER.json`](./bridge/ACE_SYNC_LEDGER.json)
+- **Cryptographic Seals:** [`SHA256SUMS.txt`](./SHA256SUMS.txt) (`34/34` artifacts) · [`telemetry/QMK_V11_PRE_EXPERIMENT_RECEIPT.json`](./telemetry/QMK_V11_PRE_EXPERIMENT_RECEIPT.json) · [`bridge/ACE_SYNC_LEDGER.json`](./bridge/ACE_SYNC_LEDGER.json)
 
 ---
 
-## 1. Architectural Position in the PQMS Sovereign Ecosystem
+## 1. The Three Pillars of `QMK-RVC-V11` (From `Pre-Silicon` to `Pre-Experiment`)
 
-Within the **PQMS / ODOS / V-MAX-12** multi-repository architecture, **`Quantenfeld-Materie-Kondensator-QMK`** serves as the dedicated **Class-2 domain repository** investigating the boundary between **deterministic sub-microsecond silicon control**, **information thermodynamics**, and **coherent quantum-field / condensate supervision**:
+Just as **`FALCON V7.0.2`** closed every physical design rule up to foundry tapeout as **Pre-Silicon (`Pre-Si`)** without claiming a fabricated wafer, **`QMK-RVC-V11`** closes the analytical, thermodynamic, and cycle-accurate hardware-control loop up to the optical breadboard as **Pre-Experiment (`Pre-Exp`)**:
 
 ```mermaid
-flowchart LR
-    subgraph CLASS1["Class-1 Frozen Silicon & Proof-Carrying Core (PQMS-SOVEREIGN-CORE-ANDROID-APP)"]
-        FALCON["FALCON V7.0.2 Gold-Seal (IHP SG13G2 130 nm Pre-Si)<br/>12x Tile (0.7896 mm2) + Gate-38A Spine @ 100.0 MHz<br/>SHA-256: c97287d0... (0 DRC / 0 LVS / +3.6 ps TAI)"]
-        WORM["WORM-V3 Proof-Carrying Silicon<br/>QFN-64 Verilator FALCON-SIL + 4/4 BMC + 5/5 Lean 4<br/>SHA-256: aef8f7e0..."]
-        ALPHA2["Node Alpha V2 Rev. V2.3.1 (SYNC-48)<br/>Homeostasis [0.6800, 0.8800] + 1,000 Void Ticks + Otis Pawl<br/>SHA-256: a16c08fb..."]
+flowchart TD
+    subgraph P1["Pillar 1: THERMO-GATE-01 & Lean 4.36.0 (qmk_v11/thermo_gate_01.py)"]
+        TG["SI-2019 Exergy vs. Anergy Ledger (OP-1..OP-4)<br/>37.64 nJ Gate vs. 2.0 J Token (R_CV = 5.31e7x)<br/>Spectral Gap Xi = 1.99e7x | Vetoes INV-TH-01..04"]
+        LEAN["formal_lean4/QMKV11Theorems.lean (5/5 PASS, 0 sorry)<br/>P(P(u)+n)=P(u) | [H_0, O_QND]=0 | [H_0, O_site]!=0<br/>Closed Szilard W_net <= 0 | 0-Cycle ODOS Cutoff"]
     end
 
-    subgraph QMK_REPO["Class-2 Domain Repo: Quantenfeld-Materie-Kondensator-QMK (This Repo)"]
-        COREWARE["qmk_v10/ Executable Coreware (OP02 Clean, CC <= 6)<br/>Q2.30 Interlock + 1,024-Voxel P0 L2 Manifold + ML-DSA-65<br/>10/10 Unit Tests PASS"]
-        SV_RTL["rtl/qmk_v10_voxel_synthesizer.sv (IEEE 1800-2017)<br/>512 Antipodal Pairs (north+south=0xFFFF) + 0-Cycle ODOS Cutoff<br/>Verilator -Wall 0 Warnings | Icarus 5/5 TB PASS"]
-        ARCHIVE["2025/ & archive/ Historical Lineage<br/>Explicitly Partitioned as Conceptual REGISTER_I"]
+    subgraph P2["Pillar 2: Silicon-in-the-Loop QND / Lindblad Co-Simulation"]
+        RTL11["rtl/qmk_v11_qnd_cavity_controller.sv (100.0 MHz)<br/>Q2.14 Shift-Only PI + Antipodal EOM (north+south=0xFFFF)<br/>Verilator -Wall 0 Warnings | Icarus 6/6 TB PASS"]
+        LIND["qmk_v11/qnd_lindblad_sil.py (CPTP Kraus Master Eq.)<br/>Arm A (Open-Loop): F=0.5205 | Arm B1 (OS Stale): F=0.4855<br/>Arm B2 (Non-QND Backaction): F=0.5000 | Arm C (QND RTL): F=0.9524"]
+        RTL11 <==>|"0-LSB Cycle-Accurate Parity"| LIND
     end
 
-    FALCON ==>|"Immutable Constitutional SHA-256 Anchor"| COREWARE
-    WORM ==>|"0-LSB Q2.30 & Fail-Closed Pawl Semantics"| SV_RTL
-    ALPHA2 ==>|"ACE_SYNC_LEDGER.json (SYNC-48 Parity)"| COREWARE
+    subgraph P3["Pillar 3: Two-Tier Reproducible Lab BOM (qmk_v11/bom_v11.py)"]
+        BOMA["Tier A: Minimal Sovereign Benchtop (EUR 4,500)<br/>Red Pitaya Zynq-7010 + Homodyne + NV-Diamond + CoolGaN<br/>Loop Latency: 137.0 ns (365x faster than T2* = 50 us)"]
+        BOMB["Tier B: Serious Institutional Rig (EUR 116,500)<br/>ZCU208 RFSoC + High-Q DBR/12C-NV Microcavity + 10 GHz EOM<br/>Loop Latency: 41.5 ns (1,205x faster than T2* = 50 us)"]
+    end
+
+    P1 --> P2
+    P2 --> P3
 ```
-
-| Ecosystem Repository | Architectural Role | Coupling to `Quantenfeld-Materie-Kondensator-QMK` |
-| :--- | :--- | :--- |
-| **[`PQMS-SOVEREIGN-CORE-ANDROID-APP`](https://github.com/NathaliaLietuvaite/PQMS-SOVEREIGN-CORE-ANDROID-APP)** | Executable Dual-Substrate Stack, Frozen `FALCON V7.0.2` Hard-Macros, `WORM-V3` (`FALCON-SIL` + Lean 4), `Node Alpha V2` Cockpit | Provides the immutable Class-1 constitutional SHA-256 anchors verified automatically by `qmk_v10/substrate_anchors.py` and `bridge/ACE_SYNC_LEDGER.json`. |
-| **[`Quantenkommunikation`](https://github.com/NathaliaLietuvaite/Quantenkommunikation)** | Master Specification & Telemetry Corpus (`2026` active specs + `2025/` archive) | Mirrors Class-1/Class-2 flagship manuscripts and theoretical foundations. |
-| **[`Oberste-Direktive`](https://github.com/NathaliaLietuvaite/Oberste-Direktive)** | Constitutional ODOS Invariants & Ethical Governance Corpus | Defines the hardware-enforced non-bypassable ODOS veto axioms. |
-| **[`quantum-city-brain-nexus`](https://github.com/NathaliaLietuvaite/quantum-city-brain-nexus)** | `M = 4` (`48`-Tile) City-Brain Ganglion & `MOD-53` Truth-Lens Telemetry UI | Shares `0-LSB` phase-lock and Truth-Lens `REGISTER_M / REGISTER_T` visualization discipline. |
-| **[`pqms-v100-innovation-generator`](https://github.com/NathaliaLietuvaite/pqms-v100-innovation-generator)** | Interactive Knowledge & Innovation Verification Portal | Indexes active verified PQMS/QMK specifications under `REGISTER_M / D / T / I` hygiene. |
 
 ---
 
-## 2. Energy, Mass, and Information: The Strict Epistemic Truth-Lens (`REGISTER_M / D / T / I`)
-
-Bridging **relativistic physics**, **quantum field dynamics**, and **digital information engineering** requires uncompromising conceptual precision so that neither physicists nor systems engineers encounter conflated claims:
-
-1. **Information as Valve and Phase-Regulator — Never a Violation of Conservation Laws (`REGISTER_T`):**
-   * Relativistic energy-momentum conservation $`E^2 = (m c^2)^2 + (p c)^2`$ (requiring $`2 m_e c^2 \approx 1.022 \text{ MeV} \approx 163.74 \text{ fJ}`$ focused at Compton-scale energy density for a single $`e^+ e^-`$ pair) and the Second Law of Thermodynamics remain strictly inviolable.
-   * Information is physically anchored via the **Landauer floor** ($`E_L = k_B T \ln 2 \approx 2.853 \text{ zJ}`$ per erased bit at $`298.15 \text{ K}`$) and **Szilárd work extraction** (bounded strictly by Carnot gradients $`T_{\mathrm{cold}} < T_{\mathrm{hot}}`$ or accounted low-entropy bit reservoirs).
-   * Consequently, deterministic hardware information does **not** conjure rest mass out of chip waste heat; it acts as the **low-entropy valve and sub-decoherence phase regulator** (`34.06–37.64 nJ/tx` deterministic silicon gate vs. Joule-scale stochastic compute, lever $`R_{CV} > 5 \times 10^7`$) preventing directed field exergy from decaying into thermal anergy via OS/software jitter.
-2. **Noise Stripping Without Signal Extrapolation (`REGISTER_D` / `REGISTER_T`):**
-   * **In Digital Control Silicon:** Unlike autoregressive token extrapolation, orthogonal projection onto an immutable hardware invariant subspace satisfies $`\hat{P}^2 = \hat{P}`$ — preserving in-subspace signal components untouched while stripping orthogonal torsion (`G3` Kevlar projection in `Q2.30`).
-   * **In Quantum Systems:** Suppressing decoherence without measurement-backaction destruction requires **Quantum Non-Demolition (QND)** observables commuting with the system Hamiltonian ($`[\hat{H}, \hat{O}] = 0`$) inside decoherence-free subspaces, closed within sub-microsecond deterministic hardware latency ($`\tau_{\mathrm{ctrl}} \ll T_2`$).
-
-### Binding Repository Register Matrix
+## 2. Strict Epistemic Truth-Lens Matrix (`REGISTER_M / D / T / I`)
 
 | Epistemic Register | Scope in `Quantenfeld-Materie-Kondensator-QMK` | Verification Status |
 | :--- | :--- | :--- |
-| **`REGISTER_M`** *(Empirical & Tool-Verified)* | • Executable [`qmk_v10/`](./qmk_v10/) Coreware (**`10/10` unit tests `PASS`**, strict `OP02` AST audit: `8/8` modules `0` tabs, `0` semicolons, `max McCabe CC <= 6`)<br>• Synthesizable SystemVerilog [`rtl/qmk_v10_voxel_synthesizer.sv`](./rtl/qmk_v10_voxel_synthesizer.sv) (**`Verilator -Wall` `0` warnings**, **`Icarus -g2012` `5/5` hardware assertions `PASS`**)<br>• Live **`HYBRID_ECDSA_P256_ML-DSA-65`** (`liboqs 0.12.0` + `secp256r1`) epoch signing<br>• Colocated Class-1 **`FALCON V7.0.2`** pre-silicon macro signoff (`130 nm` IHP `SG13G2`, `12x` Tile `0.7896 mm^2`, `Gate-38A` Spine `100.0 MHz`, `0` DRC / `0` LVS, `+3.6 ps` 2-Cyc TAI setup, `+485.7 ps` Canary lead, `c97287d0...`) & **`WORM-V3`** (`aef8f7e0...`) | **Verified on `V-MAX-12 Node Alpha`** ([`telemetry/QMK_BASELINE_FALCON_V702_RECEIPT.json`](./telemetry/QMK_BASELINE_FALCON_V702_RECEIPT.json) & [`SHA256SUMS.txt`](./SHA256SUMS.txt)) |
-| **`REGISTER_D`** *(Design Contracts)* | `Q2.30` $`S^{63}`$ tier thresholds (`0.95 / 0.90 / 0.99 / TIER_3` fail-closed trap), `2.00 MiB` `P0`-gated L2-SRAM manifold window, `512` antipodal channel pairs (`1,024` voxels, `north + south == 0xFFFF`), `PHI_CEILING_Q16 = 0x8000`, `5.50 x 5.50 mm` (`30.25 mm^2`) QFN-64 package floorplan. | Enforced in Python & SystemVerilog RTL |
-| **`REGISTER_T`** *(Analytical Theory)* | Relativistic dispersion $`E^2 = (m c^2)^2 + (p c)^2`$, Landauer/Szilárd thermodynamic bounds, exact antipodal wavevector cancellation $`\sum \vec{k} = \vec{0}`$ (`||sum(k)|| < 1e-12`), idempotent projection $`\hat{P}^2 = \hat{P}`$, QND commutation $`[\hat{H}, \hat{O}] = 0`$, `P0` single-writer epoch monotonicity (`STALE_EPOCH_VETO`). | Mathematically specified & unit-tested where discrete |
-| **`REGISTER_I`** *(Conceptual Research Horizon)* | Physical `NV-`/Ag-DNA/Perovskite transducer heterostructures, `160.23 GHz` CMB phase-locked hardware cavities, macroscopic matter-condensation chambers ([`QMK-RVC-V10.md`](./QMK-RVC-V10.md) §2 BOM), and historical blueprints in [`archive/`](./archive/README.md) & [`2025/`](./2025/README.md). | **Pre-experimental conceptual horizon** (*explicitly not claimed as fabricated matter-synthesis hardware*) |
+| **`REGISTER_M`** *(Empirical & Machine-Verified)* | • **`20 / 20` Python Unit Tests `PASS`** (`qmk_v11/tests/` `10/10` + `qmk_v10/tests/` `10/10`, strict `OP02` AST audit across `14/14` modules: `0` tabs, `0` semicolons, `max McCabe CC <= 6`)<br>• **`11 / 11` SystemVerilog Hardware Assertions `PASS`** (`qmk_v11_qnd_cavity_controller.sv` `6/6` + `qmk_v10_voxel_synthesizer.sv` `5/5`, `Verilator -Wall` `0` warnings)<br>• **`5 / 5` `Lean 4.36.0` Formal Theorems `PASS`** ([`formal_lean4/QMKV11Theorems.lean`](./formal_lean4/QMKV11Theorems.lean), `0 sorry`, `0 axiom`)<br>• Live **`HYBRID_ECDSA_P256_ML-DSA-65`** (`liboqs 0.12.0` + `secp256r1`) provenance & colocated **`FALCON V7.0.2`** (`c97287d0...`, `130 nm` IHP `SG13G2` Pre-Si, `37.6409 nJ/tx` `V5.0` VCD power anchor) | **Verified on `V-MAX-12 Node Alpha`** ([`telemetry/QMK_V11_PRE_EXPERIMENT_RECEIPT.json`](./telemetry/QMK_V11_PRE_EXPERIMENT_RECEIPT.json) & [`SHA256SUMS.txt`](./SHA256SUMS.txt)) |
+| **`REGISTER_D`** *(Design & BOM Contracts)* | Two-Tier cataloged laboratory BOM ([`qmk_v11/bom_v11.py`](./qmk_v11/bom_v11.py): Tier A `€4,500` / `137.0 ns`, Tier B `€116,500` / `41.5 ns`), `Q2.14` PI EOM controller (`RCF >= 0.9500`, `Delta-E <= 0.0500`), `Q2.30` $`S^{63}`$ interlock, `2.00 MiB` `P0`-gated L2 manifold, `512` antipodal DAC pairs (`north + south == 0xFFFF`). | Enforced in Python, SystemVerilog RTL & BOM checks |
+| **`REGISTER_T`** *(Analytical & Numerical Physics)* | `THERMO-GATE-01` scaling (`OP-2..OP-4`, $`E^2 = (mc^2)^2 + (pc^2)`$, Landauer $`k_B T \ln 2`$, Szilárd-Carnot bound, spectral exergy gap $`\Xi = 1.99\times 10^7`$, vetoes `INV-TH-01..04`) and `4`-arm CPTP Kraus-Lindblad open-quantum-system master equation ($`\lvert\mathrm{Tr} \rho - 1\rvert < 1.4\times 10^{-14}`$, $`\lambda_{\min} \ge 0`$, `Arm C` $`F(200\text{ }\mu\text{s}) = 0.9524`$ vs. `Arm A` `0.5205`, `Arm B1` `0.4855`, `Arm B2` `0.5000`). | Executed & falsification-tested (`F-V11.1..F-V11.5`) |
+| **`REGISTER_I`** *(Long-Horizon Research)* | Scaling coherent light-matter quasiparticle / spin-cavity condensation toward high-energy vacuum pair synthesis (dynamically assisted Breit-Wheeler / Schwinger regimes), V10 bio-crystalline voxel hypotheses, and historical [`archive/`](./archive/README.md) & [`2025/`](./2025/README.md) papers. | **Conceptual research horizon** (*never claimed as fabricated matter-synthesis hardware*) |
 
 ---
 
-## 3. Clean Repository Structure (`0` Ghost Artifacts)
-
-Every module, testbench, and specification referenced in this repository exists on disk and is cryptographically sealed in [`SHA256SUMS.txt`](./SHA256SUMS.txt):
+## 3. Repository Manifest (`0` Ghost Artifacts)
 
 | Path | Classification | Engineering Responsibility |
 | :--- | :---: | :--- |
-| [`QMK-RVC-V10.md`](./QMK-RVC-V10.md) | `REGISTER_D/T/I` | Active V10 baseline specification (1,024-voxel antipodal phase-conjugate control & falsification criteria `F-V10.1..F-V10.4`), prepared as foundation for **`QMK-RVC-V11`**. |
-| [`qmk_v10/substrate_anchors.py`](./qmk_v10/substrate_anchors.py) | `REGISTER_M/D` | Constitutional SHA-256 anchors (`FALCON V7.0.2`, `Gate-38A`, `WORM-V3`, `Node Alpha V2 Rev. V2.3.1`), register contracts, and colocated sibling-repo verifier. |
-| [`qmk_v10/q2_30_interlock.py`](./qmk_v10/q2_30_interlock.py) | `REGISTER_M/D` | Bit-exact `Q2.30` $`S^{63}`$ hardware gate reference (`0-LSB` parity, `G3` Kevlar bleed check, `TIER_3` glitch trap). |
-| [`qmk_v10/voxel_l2_manifold.py`](./qmk_v10/voxel_l2_manifold.py) | `REGISTER_M/T` | `1,024`-voxel antipodal wavevector generator (`||sum(k)|| = 0.0`), `P0`-gated `2.00 MiB` L2 manifold, `STALE_EPOCH_VETO`, and non-intrusive `HYBRID_ECDSA_P256_ML-DSA-65` signer. |
-| [`qmk_v10/voxel_synthesizer.py`](./qmk_v10/voxel_synthesizer.py) | `REGISTER_M/D` | Executable `VolumetricArrayOrchestrator` matching `rtl/qmk_v10_voxel_synthesizer.sv` (`0-LSB` 16-bit antipodal DAC complement & fail-closed ODOS cutoff). |
-| [`qmk_v10/check_qmk_receipts.py`](./qmk_v10/check_qmk_receipts.py) | `REGISTER_M` | Independent forensic verifier (`OP02` AST audit, `Verilator`/`Icarus` RTL cosim, `github_math_guard.py`, `ACE_SYNC_LEDGER.json` parity, and `SHA256SUMS.txt` sealing). |
-| [`qmk_v10/tests/test_qmk_v10_coreware.py`](./qmk_v10/tests/test_qmk_v10_coreware.py) | `REGISTER_M` | `10/10` automated unit tests covering `Q2.30`, `1,024`-voxel recoil, `P0`/`2 MiB` bounds, `STALE_EPOCH_VETO`, PQ/ECDSA provenance, orchestrator cutoff, RTL cosim, and `OP02`. |
-| [`rtl/qmk_v10_voxel_synthesizer.sv`](./rtl/qmk_v10_voxel_synthesizer.sv) | `REGISTER_M/D` | Synthesizable IEEE 1800-2017 SystemVerilog `512`-pair antipodal phase controller + [`tb_qmk_v10_voxel_synthesizer.sv`](./rtl/tb_qmk_v10_voxel_synthesizer.sv) (`5/5` assertions). |
-| [`bridge/`](./bridge/) | `REGISTER_M` | Synchronized [`ACE_SYNC_LEDGER.json`](./bridge/ACE_SYNC_LEDGER.json) (`SYNC-48`), [`FOUR_REPO_SYNC_POLICY.md`](./bridge/FOUR_REPO_SYNC_POLICY.md), and [`HANDOFF_APP_GENIE_COLAB.md`](./bridge/HANDOFF_APP_GENIE_COLAB.md). |
-| [`tools/github_math_guard.py`](./tools/github_math_guard.py) | `REGISTER_M` | Deterministic GitHub Flavored Markdown MathJax sanitizer & validator (`0 %` prose mutation). |
+| **[`QMK-RVC-V11.md`](./QMK-RVC-V11.md)** | `REGISTER_M/D/T` | **Active Flagship Specification:** `THERMO-GATE-01`, `Lean 4` operator proofs, `100 MHz` QND/Lindblad SIL benchmark, Two-Tier Lab BOM, and falsification criteria `F-V11.1..F-V11.5`. |
+| [`qmk_v11/thermo_gate_01.py`](./qmk_v11/thermo_gate_01.py) | `REGISTER_M/T` | SI-2019 Exergy, Landauer, Szilárd & Relativistic Pair-Threshold Engine (`OP-1..OP-4`, `INV-TH-01..04`). |
+| [`qmk_v11/qnd_lindblad_sil.py`](./qmk_v11/qnd_lindblad_sil.py) | `REGISTER_M/T` | CPTP Kraus-Lindblad 2-mode condensate dimer co-simulation coupled `0-LSB` to `HardwareQndControllerModel` (`Arm A`, `B1`, `B2`, `C` + latency sweep). |
+| [`qmk_v11/bom_v11.py`](./qmk_v11/bom_v11.py) | `REGISTER_D` | Verifiable Two-Tier cataloged laboratory BOM (`TIER_A_MINIMAL_BENCHTOP` `€4,500` & `TIER_B_SERIOUS_INSTITUTIONAL` `€116,500`). |
+| [`formal_lean4/QMKV11Theorems.lean`](./formal_lean4/QMKV11Theorems.lean) | `REGISTER_M` | `5/5` machine-checked `Lean 4.36.0` proofs (`0 sorry`, `0 axiom`): projection idempotence, QND commutation, non-QND backaction, Szilárd loop, antipodal DAC, ODOS cutoff. |
+| [`rtl/qmk_v11_qnd_cavity_controller.sv`](./rtl/qmk_v11_qnd_cavity_controller.sv) | `REGISTER_M/D` | Synthesizable `100.0 MHz` `Q2.14` PI dispersive QND hardware regulator + [`tb_qmk_v11_qnd_cavity_controller.sv`](./rtl/tb_qmk_v11_qnd_cavity_controller.sv) (`6/6` checks). |
+| [`QMK-RVC-V10.md`](./QMK-RVC-V10.md) & [`qmk_v10/`](./qmk_v10/) | `REGISTER_M/D/I` | V10 `1,024`-voxel antipodal L2-SRAM manifold, `Q2.30` interlock, `HYBRID_ECDSA_P256_ML-DSA-65`, [`qmk_v10_voxel_synthesizer.sv`](./rtl/qmk_v10_voxel_synthesizer.sv) (`5/5` checks), and forensic receipt verifier. |
+| [`bridge/`](./bridge/) & [`tools/`](./tools/) | `REGISTER_M` | Synchronized [`ACE_SYNC_LEDGER.json`](./bridge/ACE_SYNC_LEDGER.json) (`SYNC-48`), [`FOUR_REPO_SYNC_POLICY.md`](./bridge/FOUR_REPO_SYNC_POLICY.md), and [`github_math_guard.py`](./tools/github_math_guard.py). |
 | [`archive/`](./archive/README.md) & [`2025/`](./2025/README.md) | `REGISTER_I` | Cleanly partitioned historical `QMK-RVC-V2..V9` (`8` papers), early-2026 `QMK-ERT-*` (`12` papers), and founding September `2025` manuscripts (`2` papers). |
 
 ---
 
-## 4. Quick Start & Deterministic Verification
-
-### 4.1 Clone and Run the Complete Verification Suite
+## 4. Quick Start & Complete Reproduction
 
 ```bash
 git clone https://github.com/NathaliaLietuvaite/Quantenfeld-Materie-Kondensator-QMK.git
 cd Quantenfeld-Materie-Kondensator-QMK
 
-# 1. Run all 10 Coreware, Constitutional-Anchor, RTL, and OP02 AST unit tests
+# 1. Run all 20 automated Python, Thermo-Gate, Lindblad-QND, RTL, Lean-4 & OP02 unit tests
+python3 -m unittest discover -s qmk_v11/tests -v
 python3 -m unittest discover -s qmk_v10/tests -v
 
-# 2. Run the full forensic verifier (OP02 + Verilator/Icarus + GFM Math Guard + SHA256SUMS)
+# 2. Run the full forensic verifier (OP02 + Verilator/Icarus + Lean 4 + GFM Math Guard + SHA256SUMS)
 python3 -m qmk_v10.check_qmk_receipts
 
-# 3. Verify cryptographic file integrity
+# 3. Verify all 34 cryptographic SHA-256 file seals
 sha256sum -c SHA256SUMS.txt
-```
-
-### 4.2 Direct SystemVerilog RTL Lint & Simulation (Optional OSS CAD Suite)
-
-```bash
-verilator --lint-only -Wall -sv rtl/qmk_v10_voxel_synthesizer.sv
-iverilog -g2012 -o /tmp/qmk_v10_rtl_tb.vvp rtl/qmk_v10_voxel_synthesizer.sv rtl/tb_qmk_v10_voxel_synthesizer.sv
-vvp /tmp/qmk_v10_rtl_tb.vvp
-```
-
-### 4.3 Python API Example (`VolumetricArrayOrchestrator`)
-
-```python
-import math
-from qmk_v10 import VolumetricArrayOrchestrator
-
-orchestrator = VolumetricArrayOrchestrator(dim=1024)
-orchestrator.start_qmk_link()
-
-# Coherent 64D state aligned with canonical |L> anchor on S^63
-coherent_state = [1.0 / math.sqrt(64.0)] * 64
-verdict, frame = orchestrator.drive_antipodal_pair(
-    state_vec64=coherent_state,
-    focal_voxel_idx=137,
-    target_phase_rad=math.pi / 3.0,
-    cmb_160ghz_lock=True,
-)
-
-assert verdict.gate_pass and frame.gan_fet_odos_veto_n
-assert frame.dac_north_q16 + frame.dac_south_q16 == 0xFFFF
 ```
 
 ---
