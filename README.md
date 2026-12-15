@@ -36,8 +36,8 @@ flowchart TD
     end
 
     subgraph P3["Pillar 3: Two-Tier Reproducible Lab BOM (qmk_v11/bom_v11.py)"]
-        BOMA["Tier A: Minimal Sovereign Benchtop (EUR 4,500)<br/>Red Pitaya Zynq-7010 + Homodyne + NV-Diamond + CoolGaN<br/>Loop Latency: 137.0 ns (365x faster than T2* = 50 us)"]
-        BOMB["Tier B: Serious Institutional Rig (EUR 116,500)<br/>ZCU208 RFSoC + High-Q DBR/12C-NV Microcavity + 10 GHz EOM<br/>Loop Latency: 41.5 ns (1,205x faster than T2* = 50 us)"]
+        BOMA["Tier A: Minimal 1550 nm Optical Benchtop (EUR 4,500)<br/>Red Pitaya Zynq-7010 + LiNbO3 EOM + PDB450C + CoolGaN<br/>Loop Latency: 210.0 ns (238x faster than T2* = 50 us)"]
+        BOMB["Tier B: Serious Institutional Rig (EUR 116,500)<br/>ZCU208 RFSoC + High-Q DBR (RT CsPbBr3/12C-NV or cryo GaAs) + 10 GHz EOM<br/>Loop Latency: 90.0 ns (556x faster than T2* = 50 us)"]
     end
 
     P1 --> P2
@@ -51,7 +51,7 @@ flowchart TD
 | Epistemic Register | Scope in `Quantenfeld-Materie-Kondensator-QMK` | Verification Status |
 | :--- | :--- | :--- |
 | **`REGISTER_M`** *(Empirical & Machine-Verified)* | • **`20 / 20` Python Unit Tests `PASS`** (`qmk_v11/tests/` `10/10` + `qmk_v10/tests/` `10/10`, strict `OP02` AST audit across `14/14` modules: `0` tabs, `0` semicolons, `max McCabe CC <= 6`)<br>• **`11 / 11` SystemVerilog Hardware Assertions `PASS`** (`qmk_v11_qnd_cavity_controller.sv` `6/6` + `qmk_v10_voxel_synthesizer.sv` `5/5`, `Verilator -Wall` `0` warnings)<br>• **`5 / 5` `Lean 4.36.0` Formal Theorems `PASS`** ([`formal_lean4/QMKV11Theorems.lean`](./formal_lean4/QMKV11Theorems.lean), `0 sorry`, `0 axiom`)<br>• Live **`HYBRID_ECDSA_P256_ML-DSA-65`** (`liboqs 0.12.0` + `secp256r1`) provenance & colocated **`FALCON V7.0.2`** (`c97287d0...`, `130 nm` IHP `SG13G2` Pre-Si, `37.6409 nJ/tx` `V5.0` VCD power anchor) | **Verified on `V-MAX-12 Node Alpha`** ([`telemetry/QMK_V11_PRE_EXPERIMENT_RECEIPT.json`](./telemetry/QMK_V11_PRE_EXPERIMENT_RECEIPT.json) & [`SHA256SUMS.txt`](./SHA256SUMS.txt)) |
-| **`REGISTER_D`** *(Design & BOM Contracts)* | Two-Tier cataloged laboratory BOM ([`qmk_v11/bom_v11.py`](./qmk_v11/bom_v11.py): Tier A `€4,500` / `137.0 ns`, Tier B `€116,500` / `41.5 ns`), `Q2.14` PI EOM controller (`RCF >= 0.9500`, `Delta-E <= 0.0500`), `Q2.30` $`S^{63}`$ interlock, `2.00 MiB` `P0`-gated L2 manifold, `512` antipodal DAC pairs (`north + south == 0xFFFF`). | Enforced in Python, SystemVerilog RTL & BOM checks |
+| **`REGISTER_D`** *(Design & BOM Contracts)* | Two-Tier cataloged laboratory BOM ([`qmk_v11/bom_v11.py`](./qmk_v11/bom_v11.py): Tier A `€4,500` / `210.0 ns` pure `1550 nm` $`\text{LiNbO}_3`$-EOM MZI, Tier B `€116,500` / `90.0 ns` `ZCU208` RFSoC + High-$Q$ microcavity), `Q2.14` PI EOM controller (`RCF >= 0.9500`, `Delta-E <= 0.0500`), `Q2.30` $`S^{63}`$ interlock, `2.00 MiB` `P0`-gated L2 manifold, `512` antipodal DAC pairs (`north + south == 0xFFFF`). | Enforced in Python, SystemVerilog RTL & BOM checks |
 | **`REGISTER_T`** *(Analytical & Numerical Physics)* | `THERMO-GATE-01` scaling (`OP-2..OP-4`, $`E^2 = (mc^2)^2 + (pc^2)`$, Landauer $`k_B T \ln 2`$, Szilárd-Carnot bound, spectral exergy gap $`\Xi = 1.99\times 10^7`$, vetoes `INV-TH-01..04`) and `4`-arm CPTP Kraus-Lindblad open-quantum-system master equation ($`\lvert\mathrm{Tr} \rho - 1\rvert < 1.4\times 10^{-14}`$, $`\lambda_{\min} \ge 0`$, `Arm C` $`F(200\text{ }\mu\text{s}) = 0.9524`$ vs. `Arm A` `0.5205`, `Arm B1` `0.4855`, `Arm B2` `0.5000`). | Executed & falsification-tested (`F-V11.1..F-V11.5`) |
 | **`REGISTER_I`** *(Long-Horizon Research)* | Scaling coherent light-matter quasiparticle / spin-cavity condensation toward high-energy vacuum pair synthesis (dynamically assisted Breit-Wheeler / Schwinger regimes), V10 bio-crystalline voxel hypotheses, and historical [`archive/`](./archive/README.md) & [`2025/`](./2025/README.md) papers. | **Conceptual research horizon** (*never claimed as fabricated matter-synthesis hardware*) |
 

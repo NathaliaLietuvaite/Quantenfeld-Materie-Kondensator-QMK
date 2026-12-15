@@ -45,7 +45,7 @@ EPISTEMIC_REGISTER_CONTRACT: Dict[str, str] = {
         "(0xFFFE), PHI_CEILING_Q16 (0x8000), and 5.50x5.50 mm (30.25 mm^2) QFN-64 package floorplan."
     ),
     "REGISTER_T": (
-        "Analytical physics, thermodynamics & quantum control equations: E^2 = (m c^2)^2 + (p c^2)^2, "
+        "Analytical physics, thermodynamics & quantum control equations: E^2 = (m c^2)^2 + (p c)^2, "
         "Landauer/Szilard bit-energy floor E_L = k_B T ln 2, orthogonal projection P^2 = P, "
         "Quantum Non-Demolition [H, O] = 0 coherence feedback, and exact sum(k) = 0 wavevector pairing."
     ),

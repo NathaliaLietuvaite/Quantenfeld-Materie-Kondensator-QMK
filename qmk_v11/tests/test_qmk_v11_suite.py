@@ -173,10 +173,12 @@ class TestQmkV11Suite(unittest.TestCase):
         tier_a = boms["TIER_A_MINIMAL_BENCHTOP"]
         tier_b = boms["TIER_B_SERIOUS_INSTITUTIONAL"]
         self.assertEqual(tier_a["total_cost_eur"], 4500)
-        self.assertLess(float(tier_a["closed_loop_latency_ns"]), 200.0)
+        self.assertAlmostEqual(float(tier_a["closed_loop_latency_ns"]), 210.0, places=1)
+        self.assertGreater(float(tier_a["t2_star_oversampling_ratio"]), 225.0)
         self.assertTrue(bool(tier_a["sub_decoherence_verified"]))
         self.assertEqual(tier_b["total_cost_eur"], 116500)
-        self.assertLess(float(tier_b["closed_loop_latency_ns"]), 50.0)
+        self.assertAlmostEqual(float(tier_b["closed_loop_latency_ns"]), 90.0, places=1)
+        self.assertGreater(float(tier_b["t2_star_oversampling_ratio"]), 500.0)
         self.assertTrue(bool(tier_b["sub_decoherence_verified"]))
 
     def test_10_qmk_v11_op02_ast_hygiene(self) -> None:

@@ -9,8 +9,10 @@ at T = 298.15 K (T2* = 50.0 us thermal detuning bath, T2 = 2,000.0 us Markovian 
   - Arm A  ("Zuendeln" / Open-Loop): Uncontrolled thermal detuning drift -> F -> ~0.50
   - Arm B1 (OS / LLM Software Loop): 2,000 us latency + jitter (tau >> T2*) -> F -> ~0.50
   - Arm B2 (Naive Non-QND Site Readout): [H_0, sigma_z] != 0 backaction collapse -> F -> 0.50
-  - Arm C  (Deterministic FALCON / SV QND Valve): [H_0, O_QND] = 0, tau = 0.10 us (10 clks
-           @ 100 MHz), 0-LSB Q2.14 hardware PI counter-drive + 0-cycle ODOS safety cutoff.
+  - Arm C  (Deterministic FALCON / SV QND Valve): [H_0, O_QND] = 0 parity-protected
+           eigenstate with signed dispersive PDH / balanced-homodyne phase-quadrature
+           syndrome readout (shot-noise-free Q2.14-quantized bandwidth limit), tau = 0.10 us
+           (10 clks @ 100 MHz), 0-LSB Q2.14 hardware PI drive + 0-cycle flag-level ODOS cutoff.
 
 Uses exact Completely Positive Trace-Preserving (CPTP) unitary + Kraus propagation so
 Tr(rho) == 1 and eigenvalues(rho) >= 0 hold to machine precision at every step.

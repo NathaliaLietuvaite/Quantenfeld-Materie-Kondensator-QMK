@@ -2,13 +2,15 @@
 qmk_v11/bom_v11.py
 
 Two-Tier Reproducible Laboratory Bill of Materials (`REGISTER_D`) for QMK-RVC-V11:
-  - Tier A (`MINIMAL_BENCHTOP`): Accessible FPGA + optical/NV-diamond homodyne phase-lock
-    and GaN-FET ODOS cutoff rig (~EUR 4,350, closed-loop latency ~135 ns << T2* = 50 us).
-  - Tier B (`SERIOUS_INSTITUTIONAL`): Research-grade RFSoC + high-Q DBR microcavity
-    condensate / isotopic 12C NV-cavity QED testbed (~EUR 116,500, closed-loop latency ~42 ns).
+  - Tier A (`MINIMAL_BENCHTOP`): Pure `1550 nm` telecom-wavelength fiber Mach-Zehnder +
+    LiNbO3 electro-optic phase-lock & CoolGaN ODOS cutoff rig (EUR 4,500, realistic
+    closed-loop round-trip latency 210.0 ns = 238.1x faster than T2* = 50 us).
+  - Tier B (`SERIOUS_INSTITUTIONAL`): Research-grade ZCU208 RFSoC + high-Q DBR microcavity
+    (room-temp CsPbBr3 / 99.999% 12C NV-Diamond [532 nm + 2.87 GHz MW], or cryo GaAs)
+    testbed (EUR 116,500, realistic closed-loop latency 90.0 ns = 555.6x faster than T2*).
 
 Zero unobtainable or speculative components — every item maps to commercially cataloged
-quantum-optics, RF, and FPGA hardware.
+quantum-optics, RF, and FPGA hardware with realistic converter/FIFO latencies.
 
 OP02-AST-clean: 0 semicolons, 0 tabs, flat functions (max McCabe CC <= 5).
 """
@@ -28,6 +30,7 @@ class BomItem:
     qty: int
     unit_cost_eur: int
     latency_contribution_ns: float
+    parallel_cutoff_ns: float = 0.0
     epistemic_register: str = "REGISTER_D"
 
     @property
@@ -38,84 +41,86 @@ class BomItem:
 
 TIER_A_MINIMAL_ITEMS: Tuple[BomItem, ...] = (
     BomItem(
-        subsystem="FPGA + High-Speed Dual ADC/DAC Controller",
-        reference_part="Red Pitaya STEMlab 125-14 (Zynq-7010, 2x 125 MS/s 14-bit, flashes qmk_v11 RTL)",
+        subsystem="FPGA + Dual ADC/DAC Pipeline & Analog Frontend",
+        reference_part="Red Pitaya STEMlab 125-14 (Zynq-7010, 2x 125 MS/s 14-bit ADC/DAC, flashes qmk_v11 RTL)",
         qty=1,
         unit_cost_eur=590,
-        latency_contribution_ns=96.0,
+        latency_contribution_ns=185.0,
     ),
     BomItem(
-        subsystem="Optical Interferometer & Fiber Phase Modulator",
-        reference_part="1550 nm Low-Noise DFB Laser + Fiber Mach-Zehnder / Piezo-EOM Phase Shifter",
+        subsystem="1550 nm Coherent Optical Interferometer Plant",
+        reference_part="1550 nm Narrow-Linewidth DFB Laser + thermally shielded Fiber Mach-Zehnder Interferometer",
         qty=1,
-        unit_cost_eur=1480,
-        latency_contribution_ns=18.0,
+        unit_cost_eur=1180,
+        latency_contribution_ns=0.0,
     ),
     BomItem(
-        subsystem="Balanced Homodyne QND Photoreceiver",
-        reference_part="Thorlabs PDB450C / 150 MHz Balanced InGaAs Photodetector",
+        subsystem="1550 nm LiNbO3 Electro-Optic Phase Modulator (EOM)",
+        reference_part="Commercial 1550 nm LiNbO3 Waveguide Phase Modulator (e.g. Thorlabs LN53S-FC) + RF Driver",
+        qty=1,
+        unit_cost_eur=1240,
+        latency_contribution_ns=10.0,
+    ),
+    BomItem(
+        subsystem="1550 nm Balanced Homodyne Photoreceiver",
+        reference_part="Thorlabs PDB450C (150 MHz Balanced InGaAs Photodetector, 800-1700 nm)",
         qty=1,
         unit_cost_eur=920,
         latency_contribution_ns=12.0,
     ),
     BomItem(
-        subsystem="Room-Temperature Quantum Spin Reference Sample",
-        reference_part="Element Six DNV-B1 CVD NV-Diamond Plate (3x3x0.5 mm) + Stripline & Bias Magnet",
-        qty=1,
-        unit_cost_eur=940,
-        latency_contribution_ns=0.0,
-    ),
-    BomItem(
-        subsystem="Asynchronous Hardware ODOS Power Cutoff",
-        reference_part="Infineon CoolGaN / GaN Systems Half-Bridge Fast Laser/RF Rail Interlock",
+        subsystem="Parallel Asynchronous ODOS Hardware Cutoff",
+        reference_part="Infineon CoolGaN / GaN Systems Half-Bridge Fast Laser/Drive Rail Interlock",
         qty=1,
         unit_cost_eur=220,
-        latency_contribution_ns=9.0,
+        latency_contribution_ns=0.0,
+        parallel_cutoff_ns=9.0,
     ),
     BomItem(
-        subsystem="Shielding, Coax Interconnects & Benchtop Baseplate",
-        reference_part="RF Shielded Enclosure, SMA Phase-Matched Cables, Passive Damped Breadboard",
+        subsystem="RF Shielding, SMA Coax & Damped Benchtop Baseplate",
+        reference_part="RF Shielded Enclosure, Phase-Matched SMA Coax, Passive Damped Breadboard",
         qty=1,
         unit_cost_eur=350,
-        latency_contribution_ns=2.0,
+        latency_contribution_ns=3.0,
     ),
 )
 
 TIER_B_SERIOUS_ITEMS: Tuple[BomItem, ...] = (
     BomItem(
-        subsystem="Multi-Channel Deterministic RFSoC + FALCON QFN-64 Socket",
-        reference_part="AMD/Xilinx ZCU208 UltraScale+ RFSoC (8x 5 GS/s ADC, 8x 10 GS/s DAC) + QFN-64 Carrier",
+        subsystem="Multi-Channel RFSoC (Incl. RF-Tile FIFOs & PL Crossing) + QFN-64 Socket",
+        reference_part="AMD/Xilinx ZCU208 UltraScale+ RFSoC (8x 5 GS/s ADC, 8x 10 GS/s DAC) + FALCON Carrier",
         qty=1,
         unit_cost_eur=16500,
-        latency_contribution_ns=28.0,
+        latency_contribution_ns=78.0,
     ),
     BomItem(
         subsystem="High-Q Microcavity Condensate / 12C NV-Cavity Target",
-        reference_part="DBR Microcavity (Q > 10^4, CsPbBr3 / GaAs Polariton or 99.999% 12C NV-Diamond, T2 >= 2 ms)",
+        reference_part="DBR Microcavity (Q > 10^4: RT CsPbBr3 / 99.999% 12C NV [532 nm + 2.87 GHz MW], or GaAs [cryo])",
         qty=1,
         unit_cost_eur=24000,
         latency_contribution_ns=0.0,
     ),
     BomItem(
-        subsystem="Pump + Dispersive QND Probe Laser & 10 GHz EOM Suite",
-        reference_part="Narrow-Linewidth (< 10 kHz) CW/Pulsed Pump + Dispersive Probe + 2x LiNbO3 10 GHz EOM",
+        subsystem="Pump + Dispersive PDH/QND Probe Laser & 10 GHz EOM Suite",
+        reference_part="Narrow-Linewidth (< 10 kHz) Pump + Dispersive Probe + 2x LiNbO3 10 GHz EOM",
         qty=1,
         unit_cost_eur=32000,
         latency_contribution_ns=5.5,
     ),
     BomItem(
         subsystem="Shot-Noise-Limited Homodyne & Time-Correlation Readout",
-        reference_part=">1 GHz Balanced Homodyne Receiver Pair + Swabian Instruments Time Tagger 20",
+        reference_part=">1 GHz Balanced Homodyne Receiver Pair (Si/InGaAs) + Swabian Time Tagger 20",
         qty=1,
         unit_cost_eur=18500,
         latency_contribution_ns=4.5,
     ),
     BomItem(
-        subsystem="Metrology Isolation, Rubidium Clock & Multi-Rail GaN Cutoff",
-        reference_part="Active Pneumatic Optical Table, Mu-Metal Chamber, 10 MHz Rb GPSDO (<1 ps), GaN Veto Matrix",
+        subsystem="Metrology Isolation, Rubidium Clock & Parallel GaN Veto Matrix",
+        reference_part="Active Pneumatic Optical Table, Mu-Metal Chamber, 10 MHz Rb GPSDO (<1 ps), GaN Rail Cutoff",
         qty=1,
         unit_cost_eur=17500,
-        latency_contribution_ns=3.5,
+        latency_contribution_ns=2.0,
+        parallel_cutoff_ns=3.5,
     ),
     BomItem(
         subsystem="Sovereign Node Alpha Edge Supervisor Workstation",
@@ -132,9 +137,10 @@ def summarize_bom_tier(
     items: Tuple[BomItem, ...],
     target_t2_star_us: float = 50.0,
 ) -> Dict[str, object]:
-    """Compute total EUR budget, end-to-end closed-loop latency, and T2* oversampling margin."""
+    """Compute total EUR budget, realistic closed-loop latency, and parallel ODOS cutoff latency."""
     total_eur = sum(item.line_total_eur for item in items)
     total_latency_ns = sum(item.latency_contribution_ns for item in items)
+    cutoff_ns = max(item.parallel_cutoff_ns for item in items)
     total_latency_us = total_latency_ns * 1.0e-3
     oversampling = target_t2_star_us / total_latency_us
     serialized: List[Dict[str, object]] = []
@@ -149,6 +155,7 @@ def summarize_bom_tier(
         "total_cost_eur": total_eur,
         "closed_loop_latency_ns": total_latency_ns,
         "closed_loop_latency_us": total_latency_us,
+        "parallel_odos_cutoff_ns": cutoff_ns,
         "t2_star_oversampling_ratio": oversampling,
         "sub_decoherence_verified": total_latency_us < 1.0,
         "items": serialized,
