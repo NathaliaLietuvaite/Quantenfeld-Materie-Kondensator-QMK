@@ -86,10 +86,10 @@
     "v12_rtl": {
       "icarus_tb_pass": true,
       "passed": true,
-      "rtl_sha256": "6453d38a1c61d853533614b604ae1947612e76d398a4ecc1bd9234265c2659d5",
+      "rtl_sha256": "0147dc74b94cac6fcd769c4648844449a49dd8ecd2ba94540e4c08165c813198",
       "verilator_wall_clean": true
     },
-    "v12_rtl_sha256": "6453d38a1c61d853533614b604ae1947612e76d398a4ecc1bd9234265c2659d5"
+    "v12_rtl_sha256": "0147dc74b94cac6fcd769c4648844449a49dd8ecd2ba94540e4c08165c813198"
   },
   "schema": "PQMS-QMK-BASELINE-FALCON-V702-ALIGNMENT-V1",
   "signature_mode": "HYBRID_ECDSA_P256_ML-DSA-65"

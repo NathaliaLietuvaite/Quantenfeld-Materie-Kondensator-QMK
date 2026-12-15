@@ -23,8 +23,8 @@ from qmk_v11.bom_v11 import BomItem, summarize_bom_tier
 
 TIER_A2_DUAL_TWIN_ITEMS: Tuple[BomItem, ...] = (
     BomItem(
-        subsystem="Dual-Channel FPGA + 2x 125 MS/s ADC/DAC Spine (Shared Twin 1 & Twin 2)",
-        reference_part="Red Pitaya STEMlab 125-14 Starter Kit (Gen 2, Zynq-7010, flashes qmk_v12 N=2 RTL)",
+        subsystem="Dual-Channel FPGA + 2-Ch 125 MS/s Sync ADC/DAC Spine (1 Board Shared by Twins 1 & 2)",
+        reference_part="1x Red Pitaya STEMlab 125-14 Starter Kit (Gen 2, 2-Ch Sync, flashes qmk_v12 N=2 RTL)",
         qty=1,
         unit_cost_eur=760,
         latency_contribution_ns=195.0,
@@ -69,8 +69,8 @@ TIER_A2_DUAL_TWIN_ITEMS: Tuple[BomItem, ...] = (
 
 TIER_B12_FALCON_ARRAY_ITEMS: Tuple[BomItem, ...] = (
     BomItem(
-        subsystem="16-Channel Synchronized RFSoC Pair + FALCON V7.0.2 QFN-64 Spine Carrier",
-        reference_part="2x AMD/Xilinx ZCU208 UltraScale+ RFSoC (16x Sync ADC/DAC) + QFN-64 Spine PCB",
+        subsystem="16-Ch Sync RFSoC Pair (Direct Parallel FMC-LVDS <8 ns Link) + FALCON QFN-64 Carrier",
+        reference_part="2x AMD/Xilinx ZCU208 RFSoC (16x Sync ADC/DAC, FMC-LVDS Bus) + QFN-64 Spine PCB",
         qty=1,
         unit_cost_eur=35500,
         latency_contribution_ns=83.0,

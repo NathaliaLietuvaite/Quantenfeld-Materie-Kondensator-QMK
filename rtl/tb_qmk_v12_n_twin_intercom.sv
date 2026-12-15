@@ -9,6 +9,7 @@ module tb_qmk_v12_n_twin_intercom;
     logic                    pll_ref_locked = 1'b0;
     logic                    adc_valid_i = 1'b0;
     logic                    clone_guard_en_i = 1'b0;
+    logic                    clone_persist_2cyc_en_i = 1'b0;
     logic [NUM_TWINS*16-1:0] twin_phase_err_flat_i = '0;
     logic [15:0]             falcon_rcf_q15 = 16'h0000;
     logic [15:0]             falcon_delta_e_q15 = 16'hFFFF;
@@ -32,6 +33,7 @@ module tb_qmk_v12_n_twin_intercom;
         .pll_ref_locked           (pll_ref_locked),
         .adc_valid_i              (adc_valid_i),
         .clone_guard_en_i         (clone_guard_en_i),
+        .clone_persist_2cyc_en_i  (clone_persist_2cyc_en_i),
         .twin_phase_err_flat_i    (twin_phase_err_flat_i),
         .falcon_rcf_q15           (falcon_rcf_q15),
         .falcon_delta_e_q15       (falcon_delta_e_q15),
@@ -68,14 +70,14 @@ module tb_qmk_v12_n_twin_intercom;
         end
 
         // V12-T2: 12 non-identical twin sensors around common-mode +1000 with symmetric offsets
-        // Offsets: [-550, -450, -350, -250, -150, -50, +50, +150, +250, +350, +450, +550] -> sum = 12000
         @(negedge clk_100mhz);
-        rst_n              = 1'b1;
-        pll_ref_locked     = 1'b1;
-        adc_valid_i        = 1'b1;
-        clone_guard_en_i   = 1'b1;
-        falcon_rcf_q15     = 16'h7E14;
-        falcon_delta_e_q15 = 16'h0189;
+        rst_n                   = 1'b1;
+        pll_ref_locked          = 1'b1;
+        adc_valid_i             = 1'b1;
+        clone_guard_en_i        = 1'b1;
+        clone_persist_2cyc_en_i = 1'b0;
+        falcon_rcf_q15          = 16'h7E14;
+        falcon_delta_e_q15      = 16'h0189;
         for (k = 0; k < NUM_TWINS; k = k + 1) begin
             twin_phase_err_flat_i[k*16 +: 16] = 16'(16'sd1000 - 16'sd550 + 16'(k * 100));
         end
@@ -86,13 +88,10 @@ module tb_qmk_v12_n_twin_intercom;
 
         @(posedge clk_100mhz);
         #0.5;
-        // Common mode: (12000 * 5461) >>> 16 = 999 (within 1 LSB of 1000 without division!)
         fail_if((common_mode_q14_o < 16'sd999) || (common_mode_q14_o > 16'sd1000), "T2: common-mode != ~1000");
-        // Parallax span: 1550 - 450 = 1100
         fail_if(parallax_span_q14_o !== 16'd1100, "T2: parallax span != 1100");
         fail_if(intercom_locked_o !== 1'b1, "T2: intercom_locked_o must assert");
 
-        // Channel 0 had err = +450 -> prop = -(1350>>>2) = -337, integ = -(450>>>2) = -112 -> -449
         corr_0 = $signed(corr_drive_flat_o[0 +: 16]);
         fail_if(corr_0 !== -16'sd449, "T2: channel 0 exact Q2.14 PI response != -449");
 
@@ -103,7 +102,7 @@ module tb_qmk_v12_n_twin_intercom;
             fail_if((north_k + south_k) !== 16'hFFFF, "T3: 12-channel antipodal sum != 0xFFFF");
         end
 
-        // V12-T4: INV-V12-01 Shorted/Cloned Twin Bus Fault (all 12 channels identical 0-LSB -> D == 0)
+        // V12-T4: INV-V12-01 0-Cycle Shorted/Stuck-At Twin Bus Fault (clone_persist_2cyc_en_i == 0)
         @(negedge clk_100mhz);
         for (k = 0; k < NUM_TWINS; k = k + 1) begin
             twin_phase_err_flat_i[k*16 +: 16] = 16'sd777;
@@ -127,20 +126,44 @@ module tb_qmk_v12_n_twin_intercom;
         #0.5;
         fail_if(intercom_locked_o !== 1'b1, "T5: intercom_locked_o must re-lock");
 
-        // V12-T6: Delta-E breach (> 0x0CCD) -> 0-cycle ODOS cutoff
+        // V12-T6: 2-Cycle Persistence Filter Mode (clone_persist_2cyc_en_i == 1)
+        // 1st zero-span cycle is ride-through; 2nd consecutive zero-span cycle trips fault!
+        @(negedge clk_100mhz);
+        clone_persist_2cyc_en_i = 1'b1;
+        for (k = 0; k < NUM_TWINS; k = k + 1) begin
+            twin_phase_err_flat_i[k*16 +: 16] = 16'sd0;
+        end
+        #0.1;
+        fail_if(identity_collapse_fault_o !== 1'b0, "T6: 1st zero-span cycle must ride through in 2-cyc mode");
+        fail_if(gan_fet_odos_veto_n !== 1'b1, "T6: veto_n must stay high on 1st zero-span cycle in 2-cyc mode");
+        @(posedge clk_100mhz);
+        #0.5;
+        fail_if(identity_collapse_fault_o !== 1'b1, "T6: 2nd consecutive zero-span cycle must assert fault");
+        fail_if(gan_fet_odos_veto_n !== 1'b0, "T6: veto_n must drop on 2nd consecutive zero-span cycle");
+
+        // Restore valid parallax before T7/T8
+        @(negedge clk_100mhz);
+        clone_persist_2cyc_en_i = 1'b0;
+        for (k = 0; k < NUM_TWINS; k = k + 1) begin
+            twin_phase_err_flat_i[k*16 +: 16] = 16'(16'sd100 + 16'(k * 8));
+        end
+        @(posedge clk_100mhz);
+        #0.2;
+
+        // V12-T7: Delta-E breach (> 0x0CCD) -> 0-cycle ODOS cutoff
         @(negedge clk_100mhz);
         falcon_delta_e_q15 = 16'h0CCE;
         #0.1;
-        fail_if(gan_fet_odos_veto_n !== 1'b0, "T6: 0-cycle Delta-E ODOS cutoff failed");
+        fail_if(gan_fet_odos_veto_n !== 1'b0, "T7: 0-cycle Delta-E ODOS cutoff failed");
 
-        // V12-T7: RCF underflow (< 0x799A) -> fail-closed
+        // V12-T8: RCF underflow (< 0x799A) -> fail-closed
         @(negedge clk_100mhz);
         falcon_delta_e_q15 = 16'h0100;
         falcon_rcf_q15     = 16'h7999;
         #0.1;
-        fail_if(gan_fet_odos_veto_n !== 1'b0, "T7: RCF underflow must hold ODOS cutoff");
+        fail_if(gan_fet_odos_veto_n !== 1'b0, "T8: RCF underflow must hold ODOS cutoff");
 
-        $display("[QMK-V12-INTERCOM-RTL-TB] 7/7 HARDWARE SIMULATION CHECKS PASSED");
+        $display("[QMK-V12-INTERCOM-RTL-TB] 8/8 HARDWARE SIMULATION CHECKS PASSED");
         $finish;
     end
 

@@ -6,14 +6,14 @@ Synthesizable IEEE 1800-2017 SystemVerilog phase-conjugate, single-dimer QND, an
 
 | File | Target Spec | Role & Verification Scope (`REGISTER_M`) |
 | :--- | :---: | :--- |
-| [`qmk_v12_n_twin_intercom.sv`](qmk_v12_n_twin_intercom.sv) | **`QMK-RVC-V12`** | `100.0 MHz` `12`-channel Twin-Anchor QND Intercom Spine: division-free common-mode extraction (`INV_12_Q16 = 5461`), live parallax span, `0`-cycle `INV-V12-01` anti-clone/shorted-bus fault cutoff (`identity_collapse_fault_o`), and `12` parallel `Q2.14` PI antipodal EOM drivers (`north + south == 16'hFFFF`). |
-| [`tb_qmk_v12_n_twin_intercom.sv`](tb_qmk_v12_n_twin_intercom.sv) | **`QMK-RVC-V12`** | Self-checking `7/7` hardware assertion testbench (`0-LSB` matched to `HardwareTwinIntercom12Model`). |
+| [`qmk_v12_n_twin_intercom.sv`](qmk_v12_n_twin_intercom.sv) | **`QMK-RVC-V12`** | `100.0 MHz` `12`-channel Twin-Anchor QND Intercom Spine: division-free common-mode extraction (`INV_12_Q16 = 5461`), live parallax span, `0`-cycle or `2`-cycle-persistent `INV-V12-01` anti-clone/stuck-bus fault cutoff (`identity_collapse_fault_o`), and `12` parallel `Q2.14` PI antipodal EOM drivers (`north + south == 16'hFFFF`). |
+| [`tb_qmk_v12_n_twin_intercom.sv`](tb_qmk_v12_n_twin_intercom.sv) | **`QMK-RVC-V12`** | Self-checking `8/8` hardware assertion testbench (`0-LSB` matched to `HardwareTwinIntercom12Model`). |
 | [`qmk_v11_qnd_cavity_controller.sv`](qmk_v11_qnd_cavity_controller.sv) | `QMK-RVC-V11` | `100.0 MHz` single-dimer shift-only `Q2.14` PI dispersive QND regulator + `0`-cycle ODOS cutoff. |
 | [`tb_qmk_v11_qnd_cavity_controller.sv`](tb_qmk_v11_qnd_cavity_controller.sv) | `QMK-RVC-V11` | Self-checking `6/6` hardware assertion testbench. |
 | [`qmk_v10_voxel_synthesizer.sv`](qmk_v10_voxel_synthesizer.sv) | `QMK-RVC-V10` | `512`-pair (`1,024`-channel) antipodal phase-conjugate register bank + `0`-cycle ODOS cutoff. |
 | [`tb_qmk_v10_voxel_synthesizer.sv`](tb_qmk_v10_voxel_synthesizer.sv) | `QMK-RVC-V10` | Self-checking `5/5` hardware assertion testbench. |
 
-## Local Verification Commands (`REGISTER_M` — `18/18` Assertions, `0` Warnings)
+## Local Verification Commands (`REGISTER_M` — `19/19` Assertions, `0` Warnings)
 
 ```bash
 verilator --lint-only -Wall -sv rtl/qmk_v12_n_twin_intercom.sv

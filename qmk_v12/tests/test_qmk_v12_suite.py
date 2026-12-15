@@ -133,11 +133,20 @@ class TestQmkV12Suite(unittest.TestCase):
         self.assertEqual(t2.parallax_span_q14, 1100)
         self.assertEqual(t2.corr_drives_q14[0], -449)
 
-        # Match T4 shorted/cloned bus fault: all 12 channels identical 777
-        t4 = model.step(True, True, True, True, [777] * 12, 0x7E14, 0x0189)
+        # Match T4 shorted/cloned bus fault (0-cycle mode): all 12 channels identical 777
+        t4 = model.step(True, True, True, True, [777] * 12, 0x7E14, 0x0189, False)
         self.assertTrue(t4.identity_collapse_fault)
         self.assertFalse(t4.gan_fet_odos_veto_n)
         self.assertFalse(t4.intercom_locked)
+
+        # Match T6 2-cycle persistence filter mode: 1st zero-span rides through, 2nd trips fault
+        model.step(True, True, True, True, [200 + k * 16 for k in range(12)], 0x7E14, 0x0189, False)
+        t6_a = model.step(True, True, True, True, [0] * 12, 0x7E14, 0x0189, True)
+        self.assertFalse(t6_a.identity_collapse_fault)
+        self.assertTrue(t6_a.gan_fet_odos_veto_n)
+        t6_b = model.step(True, True, True, True, [0] * 12, 0x7E14, 0x0189, True)
+        self.assertTrue(t6_b.identity_collapse_fault)
+        self.assertFalse(t6_b.gan_fet_odos_veto_n)
 
     def test_07_systemverilog_v12_verilator_and_icarus_7of7_tb(self) -> None:
         root = qmk_repo_root()
@@ -156,7 +165,7 @@ class TestQmkV12Suite(unittest.TestCase):
             self.assertEqual(pc.returncode, 0)
             pr = subprocess.run([vvp, str(out_vvp)], env=env, capture_output=True, text=True)
             self.assertEqual(pr.returncode, 0)
-            self.assertIn("7/7 HARDWARE SIMULATION CHECKS PASSED", pr.stdout)
+            self.assertIn("8/8 HARDWARE SIMULATION CHECKS PASSED", pr.stdout)
 
     def test_08_lean4_v12_theorems_6of6_zero_sorry(self) -> None:
         root = qmk_repo_root()

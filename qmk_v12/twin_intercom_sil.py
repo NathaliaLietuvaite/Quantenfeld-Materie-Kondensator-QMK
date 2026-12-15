@@ -90,6 +90,7 @@ class HardwareTwinIntercom12Model:
         self.common_mode_q14: int = 0
         self.parallax_span_q14: int = 0
         self.intercom_locked: bool = False
+        self.prev_zero_span: bool = False
 
     def _neutral_out(self, clone_fault: bool, veto_n: bool) -> Intercom12CycleOut:
         """Reset internal integrators and return neutral fail-closed DAC state."""
@@ -113,6 +114,7 @@ class HardwareTwinIntercom12Model:
 
     def reset(self) -> Intercom12CycleOut:
         """Apply asynchronous hardware reset (`rst_n = 0`)."""
+        self.prev_zero_span = False
         return self._neutral_out(clone_fault=False, veto_n=False)
 
     def _safety_flags(
@@ -139,11 +141,25 @@ class HardwareTwinIntercom12Model:
         self.dac_north[idx] = north
         self.dac_south[idx] = 0xFFFF - north
 
-    def _detect_clone_short(self, guard_en: bool, valid: bool, span: int) -> bool:
-        """Return True if armed clone guard observes 0-LSB identical bus across all N twins."""
-        if not guard_en:
-            return False
-        return valid and (span == 0)
+    def _detect_clone_short(
+        self,
+        guard_en: bool,
+        valid: bool,
+        span: int,
+        persist_2cyc: bool,
+    ) -> bool:
+        """Evaluate 0-cycle or 2-cycle-persistent stuck-at/power-loss/clone bus guard."""
+        raw_zero = guard_en and valid and (span == 0)
+        if persist_2cyc:
+            return raw_zero and self.prev_zero_span
+        return raw_zero
+
+    def _latch_zero_span(self, rst_n: bool, valid: bool, span: int) -> None:
+        """Mirror `prev_zero_span_q` flip-flop update on `posedge clk_100mhz`."""
+        if not rst_n:
+            self.prev_zero_span = False
+        elif valid:
+            self.prev_zero_span = span == 0
 
     def step(
         self,
@@ -154,11 +170,15 @@ class HardwareTwinIntercom12Model:
         twin_phase_errs_q14: Sequence[int],
         falcon_rcf_q15: int = 0x7E14,
         falcon_delta_e_q15: int = 0x0189,
+        clone_persist_2cyc_en: bool = False,
     ) -> Intercom12CycleOut:
         """Advance one 100.0 MHz (`10.0 ns`) clock cycle across all N twin channels."""
         errs = [_clamp_i16(x) for x in twin_phase_errs_q14[: self.n_twins]]
         span = max(errs) - min(errs)
-        clone_fault = self._detect_clone_short(clone_guard_en, adc_valid, span)
+        clone_fault = self._detect_clone_short(
+            clone_guard_en, adc_valid, span, clone_persist_2cyc_en
+        )
+        self._latch_zero_span(rst_n, adc_valid, span)
         safety_ok = self._safety_flags(
             rst_n, pll_ref_locked, clone_fault, falcon_rcf_q15, falcon_delta_e_q15
         )

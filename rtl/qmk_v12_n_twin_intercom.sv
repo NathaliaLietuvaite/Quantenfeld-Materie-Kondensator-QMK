@@ -4,15 +4,19 @@
 // Standard:    Synthesizable IEEE 1800-2017 SystemVerilog (0 Verilator -Wall warnings)
 // Clock:       100.0 MHz deterministic domain (10.0 ns period, matching FALCON V7.0.2 Spine)
 // Purpose:     1. Aggregates NUM_TWINS = 12 signed Q2.14 dispersive PDH/homodyne twin
-//                 channels without hardware division (`INV_12_Q16 = 5461`, < 1 LSB).
+//                 channels without hardware division (`INV_12_Q16 = 5461`, < 1 LSB,
+//                 worst-case 12 * 32768 * 5461 < 2^31 signed 32-bit overflow-free).
 //              2. Separates Common-Mode Field Invariant (`common_mode_q14_o`) from
 //                 Twin Parallax Span (`parallax_span_q14_o = max_k - min_k`).
-//              3. Enforces `INV-V12-01` (`Zwillingsanker != Identitaet`): if
-//                 `clone_guard_en_i` is armed and `parallax_span_q14_o == 0` across active
-//                 live sensors (shorted/cloned/spoofed bus), triggers 0-cycle ODOS cutoff.
+//              3. Enforces `INV-V12-01` (`Zwillingsanker != Identitaet`): detects hard
+//                 bus-collapse faults (stuck-at-constant, power-loss all-zero, all-rail
+//                 saturation, or digital bus spoofing where `parallax_span_q14_o == 0`),
+//                 with selectable 0-cycle immediate cutoff (`clone_persist_2cyc_en_i = 0`)
+//                 or 2-cycle persistence filter (`clone_persist_2cyc_en_i = 1`) against
+//                 coincidental single-sample ADC noise ties.
 //              4. Executes 12 parallel shift-only Q2.14 PI regulators (`[-16383, +16383]`)
 //                 driving 12 antipodal 16-bit EOM DAC pairs (`north[k] + south[k] == 0xFFFF`).
-// Epistemic:   REGISTER_M (Verilator -Wall 0 warnings + Icarus -g2012 7/7 TB PASS)
+// Epistemic:   REGISTER_M (Verilator -Wall 0 warnings + Icarus -g2012 8/8 TB PASS)
 // License:     MIT Open Source License (Universal Heritage Class)
 // ============================================================================
 
@@ -30,6 +34,7 @@ module qmk_v12_n_twin_intercom #(
     input  logic                         pll_ref_locked,
     input  logic                         adc_valid_i,
     input  logic                         clone_guard_en_i,
+    input  logic                         clone_persist_2cyc_en_i,
     input  logic [NUM_TWINS*16-1:0]      twin_phase_err_flat_i,
     input  logic [15:0]                  falcon_rcf_q15,
     input  logic [15:0]                  falcon_delta_e_q15,
@@ -54,6 +59,7 @@ module qmk_v12_n_twin_intercom #(
     logic signed [15:0] min_err;
     logic signed [15:0] max_err;
     logic [15:0]        span_comb;
+    logic               prev_zero_span_q;
 
     genvar gk;
     generate
@@ -80,8 +86,19 @@ module qmk_v12_n_twin_intercom #(
         span_comb = 16'(32'(max_err) - 32'(min_err));
     end
 
-    // INV-V12-01 hardware check: 12 distinct live sensors cannot read 0-LSB identical noise
-    assign identity_collapse_fault_o = clone_guard_en_i && adc_valid_i && (span_comb == 16'h0000);
+    // INV-V12-01 anti-clone / stuck-at / power-loss / all-sat bus collapse detector
+    wire raw_zero_span = clone_guard_en_i && adc_valid_i && (span_comb == 16'h0000);
+    assign identity_collapse_fault_o = clone_persist_2cyc_en_i
+        ? (raw_zero_span && prev_zero_span_q)
+        : raw_zero_span;
+
+    always_ff @(posedge clk_100mhz or negedge rst_n) begin
+        if (!rst_n) begin
+            prev_zero_span_q <= 1'b0;
+        end else if (adc_valid_i) begin
+            prev_zero_span_q <= (span_comb == 16'h0000);
+        end
+    end
 
     wire rcf_ok     = (falcon_rcf_q15 >= RCF_FLOOR_Q15);
     wire delta_e_ok = (falcon_delta_e_q15 <= DELTA_E_CEIL_Q15);

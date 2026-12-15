@@ -7,14 +7,14 @@ Independent Forensic Verifier for `Quantenfeld-Materie-Kondensator-QMK` (V10 + V
    all 20 modules in `qmk_v10/`, `qmk_v11/`, and `qmk_v12/`.
 2. Verifies `bridge/ACE_SYNC_LEDGER.json` Class-1 `FALCON V7.0.2` (`c97287d0...`) parity
    and colocated sibling repository cryptographic hashes (`WORM-V3`, `Node Alpha V2`).
-3. Executes `Verilator --lint-only -Wall` (`0` warnings) and `Icarus Verilog -g2012` (`18/18` TB)
-   across V10 (`5/5`), V11 (`6/6`), and V12 (`7/7`) SystemVerilog hardware modules.
+3. Executes `Verilator --lint-only -Wall` (`0` warnings) and `Icarus Verilog -g2012` (`19/19` TB)
+   across V10 (`5/5`), V11 (`6/6`), and V12 (`8/8`) SystemVerilog hardware modules.
 4. Verifies `formal_lean4/QMKV11Theorems.lean` (`5/5`) and `formal_lean4/QMKV12Theorems.lean`
    (`6/6`, total `11/11` theorems, `0 sorry`) under `Lean 4.36.0`.
 5. Audits all active Markdown manuscripts via `tools/github_math_guard.py` (`PASS`).
 6. Writes `telemetry/QMK_BASELINE_FALCON_V702_RECEIPT.json`,
    `telemetry/QMK_V11_PRE_EXPERIMENT_RECEIPT.json`, and
-   `telemetry/QMK_V12_INTERCOM_RECEIPT.json` (`< 20 KB`), and seals `SHA256SUMS.txt` (`46` files).
+   `telemetry/QMK_V12_INTERCOM_RECEIPT.json` (`< 20 KB`), and seals `SHA256SUMS.txt` (`47` files).
 
 OP02-AST-clean: 0 semicolons, 0 tabs, flat functions (max McCabe CC <= 5).
 """
@@ -66,6 +66,7 @@ SEALED_ARTIFACT_RELS: List[str] = [
     "QMK-RVC-V12.md",
     "QMK-RVC-V11.md",
     "QMK-RVC-V10.md",
+    "docs/figures/QMK-RVC-V12-N-TWIN-INTERCOM-BLUEPRINT.jpg",
     "docs/figures/QMK-RVC-V11-PRE-EXPERIMENT-BLUEPRINT.jpg",
     "2025/README.md",
     "archive/README.md",
