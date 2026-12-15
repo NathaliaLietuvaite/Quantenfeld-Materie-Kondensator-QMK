@@ -55,7 +55,32 @@
 
 ---
 
-## 4. Quick Start & Complete Reproduction
+## 4. Zero-Trust Intercom Telemetry & Canonical `L0 → L3` Renormalization Reference
+
+To keep the flagship metrology specification [`QMK-RVC-V12.md`](./QMK-RVC-V12.md) (`REV-1.1`) `100 %` focused on equations, `Lean 4` theorems, `Q2.14` RTL, and catalog hardware while making its distributed-protocol and coarse-graining guarantees immediately operational across heterogeneous sensor and multi-agent nodes:
+
+### 4.1 Zero-Trust Intercom Bus: Signed Projector Capabilities, Write-Isolation & Parallax-Dissent WORM Ledger (`REGISTER_M / REGISTER_D`)
+
+| Distributed Protocol Requirement | Cryptographic & Hardware Realization in `QMK` (`qmk_v10` + `qmk_v12` + `WORM-V3`) |
+| :--- | :--- |
+| **Capability-Gated Ingress & Subspace Redaction** *(No Raw-State Exposure)* | Each node $`i`$ transmits **only** its idempotent subspace projection $`\mathbf{y}_i(t) = \hat{P}_i \mathbf{x}_i(t)`$ (never raw internal bath states or private weights), authenticated with an explicit scope mask under **`HYBRID_ECDSA_P256_ML-DSA-65`** ([`qmk_v10/voxel_l2_manifold.py`](./qmk_v10/voxel_l2_manifold.py)). Unsigned or out-of-scope frames fail closed. |
+| **Physical Write-Isolation** *(`Theorem 5` Self-Only Filter)* | The Intercom Spine ([`rtl/qmk_v12_n_twin_intercom.sv`](./rtl/qmk_v12_n_twin_intercom.sv) & [`formal_lean4/QMKV12Theorems.lean`](./formal_lean4/QMKV12Theorems.lean) `Theorem 5`) has **zero write-back port into peer internal states**: receiver phase compensation $`\lvert c_i\rvert \le C_{\max}`$ acts strictly on node $`i`$'s own local receiving filter. |
+| **Common-Ground & Parallax-Dissent WORM Ledger** *(Deterministic Audit Replay)* | Disagreement is never silently averaged away. Every committed epoch records **both** the gauge-invariant common mode (`common_mode_q14_o` = *Common Ground* $`\mathbf{Y}_{\mathrm{inv}}`$) **and** the signed per-node residual vector $`r_i(t) = y_i(t) - \bar{y}(t)`$ (`parallax_span_q14_o` = *Parallax / Dissent Ledger* $`\mathbf{Y}_{\mathrm{parallax}}`$) into hash-chained JSON/WORM receipts ([`telemetry/QMK_V12_INTERCOM_RECEIPT.json`](./telemetry/QMK_V12_INTERCOM_RECEIPT.json)), enabling bit-exact (`0-LSB`) deterministic replay of whether a residual arose from a real spatial field gradient or single-channel drift. |
+
+### 4.2 Canonical `L0 → L3` Renormalization Benchmark (*"Stereoscopic Parallax / Sendung mit der Maus"* Projection, `INV-V12-02`)
+
+By **`Theorem 4` (`renormalization_veto_monotonic`)**, coarse-graining across up to $`N_{\max} = 4`$ abstraction levels compresses representation dimensionality while keeping every physical safety and epistemic veto (`INV-V12-01`, `INV-TH-01..04`) strictly invariant:
+
+| Level | Target Audience / Substrate | Exact Statement of the Same `QMK-RVC-V12` Law | Preserved Hard Vetoes (`HARD_VETO` Monotonicity) |
+| :---: | :--- | :--- | :--- |
+| **`L0`** | `Lean 4.36.0` & `100 MHz` `Q2.14` RTL | $`D(i,j,t) > 0 \forall i\neq j`$; $`\bigcap_{i=1}^N \ker \hat{P}_i = \{0\}`$; `(sum_err * 5461) >>> 16`; `parallax_span_q14 == 0 -> gan_fet_odos_veto_n = 0`. | `INV-V12-01..04` · `INV-TH-01..04` (`REGISTER_M`) |
+| **`L1`** | Open-Quantum Metrology & SI Physics | Two-scale bath hierarchy ($`d_{\mathrm{intra}} \ll \xi_{\mathrm{corr}} \ll d_{\mathrm{inter}}`$) yields single-shot $`\mathcal{F}_Q^{\mathrm{eff}}(12) = 79.03 = 6.92\times \mathrm{SQL}`$ at $`t_{\mathrm{int}} = 50\text{ }\mu\text{s} \ll T_2`$ ($`N_{\mathrm{opt}} = 40`$) without violating Huelga's Markovian $`\mathcal{O}(N)`$ rate bound or Landauer $`k_B T \ln 2`$. | `INV-V12-01..04` · `INV-TH-01..04` (`REGISTER_T`) |
+| **`L2`** | Laboratory & FPGA Systems Engineering | `1×` `Red Pitaya 125-14 Gen 2` (`2-Ch Sync`, `€14,800`, `220 ns`) or `2×` `ZCU208` (`FMC-LVDS`, `€192,000`, `95 ns`) locks `12` channels with `84.29 dB` CMRR and cuts power in `0` cycles on stuck/cloned ADC buses. | `INV-V12-01..04` · `INV-TH-01..04` (`REGISTER_D`) |
+| **`L3`** | **Intuitive Didactic Projection** (*"Sendung mit der Maus"*) | **Warum sehen zwei Augen räumliche Tiefe, ein einzelnes oder doppelt kopiertes Bild aber nicht?** Weil linkes und rechtes Auge **nicht am selben Ort sitzen** (`Zwillingsanker ≠ Identität`). Würde man zweimal exakt dasselbe Kamerabild übereinanderlegen (`Klon / D = 0`), gewinnt man null Tiefeninformation — im Gegenteil: liefern zwei echte Sensoren exakt dasselbe Rauschbit, klemmt das Kabel (`Not-Aus`). Erst das **Intercom** (Sehzentrum / `100 MHz`-Spine) verrechnet den kleinen Blickwinkel-Unterschied (*Parallaxe*) zu echter Tiefe — ohne dass das linke Auge das rechte umschreibt (`Theorem 5`) und ohne dass jemals Energie aus dem Nichts entsteht (`THERMO-GATE-01`). | **Alle Verbotsgrenzen bleiben aktiv:** Kein Klon-Gewinn (`INV-V12-01`), kein Verletzen des 2. Hauptsatzes / Landauer-Limits (`INV-TH-01..02`), keine ungetaggte Übertreibung (`INV-V12-02`). |
+
+---
+
+## 5. Quick Start & Complete Reproduction
 
 ```bash
 git clone https://github.com/NathaliaLietuvaite/Quantenfeld-Materie-Kondensator-QMK.git
@@ -75,7 +100,7 @@ sha256sum -c SHA256SUMS.txt
 
 ---
 
-## 5. License
+## 6. License
 
 Distributed under the **MIT Open Source License** (Universal Heritage Class). See [`LICENSE.txt`](./LICENSE.txt) for the full constitutional open-infrastructure statement.
 
