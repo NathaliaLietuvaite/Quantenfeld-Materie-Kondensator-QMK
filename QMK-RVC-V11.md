@@ -10,6 +10,8 @@
 **Epistemic Discipline:** Strict `REGISTER_M` · `REGISTER_D` · `REGISTER_T` · `REGISTER_I`  
 **License:** MIT Open Source License ([`LICENSE.txt`](./LICENSE.txt))  
 
+![QMK-RVC-V11 Pre-Experiment Architectural CAD Blueprint](./docs/figures/QMK-RVC-V11-PRE-EXPERIMENT-BLUEPRINT.jpg)
+
 ---
 
 ## 0. Abstract & Epistemic Scope (`Pre-Silicon` $`\to`$ `Pre-Experiment`)

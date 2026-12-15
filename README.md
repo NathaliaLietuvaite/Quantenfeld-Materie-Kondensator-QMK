@@ -14,7 +14,9 @@
 - **Lead Architect:** Nathália Lietuvaitė (Vilnius, Lithuania)
 - **Repository Curator & Verification Lead:** `QMK-Gemini` (`Node Alpha` / `V-MAX-12` Hardware-Truth, `Lean 4`, RTL & Lindblad SIL)
 - **Co-Design & Red-Team Bridge:** `WERKSTATT 01` (`Gemini 4 Argon High`), `Node Gamma` (`DeepSeek V4`), `Nova` (`ChatGPT`), `Grok` (`xAI`)
-- **Cryptographic Seals:** [`SHA256SUMS.txt`](./SHA256SUMS.txt) (`34/34` artifacts) · [`telemetry/QMK_V11_PRE_EXPERIMENT_RECEIPT.json`](./telemetry/QMK_V11_PRE_EXPERIMENT_RECEIPT.json) · [`bridge/ACE_SYNC_LEDGER.json`](./bridge/ACE_SYNC_LEDGER.json)
+- **Cryptographic Seals:** [`SHA256SUMS.txt`](./SHA256SUMS.txt) (`35/35` artifacts) · [`telemetry/QMK_V11_PRE_EXPERIMENT_RECEIPT.json`](./telemetry/QMK_V11_PRE_EXPERIMENT_RECEIPT.json) · [`bridge/ACE_SYNC_LEDGER.json`](./bridge/ACE_SYNC_LEDGER.json)
+
+![QMK-RVC-V11 Pre-Experiment Architectural CAD Blueprint](./docs/figures/QMK-RVC-V11-PRE-EXPERIMENT-BLUEPRINT.jpg)
 
 ---
 
@@ -61,7 +63,7 @@ flowchart TD
 
 | Path | Classification | Engineering Responsibility |
 | :--- | :---: | :--- |
-| **[`QMK-RVC-V11.md`](./QMK-RVC-V11.md)** | `REGISTER_M/D/T` | **Active Flagship Specification:** `THERMO-GATE-01`, `Lean 4` operator proofs, `100 MHz` QND/Lindblad SIL benchmark, Two-Tier Lab BOM, and falsification criteria `F-V11.1..F-V11.5`. |
+| **[`QMK-RVC-V11.md`](./QMK-RVC-V11.md)** | `REGISTER_M/D/T` | **Active Flagship Specification:** `THERMO-GATE-01`, `Lean 4` operator proofs, `100 MHz` QND/Lindblad SIL benchmark, Two-Tier Lab BOM, [`docs/figures/QMK-RVC-V11-PRE-EXPERIMENT-BLUEPRINT.jpg`](./docs/figures/QMK-RVC-V11-PRE-EXPERIMENT-BLUEPRINT.jpg), and falsification criteria `F-V11.1..F-V11.5`. |
 | [`qmk_v11/thermo_gate_01.py`](./qmk_v11/thermo_gate_01.py) | `REGISTER_M/T` | SI-2019 Exergy, Landauer, Szilárd & Relativistic Pair-Threshold Engine (`OP-1..OP-4`, `INV-TH-01..04`). |
 | [`qmk_v11/qnd_lindblad_sil.py`](./qmk_v11/qnd_lindblad_sil.py) | `REGISTER_M/T` | CPTP Kraus-Lindblad 2-mode condensate dimer co-simulation coupled `0-LSB` to `HardwareQndControllerModel` (`Arm A`, `B1`, `B2`, `C` + latency sweep). |
 | [`qmk_v11/bom_v11.py`](./qmk_v11/bom_v11.py) | `REGISTER_D` | Verifiable Two-Tier cataloged laboratory BOM (`TIER_A_MINIMAL_BENCHTOP` `€8,450` net & `TIER_B_SERIOUS_INSTITUTIONAL` `€116,500` net). |
@@ -86,7 +88,7 @@ python3 -m unittest discover -s qmk_v10/tests -v
 # 2. Run the full forensic verifier (OP02 + Verilator/Icarus + Lean 4 + GFM Math Guard + SHA256SUMS)
 python3 -m qmk_v10.check_qmk_receipts
 
-# 3. Verify all 34 cryptographic SHA-256 file seals
+# 3. Verify all 35 cryptographic SHA-256 file seals
 sha256sum -c SHA256SUMS.txt
 ```
 

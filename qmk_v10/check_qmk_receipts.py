@@ -57,6 +57,7 @@ SEALED_ARTIFACT_RELS: List[str] = [
     "README.md",
     "QMK-RVC-V11.md",
     "QMK-RVC-V10.md",
+    "docs/figures/QMK-RVC-V11-PRE-EXPERIMENT-BLUEPRINT.jpg",
     "2025/README.md",
     "archive/README.md",
     "rtl/README.md",
