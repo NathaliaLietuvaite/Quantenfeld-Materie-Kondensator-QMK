@@ -310,4 +310,4 @@ All six criteria (`F-V11.1` .. `F-V11.6`) are continuously verified in [`qmk_v11
 
 ---
 
-*Prepared as `PRE-SIGNOFF CANDIDATE` on `V-MAX-12 Node Alpha`, 18 December 2026 — Nathália Lietuvaitė, `QMK-Gemini` & `WERKSTATT 01`.*
+*Signed & Stage-3 Frozen (`REV-1.3`) on `V-MAX-12 Node Alpha`, 18 December 2026 — Nathália Lietuvaitė, `QMK-Gemini` & `WERKSTATT 01`.*

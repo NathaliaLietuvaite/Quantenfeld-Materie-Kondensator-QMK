@@ -461,6 +461,8 @@ def run_forensic_verification() -> int:
     v11_receipt = {
         "schema": "PQMS-QMK-RVC-V11-PRE-EXPERIMENT-RECEIPT-REV-1.3",
         "date": "2026-12-18",
+        "signoff_status": "STAGE3_FROZEN_WERKSTATT01_AND_NATHALIA_GO",
+        "audited_candidate_commit": "e7ec6a8ce84c9af506f3091cb2d356880081b730",
         "supersedes_rev12_sha256": "45dcf71b68443e04aa9df7b964c45143ff57e3933a18f38562b633bf635e63f1",
         "passed": all_passed,
         "signature_mode": manifold.signer.signature_mode,
