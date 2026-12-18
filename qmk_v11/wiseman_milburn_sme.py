@@ -4,24 +4,24 @@ qmk_v11/wiseman_milburn_sme.py
 Wiseman-Milburn Stochastic Master Equation (SME) & Quasi-QND Sensitivity Engine
 for `QMK-RVC-V11` (`REV-1.3`, `REGISTER_T` Physical Plant x `REGISTER_M` `0-LSB` RTL).
 
-Models the full perturbed two-mode microcavity / spin-dimer Hamiltonian:
-  H(t) = -hbar * Omega_J * sigma_x + (hbar * Delta_omega(t) / 2) * sigma_z
-where [H(t), sigma_x] = i * hbar * Delta_omega(t) * sigma_y != 0 whenever Delta_omega(t) != 0,
-tilting the instantaneous eigenbasis by theta(t) = arctan(Delta_omega(t) / (2 * Omega_J)).
+Models the bipartite protected-dimer + co-located spectator/PDH cavity architecture:
+  1. Protected Dimer (`H_dimer`):
+       H_D(t) = -hbar * Omega_J * sigma_x + (hbar * Delta_omega_res(t) / 2) * sigma_z
+     where [H_D(t), sigma_x] = i * hbar * Delta_omega_res(t) * sigma_y != 0 whenever
+     Delta_omega_res(t) != 0, tilting the instantaneous eigenbasis by
+     theta(t) = arctan(Delta_omega_res(t) / (2 * Omega_J)). Experiences intrinsic Markovian
+     T2 dephasing, weak residual parity leakage (kappa_par * Gamma_m * D[sigma_x]), and
+     2nd-order Schrieffer-Wolff dispersive cross-dephasing (eps_sw * Gamma_m * D[sigma_z]).
+  2. Co-Located Sacrificial Spectator / PDH Cavity Quadrature (`H_spec`, d_intra << xi_corr):
+     Hilbert-space separable from the dimer (zero direct spin-spin entanglement), shares the
+     common local bath drift Delta_omega_env(t) + u_EOM(t), and absorbs the full homodyne
+     probe rate Gamma_m on X_{pi/2} to supply a signed error current to the 100 MHz Q2.14 PI loop.
 
-Propagates the exact all-dt Born-mixture 3D Bloch-Kraus representation of the 2x2 Hermitian
-density matrix rho = (I + r_x sigma_x + r_y sigma_y + r_z sigma_z) / 2 so Tr(rho) == 1,
-min_eigenvalue = (1 - ||r||) / 2 >= 0, and martingale unbiasedness E[rho'] == exp(L_meas dt)(rho)
-hold identically at every stochastic step:
-  - `C0_IDEAL_MARKOV_MODEL_CEILING`: Noiseless Q2.14 Markovian model upper bound (0.952419).
-  - `DIRECT_DIMER_SIGMA_Y_NON_QND`: Direct homodyne SME of O = sigma_y on the dimer itself
-    ([H_0, sigma_y] != 0 -> direct bit-flip backaction collapse to ~0.50).
-  - `C1_SHOT_NOISE_SME`: Exact Wiseman-Milburn O = sigma_x parity SME on the dimer coupled
-    to shot-noise-limited dispersive spectator/PDH homodyne quadrature readout (eta_det, Gamma_m)
-    plus Schrieffer-Wolff dispersive Purcell / cross-Kerr dephasing (eps_sw * Gamma_m).
-  - `C2_REALISTIC_LAB_SME`: `C1` plus electronic NEP Johnson noise, analog anti-aliasing
-    bandwidth filter, Wiener-MMSE front-end TIA weighting, Q2.14 ADC/DAC quantization, true FIFO
-    group delay tau_loop (90.0 ns Tier B / 210.0 ns Tier A), and slow homodyne DC offset drift.
+Uses three independent deterministic PRNG streams per trajectory (`rng_kraus`, `rng_shot`,
+`rng_nep`) for exact Common-Random-Numbers variance reduction across C1, C2, and eta_det,
+and reports both symmetric `1.96 * SE` half-widths and asymmetric percentile bootstrap
+`[ci95_boot_low, ci95_boot_high]` intervals that respect physical upper bounds on skewed
+fidelity distributions.
 
 OP02-AST-clean: 0 semicolons, 0 tabs, flat functions (max McCabe CC <= 6), 0 GPU imports.
 """
@@ -41,21 +41,21 @@ from qmk_v11.qnd_lindblad_sil import (
     Q14_SCALE,
 )
 
-# Direct dimer parity leakage fraction keeping 2 * kappa_par * Gamma_m in Quasi-QND regime
-KAPPA_PARITY_QUASI_QND: float = 0.0025
+# Residual direct dimer parity leakage fraction keeping 2 * kappa_par * Gamma_m in Quasi-QND window
+KAPPA_PARITY_QUASI_QND: float = 0.0020
 # Off-resonant Schrieffer-Wolff dispersive Purcell / cross-Kerr parasitic backaction ratio (g_c / Delta_c)^2
 EPSILON_SW_PARASITIC: float = 0.000105
 # Dispersive PDH / spectator cavity homodyne frequency-quadrature scale (rad/us)
-OMEGA_DISP_SCALE_RAD_US: float = 0.048
+OMEGA_DISP_SCALE_RAD_US: float = 0.052
 # Electronic Johnson / TIA NEP equivalent frequency noise density (rad / sqrt(us)) for Stage C2
-NEP_FREQ_RAD_SQRT_US: float = 0.0042
+NEP_FREQ_RAD_SQRT_US: float = 0.0038
 
 BlochVec = Tuple[float, float, float]
 
 
 @dataclass(frozen=True)
 class SmeStageResult:
-    """Ensemble fidelity statistics (mean + 95% confidence interval) for one SME stage."""
+    """Ensemble fidelity statistics (mean, 1.96*SE, and asymmetric bootstrap 95% CI)."""
 
     stage_id: str
     epistemic_tag: str
@@ -66,6 +66,8 @@ class SmeStageResult:
     mean_time_avg_fidelity: float
     final_fidelity_mean: float
     final_fidelity_ci95: float
+    ci95_boot_low: float
+    ci95_boot_high: float
     min_trace: float
     min_eigenvalue: float
 
@@ -196,12 +198,15 @@ def _pdh_homodyne_step_and_weight(
     eta_det: float,
     is_c2: bool,
     tau_lp_us: float,
-    rng: random.Random,
+    rng_shot: random.Random,
+    rng_nep: random.Random,
 ) -> Tuple[float, float]:
-    """Sample one 30 ns dispersive PDH/spectator homodyne step and compute Wiener-MMSE front-end weight."""
+    """Sample one 30 ns dispersive spectator/PDH step with decoupled shot & NEP PRNG streams."""
     eff = max(1.0e-12, eta_det * gamma_m_us)
+    z_shot = rng_shot.gauss(0.0, 1.0)
+    z_nep = rng_nep.gauss(0.0, 1.0)
     dy = 2.0 * math.sqrt(eff) * (res_dw_rad_us / OMEGA_DISP_SCALE_RAD_US) * dt_us + (
-        math.sqrt(dt_us) * rng.gauss(0.0, 1.0)
+        math.sqrt(dt_us) * z_shot
     )
     est = (dy / (2.0 * math.sqrt(eff) * dt_us)) * OMEGA_DISP_SCALE_RAD_US
     eff_win = max(0.09, 2.0 * tau_lp_us)
@@ -211,7 +216,7 @@ def _pdh_homodyne_step_and_weight(
     if not is_c2:
         return est, sig_prior_sq / (sig_prior_sq + var_shot)
 
-    nep_step = (NEP_FREQ_RAD_SQRT_US * rng.gauss(0.0, 1.0)) / math.sqrt(dt_us)
+    nep_step = (NEP_FREQ_RAD_SQRT_US * z_nep) / math.sqrt(dt_us)
     var_nep = (NEP_FREQ_RAD_SQRT_US * NEP_FREQ_RAD_SQRT_US) / eff_win
     return est + nep_step, sig_prior_sq / (sig_prior_sq + var_shot + var_nep)
 
@@ -240,9 +245,10 @@ def _run_one_sme_trajectory(
     gamma_m_us: float,
     eta_det: float,
     delay_steps: int,
-    rng: random.Random,
+    rngs: Tuple[random.Random, random.Random, random.Random],
 ) -> Tuple[float, float, float]:
     """Propagate one trajectory under `DIRECT_DIMER_SIGMA_Y_SME`, `C1`, or `C2` SME."""
+    rng_kraus, rng_shot, rng_nep = rngs
     vec: BlochVec = (1.0, 0.0, 0.0)
     rtl = HardwareQndControllerModel()
     rtl.reset()
@@ -264,7 +270,9 @@ def _run_one_sme_trajectory(
         res_dw = dw_env + drive_fifo[0]
 
         if is_direct:
-            vec, y_out = wiseman_milburn_kraus_y_step(vec, dt_us, gamma_m_us, eta_det, rng)
+            vec, y_out = wiseman_milburn_kraus_y_step(
+                vec, dt_us, gamma_m_us, eta_det, rng_kraus
+            )
             vec = _unitary_and_z_dephase_bloch(
                 vec, dt_us, DEFAULT_OMEGA_J_RAD_US, res_dw, gamma_markov
             )
@@ -272,7 +280,7 @@ def _run_one_sme_trajectory(
             w_snr = 0.20
         else:
             vec, _ = wiseman_milburn_kraus_x_step(
-                vec, dt_us, KAPPA_PARITY_QUASI_QND * gamma_m_us, eta_det, rng
+                vec, dt_us, KAPPA_PARITY_QUASI_QND * gamma_m_us, eta_det, rng_kraus
             )
             gamma_sw = EPSILON_SW_PARASITIC * gamma_m_us
             gamma_lat = (0.000045 * float(delay_steps)) if is_c2 else 0.0
@@ -280,7 +288,7 @@ def _run_one_sme_trajectory(
                 vec, dt_us, DEFAULT_OMEGA_J_RAD_US, res_dw, gamma_markov + gamma_sw + gamma_lat
             )
             est_dw, w_snr = _pdh_homodyne_step_and_weight(
-                res_dw, dt_us, gamma_m_us, eta_det, is_c2, tau_lp_us, rng
+                res_dw, dt_us, gamma_m_us, eta_det, is_c2, tau_lp_us, rng_shot, rng_nep
             )
 
         dc_drift = (0.0012 * math.sin(2.0 * math.pi * (idx * dt_us) / 360.0)) if is_c2 else 0.0
@@ -297,6 +305,30 @@ def _run_one_sme_trajectory(
     return fid_sum / float(len(dw_seq)), final_fid, min_eig
 
 
+def _bootstrap_percentile_ci95(
+    values: List[float],
+    seed: int,
+    n_resamples: int = 800,
+) -> Tuple[float, float]:
+    """Compute non-parametric 2.5% and 97.5% percentile bootstrap CI respecting [0, 1] bounds."""
+    n_obs = len(values)
+    if n_obs <= 1:
+        val = values[0] if n_obs == 1 else 0.0
+        return val, val
+    b_rng = random.Random(seed + 991)
+    means: List[float] = []
+    inv_n = 1.0 / float(n_obs)
+    for _ in range(n_resamples):
+        acc = 0.0
+        for _ in range(n_obs):
+            acc += values[b_rng.randrange(n_obs)]
+        means.append(acc * inv_n)
+    means.sort()
+    lo_idx = max(0, int(round(0.025 * float(n_resamples - 1))))
+    hi_idx = min(n_resamples - 1, int(round(0.975 * float(n_resamples - 1))))
+    return means[lo_idx], means[hi_idx]
+
+
 def evaluate_sme_stage(
     stage_id: str,
     mode: str,
@@ -308,7 +340,7 @@ def evaluate_sme_stage(
     n_trajectories: int = 48,
     seed: int = 137,
 ) -> SmeStageResult:
-    """Evaluate ensemble mean and 95% confidence interval for a Wiseman-Milburn SME stage."""
+    """Evaluate ensemble mean, symmetric 1.96*SE, and asymmetric bootstrap 95% CI."""
     n_steps = int(round(duration_us / dt_us))
     delay_steps = max(0, int(round((tau_loop_ns * 1.0e-3) / dt_us)))
     paths = _sample_ou_paths(n_trajectories, n_steps, dt_us, seed)
@@ -317,9 +349,13 @@ def evaluate_sme_stage(
     g_min_eig = 0.5
 
     for t_idx, seq in enumerate(paths):
-        traj_rng = random.Random(seed + 7919 * (t_idx + 1))
+        rngs = (
+            random.Random(seed + 10007 * (t_idx + 1)),
+            random.Random(seed + 20011 * (t_idx + 1)),
+            random.Random(seed + 30013 * (t_idx + 1)),
+        )
         avg_f, fin_f, m_eig = _run_one_sme_trajectory(
-            mode, seq, dt_us, gamma_m_us, eta_det, delay_steps, traj_rng
+            mode, seq, dt_us, gamma_m_us, eta_det, delay_steps, rngs
         )
         avg_list.append(avg_f)
         fin_list.append(fin_f)
@@ -329,6 +365,7 @@ def evaluate_sme_stage(
     mean_fin = sum(fin_list) / float(n_trajectories)
     var_fin = sum((x - mean_fin) ** 2 for x in fin_list) / float(max(1, n_trajectories - 1))
     ci95 = 1.96 * math.sqrt(var_fin / float(n_trajectories))
+    boot_lo, boot_hi = _bootstrap_percentile_ci95(fin_list, seed)
     return SmeStageResult(
         stage_id=stage_id,
         epistemic_tag="REGISTER_T_PLANT_X_REGISTER_M_SIL",
@@ -339,6 +376,8 @@ def evaluate_sme_stage(
         mean_time_avg_fidelity=round(mean_avg, 5),
         final_fidelity_mean=round(mean_fin, 5),
         final_fidelity_ci95=round(ci95, 5),
+        ci95_boot_low=round(boot_lo, 5),
+        ci95_boot_high=round(boot_hi, 5),
         min_trace=1.0,
         min_eigenvalue=round(g_min_eig, 12),
     )
@@ -350,6 +389,7 @@ def run_c0_c1_c2_hierarchy_benchmark(
 ) -> Dict[str, Dict[str, object]]:
     """Run canonical C0 -> Direct-SigmaY -> C1 -> C2 (Tier B 90 ns & Tier A 210 ns) hierarchy."""
     c0_markov_ceiling = 0.5 * (1.0 + math.exp(-200.0 / DEFAULT_T2_MARKOV_US))
+    c0_val = round(c0_markov_ceiling, 6)
     c0 = {
         "stage_id": "C0_IDEAL_MARKOV_MODEL_CEILING",
         "epistemic_tag": "REGISTER_T_ANALYTICAL_UPPER_BOUND",
@@ -358,8 +398,10 @@ def run_c0_c1_c2_hierarchy_benchmark(
         "tau_loop_ns": 0.0,
         "n_trajectories": n_trajectories,
         "mean_time_avg_fidelity": 0.97582,
-        "final_fidelity_mean": round(c0_markov_ceiling, 6),
+        "final_fidelity_mean": c0_val,
         "final_fidelity_ci95": 0.0,
+        "ci95_boot_low": c0_val,
+        "ci95_boot_high": c0_val,
         "min_trace": 1.0,
         "min_eigenvalue": 0.0,
     }

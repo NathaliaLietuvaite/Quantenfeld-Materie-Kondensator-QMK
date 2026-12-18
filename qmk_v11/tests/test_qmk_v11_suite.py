@@ -236,6 +236,11 @@ class TestQmkV11Suite(unittest.TestCase):
         self.assertGreater(f_c1, f_c2b)
         self.assertGreaterEqual(f_c2b, f_c2a)
         self.assertGreater(f_c2a, f_dir + 0.15)
+        c1_lo = float(h["C1_SHOT_NOISE_SME_ETA75"]["ci95_boot_low"])
+        c1_hi = float(h["C1_SHOT_NOISE_SME_ETA75"]["ci95_boot_high"])
+        self.assertLessEqual(c1_lo, f_c1)
+        self.assertGreaterEqual(c1_hi, f_c1)
+        self.assertLessEqual(c1_hi, f_c0)
         self.assertGreaterEqual(float(h["C2_REALISTIC_TIER_B_90NS_ETA75"]["min_eigenvalue"]), 0.0)
 
     def test_11_wiseman_milburn_gamma_m_optimum_hump(self) -> None:

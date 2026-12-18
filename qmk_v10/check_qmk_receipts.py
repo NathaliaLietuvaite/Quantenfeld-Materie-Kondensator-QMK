@@ -376,6 +376,8 @@ def _collect_v11_metrics() -> Dict[str, object]:
                 "gamma_m_us_inv": r["gamma_m_us_inv"],
                 "final_fidelity_mean": r["final_fidelity_mean"],
                 "final_fidelity_ci95": r["final_fidelity_ci95"],
+                "ci95_boot_low": r["ci95_boot_low"],
+                "ci95_boot_high": r["ci95_boot_high"],
             }
             for r in rows
         ]
