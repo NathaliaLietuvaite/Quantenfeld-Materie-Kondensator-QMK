@@ -3,7 +3,7 @@
   "antipodal_voxel_count": 1024,
   "bridge_ledger_audit": {
     "falcon_v702_ledger_match": true,
-    "ledger_sha256": "080ec54cb44414a58452ce2d948f56e23a43613fe9f3cbb39d09f41bc5a3f5a7"
+    "ledger_sha256": "f9b9700b0a3565fb9d633a82cfc3e15dbe1202e85cfa27155c4bc107e6f37d44"
   },
   "colocated_main_stack_audit": {
     "all_matched": true,
@@ -27,7 +27,7 @@
     "substrate_spec_sha256": "05c0ab0c481b2cdb8b08f92ed407b248cb8e2b61e0793e5977b4227b0d8b09ca",
     "worm_v3_paper_sha256": "aef8f7e00db10f2895b8dddf2af740c961270d6b8df6c0c1426d9c4ca087a94c"
   },
-  "date": "2026-12-15",
+  "date": "2026-12-18",
   "epistemic_register": "REGISTER_M",
   "github_math_guard": {
     "checked_files": [
