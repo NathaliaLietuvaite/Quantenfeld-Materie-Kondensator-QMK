@@ -1,5 +1,5 @@
 {
-  "date": "2026-12-15",
+  "date": "2026-12-18",
   "huelga_n_opt_at_50us": 40.0,
   "lean4_v12_formal_proofs": {
     "lean_compiled": true,
@@ -69,6 +69,91 @@
       "t_int_us": 50.0
     }
   },
+  "n_twin_wiseman_c0_c1_c2": {
+    "heralded_prep_fidelity_ref": 0.95,
+    "huelga_n_opt_c0": 40.0,
+    "huelga_n_opt_c2": 13.1,
+    "points": [
+      {
+        "analog_uncal_0p2pct_cmrr_db": 0.0,
+        "c0_qfi_ceiling": 0.9512,
+        "c1_qfi_mean": 0.8816,
+        "c2_gain_over_sql": 0.9875,
+        "c2_heralded_gain_over_sql": 0.7998,
+        "c2_qfi_boot_high": 0.8632,
+        "c2_qfi_boot_low": 0.8316,
+        "c2_qfi_heralded_prep95": 0.6866,
+        "c2_qfi_ideal_prep": 0.8476,
+        "c2_sql_fisher": 0.8584,
+        "digital_q14_cmrr_ceiling_db": 0.0,
+        "n_twins": 1,
+        "t_int_us": 50.0
+      },
+      {
+        "analog_uncal_0p2pct_cmrr_db": 53.98,
+        "c0_qfi_ceiling": 3.6193,
+        "c1_qfi_mean": 3.1089,
+        "c2_gain_over_sql": 1.7273,
+        "c2_heralded_gain_over_sql": 1.3991,
+        "c2_qfi_boot_high": 3.0418,
+        "c2_qfi_boot_low": 2.8884,
+        "c2_qfi_heralded_prep95": 2.402,
+        "c2_qfi_ideal_prep": 2.9654,
+        "c2_sql_fisher": 1.7167,
+        "digital_q14_cmrr_ceiling_db": 84.29,
+        "n_twins": 2,
+        "t_int_us": 50.0
+      },
+      {
+        "analog_uncal_0p2pct_cmrr_db": 53.98,
+        "c0_qfi_ceiling": 13.0997,
+        "c1_qfi_mean": 9.6654,
+        "c2_gain_over_sql": 2.4918,
+        "c2_heralded_gain_over_sql": 2.0184,
+        "c2_qfi_boot_high": 8.8074,
+        "c2_qfi_boot_low": 8.2591,
+        "c2_qfi_heralded_prep95": 6.93,
+        "c2_qfi_ideal_prep": 8.5556,
+        "c2_sql_fisher": 3.4335,
+        "digital_q14_cmrr_ceiling_db": 84.29,
+        "n_twins": 4,
+        "t_int_us": 50.0
+      },
+      {
+        "analog_uncal_0p2pct_cmrr_db": 53.98,
+        "c0_qfi_ceiling": 42.9005,
+        "c1_qfi_mean": 23.355,
+        "c2_gain_over_sql": 2.8124,
+        "c2_heralded_gain_over_sql": 2.278,
+        "c2_qfi_boot_high": 20.3342,
+        "c2_qfi_boot_low": 18.3838,
+        "c2_qfi_heralded_prep95": 15.6431,
+        "c2_qfi_ideal_prep": 19.3125,
+        "c2_sql_fisher": 6.867,
+        "digital_q14_cmrr_ceiling_db": 84.29,
+        "n_twins": 8,
+        "t_int_us": 50.0
+      },
+      {
+        "analog_uncal_0p2pct_cmrr_db": 53.98,
+        "c0_qfi_ceiling": 79.0289,
+        "c1_qfi_mean": 31.744,
+        "c2_gain_over_sql": 2.221,
+        "c2_heralded_gain_over_sql": 1.799,
+        "c2_qfi_boot_high": 24.2115,
+        "c2_qfi_boot_low": 21.6344,
+        "c2_qfi_heralded_prep95": 18.5305,
+        "c2_qfi_ideal_prep": 22.8772,
+        "c2_sql_fisher": 10.3005,
+        "digital_q14_cmrr_ceiling_db": 84.29,
+        "n_twins": 12,
+        "t_int_us": 50.0
+      }
+    ],
+    "single_tile_v1_c1_50us": 0.93894,
+    "single_tile_v1_c2_50us": 0.92648,
+    "t2_eff_c2_us": 654.81
+  },
   "passed": true,
   "rtl_v12_n_twin_intercom": {
     "icarus_tb_pass": true,
@@ -76,11 +161,26 @@
     "rtl_sha256": "0147dc74b94cac6fcd769c4648844449a49dd8ecd2ba94540e4c08165c813198",
     "verilator_wall_clean": true
   },
-  "schema": "PQMS-QMK-RVC-V12-N-TWIN-INTERCOM-RECEIPT-V1",
+  "schema": "PQMS-QMK-RVC-V12-N-TWIN-INTERCOM-RECEIPT-REV-1.2",
   "signature_mode": "HYBRID_ECDSA_P256_ML-DSA-65",
+  "supersedes_rev11_sha256": "d625ce569a6717b4b3e085f932997b071522a8d857b5d4abb0f4dcb6f9bd43a3",
+  "v11_rev13_foundation_sha256": "53860422f7dba2164d1ba876709ee848c2d9e4bb1578e39e0a99fe9a5c546435",
   "v12_intercom_bom_summary": {
     "TIER_A2_DUAL_TWIN_GRADIOMETER": {
       "closed_loop_latency_ns": 220.0,
+      "loop_reference_planes": {
+        "end_reference_plane": "Dual optical phase-modulated fiber output planes downstream of Twin-1 & Twin-2 LN53S-FC EOMs",
+        "procurement_status": "PRE_EXPERIMENT_DRAFT_VERIFY_VENDOR_DATASHEETS_BEFORE_PO",
+        "start_reference_plane": "Co-timed optical input apertures at Twin-1 & Twin-2 Thorlabs PDB450C balanced InGaAs heads",
+        "tau_adc_ns": 72.0,
+        "tau_cdc_and_interboard_ns": 30.0,
+        "tau_dac_ns": 65.0,
+        "tau_detector_ns": 12.0,
+        "tau_logic_intercom_ns": 28.0,
+        "tau_plant_and_coax_ns": 13.0,
+        "tier_scope": "CLASSICAL_COHERENT_DUAL_MZI_GRADIOMETER_PARALLAX_AND_LATENCY_DEMO_ONLY",
+        "total_tau_loop_ns": 220.0
+      },
       "n_twins": 2,
       "sub_decoherence_verified": true,
       "t2_star_oversampling_ratio": 113.63636363636364,
@@ -88,6 +188,19 @@
     },
     "TIER_B12_FALCON_12_TWIN_ARRAY": {
       "closed_loop_latency_ns": 95.0,
+      "loop_reference_planes": {
+        "end_reference_plane": "12 intracavity / probe optical modulation planes downstream of 10 GHz LiNbO3 EOM bank",
+        "procurement_status": "PRE_EXPERIMENT_DRAFT_VERIFY_VENDOR_DATASHEETS_BEFORE_PO",
+        "start_reference_plane": "12 synchronized optical input apertures at >1 GHz balanced homodyne receiver array",
+        "tau_adc_ns": 26.0,
+        "tau_cdc_and_interboard_ns": 21.0,
+        "tau_dac_ns": 24.0,
+        "tau_detector_ns": 4.5,
+        "tau_logic_intercom_ns": 12.0,
+        "tau_plant_and_coax_ns": 7.5,
+        "tier_scope": "CAVITY_QED_12_TWIN_SPECTATOR_QUASI_QND_RESEARCH_ARRAY",
+        "total_tau_loop_ns": 95.0
+      },
       "n_twins": 12,
       "sub_decoherence_verified": true,
       "t2_star_oversampling_ratio": 43.85964912280702,

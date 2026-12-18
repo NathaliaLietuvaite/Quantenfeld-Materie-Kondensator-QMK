@@ -36,7 +36,9 @@ from qmk_v12.renormalization_transducer import (
 )
 from qmk_v12.twin_intercom_sil import (
     HardwareTwinIntercom12Model,
+    check_f_v12_7_multi_twin_agreement,
     huelga_optimal_twin_count,
+    run_n_twin_c0_c1_c2_wiseman_benchmark,
     run_n_twin_heisenberg_benchmark,
 )
 
@@ -183,23 +185,71 @@ class TestQmkV12Suite(unittest.TestCase):
             )
             self.assertEqual(proc.returncode, 0, msg=proc.stderr + proc.stdout)
 
-    def test_09_v12_intercom_bom_contracts(self) -> None:
+    def test_09_v12_intercom_bom_and_optical_reference_planes(self) -> None:
         boms = evaluate_v12_intercom_bom()
         a2 = boms["TIER_A2_DUAL_TWIN_GRADIOMETER"]
         b12 = boms["TIER_B12_FALCON_12_TWIN_ARRAY"]
         self.assertEqual(a2["total_cost_eur"], 14800)
         self.assertAlmostEqual(float(a2["closed_loop_latency_ns"]), 220.0, places=1)
         self.assertTrue(bool(a2["sub_decoherence_verified"]))
+        pa2 = a2["loop_reference_planes"]
+        sum_a2 = (
+            float(pa2["tau_detector_ns"])
+            + float(pa2["tau_adc_ns"])
+            + float(pa2["tau_cdc_and_interboard_ns"])
+            + float(pa2["tau_logic_intercom_ns"])
+            + float(pa2["tau_dac_ns"])
+            + float(pa2["tau_plant_and_coax_ns"])
+        )
+        self.assertAlmostEqual(sum_a2, 220.0, places=1)
+        self.assertEqual(
+            pa2["tier_scope"],
+            "CLASSICAL_COHERENT_DUAL_MZI_GRADIOMETER_PARALLAX_AND_LATENCY_DEMO_ONLY",
+        )
+
         self.assertEqual(b12["total_cost_eur"], 192000)
         self.assertAlmostEqual(float(b12["closed_loop_latency_ns"]), 95.0, places=1)
         self.assertGreater(float(b12["t2_star_oversampling_ratio"]), 40.0)
         self.assertTrue(bool(b12["sub_decoherence_verified"]))
+        pb12 = b12["loop_reference_planes"]
+        sum_b12 = (
+            float(pb12["tau_detector_ns"])
+            + float(pb12["tau_adc_ns"])
+            + float(pb12["tau_cdc_and_interboard_ns"])
+            + float(pb12["tau_logic_intercom_ns"])
+            + float(pb12["tau_dac_ns"])
+            + float(pb12["tau_plant_and_coax_ns"])
+        )
+        self.assertAlmostEqual(sum_b12, 95.0, places=1)
 
     def test_10_qmk_v12_op02_ast_hygiene(self) -> None:
         root = qmk_repo_root()
         for py_path in sorted((root / "qmk_v12").rglob("*.py")):
             rep = audit_py_file_op02(py_path)
             self.assertTrue(bool(rep["op02_clean"]), msg=str(rep))
+
+    def test_11_multi_twin_wiseman_c0_c1_c2_and_shifted_huelga_peak(self) -> None:
+        wm = run_n_twin_c0_c1_c2_wiseman_benchmark()
+        self.assertLess(float(wm["huelga_n_opt_c2"]), float(wm["huelga_n_opt_c0"]))
+        self.assertGreater(float(wm["huelga_n_opt_c2"]), 12.0)
+        p12 = wm["points"][-1]
+        self.assertEqual(int(p12["n_twins"]), 12)
+        self.assertGreater(float(p12["c0_qfi_ceiling"]), float(p12["c1_qfi_mean"]))
+        self.assertGreater(float(p12["c1_qfi_mean"]), float(p12["c2_qfi_ideal_prep"]))
+        self.assertGreater(float(p12["c2_gain_over_sql"]), 2.1)
+        self.assertGreater(float(p12["c2_heralded_gain_over_sql"]), 1.7)
+        self.assertLessEqual(float(p12["c2_qfi_boot_high"]), float(p12["c0_qfi_ceiling"]))
+        self.assertGreater(
+            float(p12["digital_q14_cmrr_ceiling_db"]),
+            float(p12["analog_uncal_0p2pct_cmrr_db"]) + 20.0,
+        )
+
+    def test_12_f_v12_7_physical_multi_twin_agreement(self) -> None:
+        ok_v = check_f_v12_7_multi_twin_agreement(43.0, 39.0, 48.0, 1.5)
+        self.assertTrue(bool(ok_v["model_validated"]))
+        bad_v = check_f_v12_7_multi_twin_agreement(18.0, 39.0, 48.0, 1.5)
+        self.assertFalse(bool(bad_v["model_validated"]))
+        self.assertEqual(bad_v["status"], "FALSIFIED_REVISE_MULTI_TWIN_MODEL")
 
 
 if __name__ == "__main__":

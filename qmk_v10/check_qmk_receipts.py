@@ -48,6 +48,7 @@ from qmk_v11.wiseman_milburn_sme import (
 from qmk_v12.bom_v12 import evaluate_v12_intercom_bom
 from qmk_v12.twin_intercom_sil import (
     huelga_optimal_twin_count,
+    run_n_twin_c0_c1_c2_wiseman_benchmark,
     run_n_twin_heisenberg_benchmark,
 )
 
@@ -391,10 +392,11 @@ def _collect_v11_metrics() -> Dict[str, object]:
 
 
 def _collect_v12_metrics() -> Dict[str, object]:
-    """Collect deterministic N = 1..12 Intercom Heisenberg scaling and V12 BOM summaries."""
+    """Collect deterministic N = 1..12 C0 + Wiseman-Milburn C1/C2 scaling and V12 BOM summaries."""
     scaling: Dict[str, object] = {}
     for pt in run_n_twin_heisenberg_benchmark():
         scaling[f"N_{pt.n_twins:02d}"] = pt.to_dict()
+    wiseman = run_n_twin_c0_c1_c2_wiseman_benchmark()
     bom_out: Dict[str, object] = {}
     for k, v in evaluate_v12_intercom_bom().items():
         bom_out[k] = {
@@ -403,10 +405,12 @@ def _collect_v12_metrics() -> Dict[str, object]:
             "closed_loop_latency_ns": v["closed_loop_latency_ns"],
             "t2_star_oversampling_ratio": v["t2_star_oversampling_ratio"],
             "sub_decoherence_verified": v["sub_decoherence_verified"],
+            "loop_reference_planes": v["loop_reference_planes"],
         }
     return {
         "huelga_n_opt_at_50us": round(huelga_optimal_twin_count(50.0), 4),
         "scaling": scaling,
+        "wiseman_c0_c1_c2": wiseman,
         "boms": bom_out,
     }
 
@@ -476,12 +480,15 @@ def run_forensic_verification() -> int:
     }
 
     v12_receipt = {
-        "schema": "PQMS-QMK-RVC-V12-N-TWIN-INTERCOM-RECEIPT-V1",
-        "date": "2026-12-15",
+        "schema": "PQMS-QMK-RVC-V12-N-TWIN-INTERCOM-RECEIPT-REV-1.2",
+        "date": "2026-12-18",
+        "supersedes_rev11_sha256": "d625ce569a6717b4b3e085f932997b071522a8d857b5d4abb0f4dcb6f9bd43a3",
+        "v11_rev13_foundation_sha256": "53860422f7dba2164d1ba876709ee848c2d9e4bb1578e39e0a99fe9a5c546435",
         "passed": all_passed,
         "signature_mode": manifold.signer.signature_mode,
         "huelga_n_opt_at_50us": v12_m["huelga_n_opt_at_50us"],
         "n_twin_heisenberg_scaling": v12_m["scaling"],
+        "n_twin_wiseman_c0_c1_c2": v12_m["wiseman_c0_c1_c2"],
         "v12_intercom_bom_summary": v12_m["boms"],
         "lean4_v12_formal_proofs": lean_res["v12_lean"],
         "rtl_v12_n_twin_intercom": rtl_res["v12_rtl"],
