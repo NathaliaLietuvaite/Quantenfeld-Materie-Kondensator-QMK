@@ -8,8 +8,8 @@ Independent Forensic Verifier for `Quantenfeld-Materie-Kondensator-QMK`
    all 27 modules in `qmk_v10/`, `qmk_v11/`, `qmk_v12/`, and `qmk_holodeck/`.
 2. Verifies `bridge/ACE_SYNC_LEDGER.json` Class-1 `FALCON V7.0.2` (`c97287d0...`) parity
    and colocated sibling repository cryptographic hashes (`WORM-V3`, `Node Alpha V2`).
-3. Executes `Verilator --lint-only -Wall` (`0` warnings) and `Icarus Verilog -g2012` (`29/29` TB)
-   across V10 (`5/5`), V11 (`6/6`), V12 (`8/8`), and Holodeck-Avatar (`10/10`) RTL modules.
+3. Executes `Verilator --lint-only -Wall` (`0` warnings) and `Icarus Verilog -g2012` (`30/30` TB)
+   across V10 (`5/5`), V11 (`6/6`), V12 (`8/8`), and Holodeck-Avatar (`11/11`) RTL modules.
 4. Verifies `QMKV11Theorems.lean` (`5/5`), `QMKV12Theorems.lean` (`6/6`), and
    `QMKHolodeckAvatarTheorems.lean` (`7/7`, total `18/18` theorems, `0 sorry`) under `Lean 4.36.0`.
 5. Audits all active Markdown manuscripts via `tools/github_math_guard.py` (`PASS`).
@@ -458,19 +458,21 @@ def _collect_holodeck_metrics() -> Dict[str, object]:
     bom_summary = {
         k: {
             "total_cost_eur": v["total_cost_eur"],
-            "closed_loop_latency_us": v["closed_loop_latency_us"],
-            "pacinian_500hz_oversampling_x": v["pacinian_500hz_oversampling_x"],
+            "inner_cdpr_servo_delay_us": v["inner_cdpr_servo_delay_us"],
+            "pacinian_500hz_servo_oversampling_x": v["pacinian_500hz_servo_oversampling_x"],
         }
         for k, v in boms.items()
     }
     return {
-        "stage1_ultrasonic_4096": evaluate_ultrasonic_phased_array(n_transducers=4096, standoff_m=0.55),
-        "stage2_mars_gravity_offload": evaluate_eight_cable_mars_offload(),
-        "stage3_thermal_effusivity": evaluate_cutaneous_thermal_effusivity(),
+        "stage1_ultrasonic_4096": evaluate_ultrasonic_phased_array(n_transducers=4096, standoff_m=1.50),
+        "stage2_mars_gravity_and_local_mrf": evaluate_eight_cable_mars_offload(),
+        "stage3_carslaw_jaeger_effusivity": evaluate_cutaneous_thermal_effusivity(),
         "colgate_schenkel_passivity": evaluate_colgate_schenkel_hierarchy(),
         "spectral_partition_of_unity": {
             "crossover_f1_hz": part["crossover_f1_hz"],
             "crossover_f2_hz": part["crossover_f2_hz"],
+            "acoustic_tof_ms": part["acoustic_tof_ms"],
+            "uncompensated_180hz_tof_lag_deg": part["uncompensated_180hz_tof_lag_deg"],
             "max_partition_unity_error": part["max_partition_unity_error"],
             "exact_unity_verified": part["exact_unity_verified"],
         },
@@ -562,8 +564,10 @@ def run_forensic_verification() -> int:
     }
 
     hda_receipt = {
-        "schema": "PQMS-QMK-HOLODECK-AVATAR-RECEIPT-REV-1.0",
+        "schema": "PQMS-QMK-HOLODECK-AVATAR-RECEIPT-REV-1.1",
         "date": "2026-12-18",
+        "signoff_status": "STAGE3_FROZEN_WERKSTATT01_AND_NATHALIA_GO",
+        "supersedes_rev10_sha256": "3d3d72aca1e61b4d5d2e576ead0f9858859262597664389d6a0849449113c6b3",
         "v12_rev12_foundation_sha256": "ef0ee12102ad10e743e2fdbb90b6e59165137f820b7b159ad0d6a95cd1282316",
         "nct_v1_rev11_anchor_sha256": "694261c264dad9ce9a1290432092200e163e805a9714f87ac40450b713ccc826",
         "passed": all_passed,

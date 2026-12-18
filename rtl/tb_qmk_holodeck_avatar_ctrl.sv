@@ -219,7 +219,16 @@ module tb_qmk_holodeck_avatar_ctrl;
         fail_if(gvs_net_charge_o !== 24'sd5600, "T10c: accumulated charge != 5600");
         fail_if(holodeck_odos_release_n !== 1'b0, "T10d: 5th unipolar frame (5600+1400 > 6000) must pre-veto in 0 cycles");
 
-        $display("[QMK-HOLODECK-AVATAR-RTL-TB] 10/10 HARDWARE SIMULATION CHECKS PASSED");
+        // HDA-T11: Exact UQ1.15 Delta-E ceiling 16'h0666 (1638/32768 = 0.0500) boundary check
+        gvs_current_ua_i     = 16'sd0;
+        falcon_delta_e_q15_i = 16'h0666;
+        #0.1;
+        fail_if(holodeck_odos_release_n !== 1'b1, "T11a: Delta-E == 0x0666 (0.0500 UQ1.15) must pass");
+        falcon_delta_e_q15_i = 16'h0667;
+        #0.1;
+        fail_if(holodeck_odos_release_n !== 1'b0, "T11b: Delta-E == 0x0667 (>0.0500 UQ1.15) must veto in 0 cycles");
+
+        $display("[QMK-HOLODECK-AVATAR-RTL-TB] 11/11 HARDWARE SIMULATION CHECKS PASSED");
         $finish;
     end
 

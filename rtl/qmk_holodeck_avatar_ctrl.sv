@@ -4,7 +4,7 @@
 // Standard:    Synthesizable IEEE 1800-2017 SystemVerilog (0 Verilator -Wall warnings)
 // Clock:       100.0 MHz deterministic domain (10.0 ns period, FALCON V7.0.2 Spine)
 // Purpose:     1. Enforces `INV-HDA-01` Complementary 4-Stage Spectral Force Allocation
-//                 (`CDPR + EM_MRF + US_EXACT == TARGET_WRENCH`) with antipodal 16-bit
+//                 (`CDPR + MRF_CUFF + US_EXACT == TARGET_WRENCH`) with antipodal 16-bit
 //                 ultrasonic phase-conjugate DAC drive (`north + south == 16'hFFFF`).
 //              2. Implements `INV-HDA-02` Hannaford-Ryu Discrete Time-Domain Passivity
 //                 Observer / Passivity Controller (TDPO/TDPC) 24-bit non-negative energy
@@ -17,15 +17,15 @@
 //                 Cutaneous Thermal Window ([+15.0 C, +42.0 C]), Stage-4 GVS Current
 //                 (|I| <= 1500 uA) & Net-Charge Ceiling, Signed-CHSH (|S| >= 2.20),
 //                 FALCON RCF/Delta-E, and `INV-V12-01` Anti-Clone Sensor Bus Fault.
-// Epistemic:   REGISTER_M (Verilator -Wall 0 warnings + Icarus -g2012 10/10 TB PASS)
+// Epistemic:   REGISTER_M (Verilator -Wall 0 warnings + Icarus -g2012 11/11 TB PASS)
 // License:     MIT Open Source License (Universal Heritage Class)
 // ============================================================================
 
 `timescale 1ns / 1ps
 
 module qmk_holodeck_avatar_ctrl #(
-    parameter logic [15:0]  RCF_FLOOR_Q15      = 16'h799A,    // 0.9500 in UQ1.15
-    parameter logic [15:0]  DELTA_E_CEIL_Q15   = 16'h0CCD,    // 0.0500 in UQ1.15
+    parameter logic [15:0]  RCF_FLOOR_Q15      = 16'h799A,    // 0.9500 in UQ1.15 (1.0 = 32768)
+    parameter logic [15:0]  DELTA_E_CEIL_Q15   = 16'h0666,    // 0.0500 in UQ1.15 (1638 / 32768)
     parameter logic [15:0]  CHSH_FLOOR_Q13     = 16'd18022,   // 2.2000 in UQ3.13 (1.0 = 8192)
     parameter logic [15:0]  US_SPL_CEIL_Q7     = 16'd18560,   // 145.0 dB SPL in UQ9.7
     parameter logic [15:0]  CABLE_MIN_Q6       = 16'd640,     // 10.0 N slack floor in UQ10.6

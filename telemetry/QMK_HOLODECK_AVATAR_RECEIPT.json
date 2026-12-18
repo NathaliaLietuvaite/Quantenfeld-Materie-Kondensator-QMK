@@ -4,6 +4,7 @@
     "colgate_schenkel_passivity": {
       "industrial_ethercat_1khz": {
         "damping_safety_margin_x": 1.042,
+        "effective_delay_us": 2000.0,
         "k_max_passive_n_per_m": 25000.0,
         "loop_label": "EtherCAT 1 kHz Loop",
         "sample_period_us": 1000.0,
@@ -12,26 +13,28 @@
       },
       "legacy_os_usb_90hz": {
         "damping_safety_margin_x": 0.104,
+        "effective_delay_us": 20111.111,
         "k_max_passive_n_per_m": 2486.2,
-        "loop_label": "OS/USB 90 Hz Loop",
+        "loop_label": "OS/USB 90 Hz VR Loop",
         "sample_period_us": 11111.111,
         "target_24kn_m_passive": false,
         "transport_delay_us": 4500.0
       },
-      "qmk_falcon_100khz_rtl": {
-        "damping_safety_margin_x": 191.131,
-        "k_max_passive_n_per_m": 4587156.0,
-        "loop_label": "QMK 100 kHz Servo / 100 MHz RTL",
+      "qmk_cdpr_motor_encoder_100khz": {
+        "damping_safety_margin_x": 78.914,
+        "effective_delay_us": 26.4,
+        "k_max_passive_n_per_m": 1893939.4,
+        "loop_label": "QMK 100 kHz Motor-Encoder / 100 MHz RTL",
         "sample_period_us": 10.0,
         "target_24kn_m_passive": true,
-        "transport_delay_us": 0.45
+        "transport_delay_us": 8.2
       }
     },
     "dual_bubble_mars_cleavage": {
       "converged_to_zero": true,
       "initial_parallax_mm": 12.0,
       "initial_parallax_q14": 192,
-      "mars_local_reflex_latency_us": 8.4,
+      "mars_local_reflex_delay_us": 8.2,
       "min_tank_q14": 4126,
       "phantom_active_energy_injected_j": 0.0,
       "reconciliation_trajectory_q14": [
@@ -63,7 +66,7 @@
         "owlt_1lc_s": 1337.59,
         "unbuffered_3lc_s": 4012.78
       },
-      "local_bubble_haptic_latency_us": 8.4,
+      "local_cdpr_servo_transport_delay_us": 8.2,
       "opposition_min": {
         "depot_handshake_saved_min": 6.07,
         "depot_handshake_saved_s": 364.25,
@@ -89,25 +92,32 @@
       "signed_chsh_bit1_mean": -2.7804
     },
     "spectral_partition_of_unity": {
+      "acoustic_tof_ms": 4.373,
       "crossover_f1_hz": 35.0,
       "crossover_f2_hz": 180.0,
       "exact_unity_verified": true,
-      "max_partition_unity_error": 1.1102243398112592e-16
+      "max_partition_unity_error": 1.1443916996305594e-16,
+      "uncompensated_180hz_tof_lag_deg": 283.38
     },
     "stage1_ultrasonic_4096": {
-      "acoustic_intensity_w_m2": 9685.89,
+      "acoustic_air_tof_ms": 4.373,
       "bare_skin_focal_force_mn": 14.684,
-      "carrier_khz": 40.0,
       "ear_exclusion_spl_db": 108.0,
       "ear_within_145db_limit": 1.0,
+      "electronic_beamformer_delay_us": 2.1,
       "focal_palm_spl_db": 160.0,
       "n_transducers": 4096.0,
       "radiation_pressure_pa": 56.48,
+      "standoff_m": 1.5,
       "wavelength_mm": 8.575
     },
-    "stage2_mars_gravity_offload": {
+    "stage2_mars_gravity_and_local_mrf": {
       "all_cables_within_10_400_n": true,
+      "chest_stray_field_mt": 0.0,
       "earth_weight_n": 735.5,
+      "eliminated_room_coil_energy_kj": 196.52,
+      "local_mrf_coil_power_w": 3.8,
+      "local_mrf_cuff_energy_mj": 4.183,
       "lower_4_cable_tension_n": 35.0,
       "mars_apparent_weight_n": 279.06,
       "mars_g_ratio": 0.3794,
@@ -117,35 +127,38 @@
       "upper_4_cable_tension_n": 188.55,
       "vertical_offload_wrench_n": 456.44
     },
-    "stage3_thermal_effusivity": {
+    "stage3_carslaw_jaeger_effusivity": {
       "habitat_silica_aerogel_293K": {
-        "initial_250ms_heat_flux_kw_m2": 0.02,
         "material_effusivity_si": 42.0,
-        "odos_clamped_peltier_c": 32.57,
-        "raw_interface_temp_c": 32.57
+        "odos_surface_floor_c": 32.57,
+        "odos_tracked_250ms_flux_kw_m2": 0.603,
+        "raw_interface_temp_c": 32.57,
+        "unclamped_250ms_flux_kw_m2": 0.603
       },
       "martian_vesicular_basalt_210K": {
-        "initial_250ms_heat_flux_kw_m2": 8.945,
         "material_effusivity_si": 680.0,
-        "odos_clamped_peltier_c": 15.0,
-        "raw_interface_temp_c": -0.88
+        "odos_surface_floor_c": 15.0,
+        "odos_tracked_250ms_flux_kw_m2": 9.458,
+        "raw_interface_temp_c": -0.88,
+        "unclamped_250ms_flux_kw_m2": 47.782
       },
       "rover_6061_aluminum_strut_285K": {
-        "initial_250ms_heat_flux_kw_m2": 24.012,
         "material_effusivity_si": 21800.0,
-        "odos_clamped_peltier_c": 15.0,
-        "raw_interface_temp_c": 13.0
+        "odos_surface_floor_c": 15.0,
+        "odos_tracked_250ms_flux_kw_m2": 25.389,
+        "raw_interface_temp_c": 13.0,
+        "unclamped_250ms_flux_kw_m2": 28.214
       }
     },
     "two_tier_bom_summary": {
       "Tier_A_HDA_Benchtop_4Stage": {
-        "closed_loop_latency_us": 18.5,
-        "pacinian_500hz_oversampling_x": 108.1,
+        "inner_cdpr_servo_delay_us": 14.8,
+        "pacinian_500hz_servo_oversampling_x": 135.1,
         "total_cost_eur": 18900.0
       },
       "Tier_B_HDA_FullRoom_Chamber": {
-        "closed_loop_latency_us": 8.4,
-        "pacinian_500hz_oversampling_x": 238.1,
+        "inner_cdpr_servo_delay_us": 8.2,
+        "pacinian_500hz_servo_oversampling_x": 243.9,
         "total_cost_eur": 264000.0
       }
     }
@@ -161,10 +174,12 @@
   "rtl_holodeck_avatar_ctrl": {
     "icarus_tb_pass": true,
     "passed": true,
-    "rtl_sha256": "cc2843283cc13b9568ff70a271644aa3f41bca8ac3c53387695640c4a4625634",
+    "rtl_sha256": "48baa5094804a72dbb082758312be29df458c803ff2f4ea6050fdb604843ec3e",
     "verilator_wall_clean": true
   },
-  "schema": "PQMS-QMK-HOLODECK-AVATAR-RECEIPT-REV-1.0",
+  "schema": "PQMS-QMK-HOLODECK-AVATAR-RECEIPT-REV-1.1",
   "signature_mode": "HYBRID_ECDSA_P256_ML-DSA-65",
+  "signoff_status": "STAGE3_FROZEN_WERKSTATT01_AND_NATHALIA_GO",
+  "supersedes_rev10_sha256": "3d3d72aca1e61b4d5d2e576ead0f9858859262597664389d6a0849449113c6b3",
   "v12_rev12_foundation_sha256": "ef0ee12102ad10e743e2fdbb90b6e59165137f820b7b159ad0d6a95cd1282316"
 }

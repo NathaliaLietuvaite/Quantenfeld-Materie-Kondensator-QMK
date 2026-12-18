@@ -1,17 +1,20 @@
 """
 qmk_holodeck/tests/test_qmk_holodeck_suite.py
 
-12-test verification suite for `QMK-HOLODECK-AVATAR` (`REV-1.0`):
-  - 4-Stage multimodal haptics physics & bio-safety envelopes
-  - Multi-rate Colgate-Schenkel sampled-data passivity & spectral partition of unity
+13-test verification suite for `QMK-HOLODECK-AVATAR` (`REV-1.1`):
+  - 4-Stage multimodal haptics physics, local Permalloy-MRF energetics & bio-safety
+  - Inner `100 kHz` Motor-Encoder Colgate-Schenkel passivity & ToF-aligned spectral unity
+  - Carslaw-Jaeger cutaneous thermal effusivity & flux-tracking (`0.603 kW/m^2` aerogel)
   - Relativistic Earth-Mars `NCT-GATE-01` Dual-Bubble reconciliation
-  - Bit-exact `0-LSB` parity with `rtl/qmk_holodeck_avatar_ctrl.sv` (`10/10` vectors)
+  - Bit-exact `0-LSB` parity with `rtl/qmk_holodeck_avatar_ctrl.sv` (`11/11` vectors, `0x0666`)
   - Live Verilator `-Wall`, Icarus Verilog `-g2012`, Lean 4.36.0, and OP02 AST checks
 
 OP02-AST-clean: 0 semicolons, 0 tabs, flat functions (max McCabe CC <= 5).
 """
 
 from __future__ import annotations
+
+import shutil
 
 from qmk_holodeck.bom_holodeck import evaluate_holodeck_two_tier_bom
 from qmk_holodeck.dual_bubble_mmt import (
@@ -35,52 +38,58 @@ from qmk_v10.check_qmk_receipts import (
     build_eda_env,
 )
 from qmk_v10.substrate_anchors import qmk_repo_root
-import shutil
 
 
-def test_stage1_ultrasonic_phased_array_safety_and_force() -> None:
-    """Verify 40 kHz phased array respects 145 dB ear-exclusion limit and delivers >14 mN palm force."""
-    bench = evaluate_ultrasonic_phased_array(n_transducers=256, standoff_m=0.45)
-    room = evaluate_ultrasonic_phased_array(n_transducers=4096, standoff_m=0.55)
+def test_stage1_ultrasonic_phased_array_tof_and_force() -> None:
+    """Verify 40 kHz phased array respects 145 dB ear limit, >14 mN palm force, and 4.373 ms ToF."""
+    bench = evaluate_ultrasonic_phased_array(n_transducers=256, standoff_m=0.40)
+    room = evaluate_ultrasonic_phased_array(n_transducers=4096, standoff_m=1.50)
     assert bench["ear_exclusion_spl_db"] <= 145.0
     assert room["ear_exclusion_spl_db"] <= 145.0
     assert room["focal_palm_spl_db"] <= 160.0
+    assert room["acoustic_air_tof_ms"] == 4.373
     assert room["bare_skin_focal_force_mn"] > bench["bare_skin_focal_force_mn"]
     assert room["bare_skin_focal_force_mn"] > 14.0
 
 
-def test_stage2_eight_cable_mars_gravity_offload() -> None:
-    """Verify 0.3794 g Mars offload maintains positive [10 N, 400 N] tendon tensions."""
+def test_stage2_eight_cable_mars_offload_and_local_mrf_energetics() -> None:
+    """Verify 0.3794 g Mars offload and ~4.2 mJ local MRF cuff vs. 196.5 kJ room coil."""
     res = evaluate_eight_cable_mars_offload(operator_mass_kg=75.0, pretension_n=35.0)
     assert 0.379 <= float(res["mars_g_ratio"]) <= 0.380
-    assert 455.0 <= float(res["vertical_offload_wrench_n"]) <= 458.0
+    assert float(res["vertical_offload_wrench_n"]) == 456.44
+    assert float(res["upper_4_cable_tension_n"]) == 188.55
     assert bool(res["all_cables_within_10_400_n"]) is True
-    assert float(res["mrf_cuff_grasp_resistance_n"]) > 35.0
+    assert float(res["local_mrf_cuff_energy_mj"]) < 5.0
+    assert float(res["eliminated_room_coil_energy_kj"]) > 196.0
+    assert float(res["chest_stray_field_mt"]) == 0.0
 
 
-def test_stage3_cutaneous_effusivity_iec_window() -> None:
-    """Verify 210 K Martian basalt contact clamps safely to +15.0 C while preserving flux contrast."""
+def test_stage3_carslaw_jaeger_cutaneous_effusivity_and_flux() -> None:
+    """Verify exact Carslaw-Jaeger heat flux (0.603 kW/m^2 aerogel) and +15.0 C floor."""
     mats = evaluate_cutaneous_thermal_effusivity()
     basalt = mats["martian_vesicular_basalt_210K"]
     alum = mats["rover_6061_aluminum_strut_285K"]
     aerogel = mats["habitat_silica_aerogel_293K"]
-    assert basalt["odos_clamped_peltier_c"] == 15.0
-    assert 15.0 <= alum["odos_clamped_peltier_c"] <= 42.0
-    assert alum["initial_250ms_heat_flux_kw_m2"] > basalt["initial_250ms_heat_flux_kw_m2"] > aerogel["initial_250ms_heat_flux_kw_m2"]
+    assert basalt["odos_surface_floor_c"] == 15.0
+    assert alum["odos_surface_floor_c"] == 15.0
+    assert aerogel["odos_tracked_250ms_flux_kw_m2"] == 0.603
+    assert alum["odos_tracked_250ms_flux_kw_m2"] > basalt["odos_tracked_250ms_flux_kw_m2"] > aerogel["odos_tracked_250ms_flux_kw_m2"]
 
 
-def test_colgate_schenkel_passivity_hierarchy() -> None:
-    """Verify 90 Hz OS loop fails 24 kN/m passivity while 100 kHz QMK RTL achieves >190x margin."""
+def test_colgate_schenkel_motor_encoder_passivity_hierarchy() -> None:
+    """Verify 90 Hz OS loop fails (2,486.2 N/m) while 100 kHz motor-encoder loop gets 78.9x margin."""
     hier = evaluate_colgate_schenkel_hierarchy(damping_b_ns_m=25.0, target_basalt_k_n_m=24000.0)
+    assert hier["legacy_os_usb_90hz"]["k_max_passive_n_per_m"] == 2486.2
     assert hier["legacy_os_usb_90hz"]["target_24kn_m_passive"] is False
     assert hier["industrial_ethercat_1khz"]["target_24kn_m_passive"] is True
-    assert hier["qmk_falcon_100khz_rtl"]["target_24kn_m_passive"] is True
-    assert float(hier["qmk_falcon_100khz_rtl"]["damping_safety_margin_x"]) > 190.0
+    assert hier["qmk_cdpr_motor_encoder_100khz"]["target_24kn_m_passive"] is True
+    assert float(hier["qmk_cdpr_motor_encoder_100khz"]["damping_safety_margin_x"]) > 78.0
 
 
-def test_inv_hda_01_four_stage_spectral_partition_of_unity() -> None:
-    """Verify algebraic unity `H_CDPR(jw) + H_EM(jw) + H_US(jw) == 1` across 0.1..5000 Hz."""
-    part = evaluate_four_stage_partition_of_unity()
+def test_inv_hda_01_tof_compensated_spectral_partition_of_unity() -> None:
+    """Verify ToF-compensated `H_CDPR + H_MRF + H_US == 1` eliminates 283.4 deg 180 Hz ToF lag."""
+    part = evaluate_four_stage_partition_of_unity(standoff_m=1.50)
+    assert float(part["uncompensated_180hz_tof_lag_deg"]) > 280.0
     assert bool(part["exact_unity_verified"]) is True
     assert float(part["max_partition_unity_error"]) < 1.0e-14
 
@@ -162,20 +171,29 @@ def test_0lsb_python_rtl_reference_model_all_biosafety_vetoes() -> None:
     assert m.evaluate_comb({"gvs_current_ua_i": 1400})["holodeck_odos_release_n"] == 0
 
 
-def test_holodeck_two_tier_bom_and_latency() -> None:
-    """Verify Tier A-HDA (EUR 18,900 @ 18.5 us) and Tier B-HDA (EUR 264,000 @ 8.4 us)."""
+def test_rev11_uq115_delta_e_0x0666_boundary() -> None:
+    """Verify exact UQ1.15 Delta-E ceiling `0x0666` (`1638/32768 = 0.0500`) vs `0x0667` veto."""
+    m = HardwareHolodeckAvatarCtrlModel()
+    assert m.evaluate_comb({"falcon_delta_e_q15_i": 0x0666})["holodeck_odos_release_n"] == 1
+    assert m.evaluate_comb({"falcon_delta_e_q15_i": 0x0667})["holodeck_odos_release_n"] == 0
+    assert m.evaluate_comb({"falcon_delta_e_q15_i": 0x0CCD})["holodeck_odos_release_n"] == 0
+
+
+def test_holodeck_two_tier_bom_parallel_timing_hygiene() -> None:
+    """Verify Tier A-HDA (EUR 18,900, 14.8 us inner loop) & Tier B-HDA (EUR 264,000, 8.2 us inner loop)."""
     boms = evaluate_holodeck_two_tier_bom()
     ta = boms["Tier_A_HDA_Benchtop_4Stage"]
     tb = boms["Tier_B_HDA_FullRoom_Chamber"]
     assert ta["total_cost_eur"] == 18900.0
-    assert ta["closed_loop_latency_us"] == 18.5
+    assert ta["inner_cdpr_servo_delay_us"] == 14.8
     assert tb["total_cost_eur"] == 264000.0
-    assert tb["closed_loop_latency_us"] == 8.4
-    assert float(tb["pacinian_500hz_oversampling_x"]) > 230.0
+    assert tb["inner_cdpr_servo_delay_us"] == 8.2
+    assert tb["acoustic_tof_at_1m50_ms"] == 4.373
+    assert float(tb["pacinian_500hz_servo_oversampling_x"]) > 240.0
 
 
 def test_holodeck_rtl_verilator_and_icarus_cosim() -> None:
-    """Verify `rtl/qmk_holodeck_avatar_ctrl.sv` passes Verilator -Wall and 10/10 Icarus TB."""
+    """Verify `rtl/qmk_holodeck_avatar_ctrl.sv` passes Verilator -Wall and 11/11 Icarus TB."""
     root = qmk_repo_root()
     env = build_eda_env()
     res = _audit_one_rtl_pair(

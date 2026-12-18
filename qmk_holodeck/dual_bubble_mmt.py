@@ -2,10 +2,11 @@
 qmk_holodeck/dual_bubble_mmt.py
 
 Bit-exact `0-LSB` Python cycle-accurate hardware twin for `rtl/qmk_holodeck_avatar_ctrl.sv`
-and relativistic Earth-Mars Dual-Bubble Model-Mediated Telepresence (MMT) benchmark
-under `NCT-GATE-01` (`3 L/c -> 1 L/c` entanglement depot handshake elimination,
-`SQ2.13` Signed-CHSH zero-leakage residual transport) and `INV-HDA-02 / INV-HDA-03`
-Hannaford-Ryu energy-tank worldline parallax reconciliation.
+(`REV-1.1`: `UQ1.15` `DELTA_E_CEIL_Q15 = 0x0666 = 1638/32768 = 0.0500`) and relativistic
+Earth-Mars Dual-Bubble Model-Mediated Telepresence (MMT) benchmark under `NCT-GATE-01`
+(`3 L/c -> 1 L/c` entanglement depot handshake elimination, `SQ2.13` Signed-CHSH
+zero-leakage residual transport) and `INV-HDA-02 / INV-HDA-03` Hannaford-Ryu energy-tank
+worldline parallax reconciliation.
 
 OP02-AST-clean: 0 semicolons, 0 tabs, flat functions (max McCabe CC <= 5).
 """
@@ -29,14 +30,14 @@ def _clamp_sym(val: int, bound: int) -> int:
 
 
 def _causality_fault_low4(inp: Dict[str, int]) -> int:
-    """Compute bits `[3:0]` of `safety_fault_vec_o` (clock/reset, clone, CHSH, FALCON)."""
+    """Compute bits `[3:0]` of `safety_fault_vec_o` (clock/reset, clone, CHSH, UQ1.15 FALCON)."""
     rst_ok = bool(inp.get("rst_n", 1)) and bool(inp.get("pll_ref_locked", 1))
     b0 = int(not rst_ok)
     b1 = int(bool(inp.get("identity_collapse_fault_i", 0)))
     b2 = int(abs(int(inp.get("nct_chsh_s_q13_i", 22830))) < 18022)
     rcf = int(inp.get("falcon_rcf_q15_i", 0x7E14))
     de = int(inp.get("falcon_delta_e_q15_i", 0x0189))
-    b3 = int((rcf < 0x799A) or (de > 0x0CCD))
+    b3 = int((rcf < 0x799A) or (de > 0x0666))
     return b0 | (b1 << 1) | (b2 << 2) | (b3 << 3)
 
 
@@ -55,7 +56,7 @@ def _biosafety_fault_high4(inp: Dict[str, int], proj_gvs_charge: int) -> int:
 
 @dataclass
 class HardwareHolodeckAvatarCtrlModel:
-    """Bit-exact `0-LSB` Python reference twin of `rtl/qmk_holodeck_avatar_ctrl.sv`."""
+    """Bit-exact `0-LSB` Python reference twin of `rtl/qmk_holodeck_avatar_ctrl.sv` (`REV-1.1`)."""
 
     tank_q: int = 4096
     gvs_net_charge_q: int = 0
@@ -147,7 +148,7 @@ def evaluate_nct_depot_owlt_envelope() -> Dict[str, object]:
         "radio_mutual_info_leakage_bits": 0.0,
         "signed_chsh_bit0_mean": 2.7869,
         "signed_chsh_bit1_mean": -2.7804,
-        "local_bubble_haptic_latency_us": 8.4,
+        "local_cdpr_servo_transport_delay_us": 8.2,
     }
 
 
@@ -179,7 +180,7 @@ def run_dual_bubble_mars_cleavage_benchmark() -> Dict[str, object]:
 
     naive_snap_energy_j = 0.5 * 18000.0 * ((0.012) ** 2)
     return {
-        "mars_local_reflex_latency_us": 8.4,
+        "mars_local_reflex_delay_us": 8.2,
         "initial_parallax_mm": 12.0,
         "initial_parallax_q14": surprise_q14,
         "reconciliation_trajectory_q14": trajectory,
