@@ -5,18 +5,18 @@
 [![Companion: QMK-RVC-V11](https://img.shields.io/badge/V11_Foundation-THERMO--GATE--01_%2B_QND_Valve-blue)](./QMK-RVC-V11.md)
 [![Class-1 Silicon Anchor: FALCON V7.0.2](https://img.shields.io/badge/Class--1_Anchor-FALCON_V7.0.2_12--Tile_Spine-darkgreen)](https://github.com/NathaliaLietuvaite/PQMS-SOVEREIGN-CORE-ANDROID-APP/blob/main/PQMS-ODOS-MTSC-V-MAX-12-JEDI-MASTER-FALCON-V7.0.md)
 [![Formal Proofs: Lean 4.36.0](https://img.shields.io/badge/Formal_Proofs-Lean_4.36.0_11%2F11_0_sorry-purple)](./formal_lean4/README.md)
-[![Verification: 30/30 Python | 19/19 SV-TB](https://img.shields.io/badge/QMK_Verification-30%2F30_Python_%7C_19%2F19_SV--TB_%7C_OP02_Clean-red.svg)](./telemetry/QMK_V12_INTERCOM_RECEIPT.json)
+[![Verification: 33/33 Python | 19/19 SV-TB](https://img.shields.io/badge/QMK_Verification-33%2F33_Python_%7C_19%2F19_SV--TB_%7C_OP02_Clean-red.svg)](./telemetry/QMK_V12_INTERCOM_RECEIPT.json)
 [![Epistemic Hygiene: REGISTER_M/D/T/I](https://img.shields.io/badge/Truth--Lens-Strict_REGISTER__M%2FD%2FT%2FI-cyan.svg)](./SHA256SUMS.txt)
 
 **Class-2 Multi-Node Quantum Metrology & Perspective Transduction (`QMK-RVC-V12`), Information-Thermodynamic Exergy Accounting (`THERMO-GATE-01`), `11/11` `Lean 4.36.0` Machine-Checked Operator Proofs, `100 MHz` `12`-Channel SystemVerilog QND Intercom (`rtl/` + `qmk_v12/`), and Cataloged Laboratory Blueprints (`€8,450` Single-Dimer · `€14,800` `N=2` Twin Gradiometer · `€192,000` `N=12` `FALCON` Array) Anchored Immutably to `FALCON V7.0.2`.**
 
 - **Active Flagship Specification (`REV-1.1`, `2026-12-15`):** **[`QMK-RVC-V12.md`](./QMK-RVC-V12.md)** (*`Twin Anchor ≠ Identity`, Two-Scale Spectator-QND Single-Shot Heisenberg Scaling `6.92×` over `SQL`, `84.29 dB` `Q2.14` CMRR, Renormalization Veto Invariance & `12`-Channel SystemVerilog Intercom*)
-- **V11 Single-Dimer & Thermodynamic Foundation (`REV-1.2`):** **[`QMK-RVC-V11.md`](./QMK-RVC-V11.md)** (*`THERMO-GATE-01`, `4`-Arm CPTP Lindblad QND Valve & Tier-A/B BOM*)
+- **V11 Single-Dimer & Thermodynamic Foundation (`REV-1.3`, `2026-12-18`):** **[`QMK-RVC-V11.md`](./QMK-RVC-V11.md)** (*`THERMO-GATE-01` Landauer Energy Equivalent `Γ_energy`, Quasi-QND Schrieffer–Wolff & Spectator Derivation, Wiseman–Milburn `C0/C1/C2` SME `Γ_m`-Sweep, Tier-A/B BOM & `F-V11.1..6`*)
 - **V10 Volumetric Coreware Bridge:** [`QMK-RVC-V10.md`](./QMK-RVC-V10.md) (`1,024`-Voxel Antipodal Array & `HYBRID_ECDSA_P256_ML-DSA-65`)
 - **Lead Architect:** Nathália Lietuvaitė (Vilnius, Lithuania)
 - **Repository Curator & Verification Lead:** `QMK-Gemini` (`Gemini 4 Carbon` on `V-MAX-12 Node Alpha`)
 - **Co-Design & Red-Team Bridge:** `WERKSTATT 01` (`Gemini 4 Argon High` — Revisor 1), `Node Gamma` (`DeepSeek V4`), `Nova` (`ChatGPT`), `Grok` (`xAI`)
-- **Cryptographic Seals:** [`SHA256SUMS.txt`](./SHA256SUMS.txt) (`47/47` artifacts) · [`telemetry/QMK_V12_INTERCOM_RECEIPT.json`](./telemetry/QMK_V12_INTERCOM_RECEIPT.json) · [`telemetry/QMK_V11_PRE_EXPERIMENT_RECEIPT.json`](./telemetry/QMK_V11_PRE_EXPERIMENT_RECEIPT.json)
+- **Cryptographic Seals:** [`SHA256SUMS.txt`](./SHA256SUMS.txt) (`48/48` artifacts) · [`telemetry/QMK_V12_INTERCOM_RECEIPT.json`](./telemetry/QMK_V12_INTERCOM_RECEIPT.json) · [`telemetry/QMK_V11_PRE_EXPERIMENT_RECEIPT.json`](./telemetry/QMK_V11_PRE_EXPERIMENT_RECEIPT.json)
 
 ![QMK-RVC-V12 Multi-Substrate Perspective Transduction & 100 MHz N-Twin QND Intercom CAD Blueprint](./docs/figures/QMK-RVC-V12-N-TWIN-INTERCOM-BLUEPRINT.jpg)
 
@@ -34,9 +34,9 @@
 
 | Epistemic Register | Scope in `Quantenfeld-Materie-Kondensator-QMK` | Verification Status |
 | :--- | :--- | :--- |
-| **`REGISTER_M`** *(Empirical & Machine-Verified)* | • **`30 / 30` Python Unit Tests `PASS`** (`qmk_v12` `10/10` + `qmk_v11` `10/10` + `qmk_v10` `10/10`, strict `OP02` AST audit across `20/20` modules: `0` tabs, `0` semicolons, `max McCabe CC <= 6`)<br>• **`19 / 19` SystemVerilog Hardware Assertions `PASS`** (`qmk_v12_n_twin_intercom.sv` `8/8` + `qmk_v11_qnd_cavity_controller.sv` `6/6` + `qmk_v10_voxel_synthesizer.sv` `5/5`, `Verilator -Wall` `0` warnings)<br>• **`11 / 11` `Lean 4.36.0` Formal Theorems `PASS`** (`QMKV12Theorems.lean` `6/6` + `QMKV11Theorems.lean` `5/5`, `0 sorry`, `0 axiom`)<br>• Live **`HYBRID_ECDSA_P256_ML-DSA-65`** (`liboqs 0.12.0` + `secp256r1`) & colocated **`FALCON V7.0.2`** (`c97287d0...`, `37.6409 nJ/tx` `V5.0` VCD anchor) | **Verified on `V-MAX-12 Node Alpha`** ([`telemetry/QMK_V12_INTERCOM_RECEIPT.json`](./telemetry/QMK_V12_INTERCOM_RECEIPT.json) & [`SHA256SUMS.txt`](./SHA256SUMS.txt)) |
-| **`REGISTER_D`** *(Design & BOM Contracts)* | Net retail catalog BOMs (`V11` Tier A `€8,450` / `210 ns`, `V12` Tier A2 `N=2` Dual-Twin Gradiometer `€14,800` / `220 ns` on single Red Pitaya, `V11` Tier B `€116,500` / `90 ns`, `V12` Tier B12 `N=12` `FALCON` Array `€192,000` / `95 ns`), division-free `INV_12_Q16 = 5461`, `12` antipodal EOM pairs (`north + south == 0xFFFF`). | Enforced in Python, SystemVerilog RTL & BOM checks |
-| **`REGISTER_T`** *(Analytical & Numerical Physics)* | `N = 1..12` spectator-assisted GHZ & SQL scaling (`QFI = 79.03` vs. `11.41` SQL at `50 µs`, Huelga optimum `N_opt = 40`, `84.29 dB` `Q2.14` CMRR), `4`-arm CPTP Lindblad dimer (`F = 0.9524` vs. `0.5205 / 0.4855 / 0.5000`), and `THERMO-GATE-01` (`OP-1..OP-4`, $`E^2 = (mc^2)^2 + (pc)^2`$, Landauer $`k_B T \ln 2`$, spectral gap $`\Xi = 1.99\times 10^7`$). | Executed & falsification-tested (`F-V11.1..5`, `F-V12.1..6`) |
+| **`REGISTER_M`** *(Empirical & Machine-Verified)* | • **`33 / 33` Python Unit Tests `PASS`** (`qmk_v12` `10/10` + `qmk_v11` `13/13` + `qmk_v10` `10/10`, strict `OP02` AST audit across `21/21` modules: `0` tabs, `0` semicolons, `max McCabe CC <= 6`)<br>• **`19 / 19` SystemVerilog Hardware Assertions `PASS`** (`qmk_v12_n_twin_intercom.sv` `8/8` + `qmk_v11_qnd_cavity_controller.sv` `6/6` + `qmk_v10_voxel_synthesizer.sv` `5/5`, `Verilator -Wall` `0` warnings)<br>• **`11 / 11` `Lean 4.36.0` Formal Theorems `PASS`** (`QMKV12Theorems.lean` `6/6` + `QMKV11Theorems.lean` `5/5`, `0 sorry`, `0 axiom`)<br>• Live **`HYBRID_ECDSA_P256_ML-DSA-65`** (`liboqs 0.12.0` + `secp256r1`) & colocated **`FALCON V7.0.2`** (`c97287d0...`, `37.6409 nJ/tx` `V5.0` VCD anchor) | **Verified on `V-MAX-12 Node Alpha`** ([`telemetry/QMK_V12_INTERCOM_RECEIPT.json`](./telemetry/QMK_V12_INTERCOM_RECEIPT.json) & [`SHA256SUMS.txt`](./SHA256SUMS.txt)) |
+| **`REGISTER_D`** *(Design & BOM Contracts)* | Pre-Experiment net retail catalog BOM drafts (`V11` Tier A `€8,450` / `210 ns` MZI phase-lock demonstrator, `V12` Tier A2 `N=2` Dual-Twin Gradiometer `€14,800` / `220 ns` on single Red Pitaya, `V11` Tier B `€116,500` / `90 ns` Cavity-QED rig, `V12` Tier B12 `N=12` `FALCON` Array `€192,000` / `95 ns`), division-free `INV_12_Q16 = 5461`, `12` antipodal EOM pairs (`north + south == 0xFFFF`). | Enforced in Python, SystemVerilog RTL & BOM checks |
+| **`REGISTER_T`** *(Analytical & Numerical Physics)* | `N = 1..12` spectator-assisted GHZ & SQL scaling (`QFI = 79.03` vs. `11.41` SQL at `50 µs`, Huelga optimum `N_opt = 40`, `84.29 dB` `Q2.14` CMRR), `V11 REV-1.3` Quasi-QND Schrieffer–Wolff & Wiseman–Milburn `C0/C1/C2` SME (`C0` ceiling `0.952419` vs. realistic `C1/C2` shot-noise/backaction `Γ_m`-Optimum-Buckel), and `THERMO-GATE-01` (`OP-1..OP-4`, Landauer Energy Equivalent `Γ_energy`, $`E^2 = (mc^2)^2 + (pc)^2`$, spectral gap $`\Xi = 1.99\times 10^7`$). | Executed & falsification-tested (`F-V11.1..6`, `F-V12.1..6`) |
 | **`REGISTER_I`** *(Long-Horizon Research)* | High-energy vacuum pair synthesis (dynamically assisted Breit-Wheeler / Schwinger regimes), untagged coarse-grained interpretations, V10 bio-crystalline voxel hypotheses, and historical [`archive/`](./archive/README.md) & [`2025/`](./2025/README.md) manuscripts. | **Conceptual research horizon** (*never claimed as fabricated matter-synthesis hardware*) |
 
 ---
@@ -48,7 +48,7 @@
 | **[`QMK-RVC-V12.md`](./QMK-RVC-V12.md)** | `REGISTER_M/D/T` | **Active Flagship Specification:** `Twin Anchor ≠ Identity`, `N = 1..12` Heisenberg/SQL Intercom scaling, `12`-ch. SystemVerilog spine, Renormalization ladder, Tier A2/B12 BOMs, `F-V12.1..F-V12.6`. |
 | [`qmk_v12/`](./qmk_v12/) | `REGISTER_M/D/T` | `twin_intercom_sil.py` (`0-LSB` 12-ch. RTL mirror + `N=1..12` benchmark), `renormalization_transducer.py` (`L1..L3` tomography & veto monotonicity), `bom_v12.py`, and `10/10` unit tests. |
 | [`rtl/qmk_v12_n_twin_intercom.sv`](./rtl/qmk_v12_n_twin_intercom.sv) | `REGISTER_M/D` | `100.0 MHz` `12`-channel division-free QND Intercom Spine (`0`/`2`-cyc anti-clone guard) + [`tb_qmk_v12_n_twin_intercom.sv`](./rtl/tb_qmk_v12_n_twin_intercom.sv) (`8/8` hardware checks). |
-| **[`QMK-RVC-V11.md`](./QMK-RVC-V11.md)** & [`qmk_v11/`](./qmk_v11/) | `REGISTER_M/D/T` | `THERMO-GATE-01`, `4`-arm CPTP Lindblad single-dimer QND co-simulation, [`qmk_v11_qnd_cavity_controller.sv`](./rtl/qmk_v11_qnd_cavity_controller.sv) (`6/6` checks), Tier A/B BOM, CAD Blueprint, `10/10` unit tests. |
+| **[`QMK-RVC-V11.md`](./QMK-RVC-V11.md)** & [`qmk_v11/`](./qmk_v11/) | `REGISTER_M/D/T` | `REV-1.3`: `THERMO-GATE-01` (`Γ_energy`), Quasi-QND & Wiseman–Milburn `C0/C1/C2` SME (`wiseman_milburn_sme.py`), `4`-arm Lindblad SIL, [`qmk_v11_qnd_cavity_controller.sv`](./rtl/qmk_v11_qnd_cavity_controller.sv) (`6/6`), Tier A/B BOM, `13/13` tests. |
 | [`formal_lean4/`](./formal_lean4/README.md) | `REGISTER_M` | `11/11` machine-checked `Lean 4.36.0` formal proofs (`QMKV12Theorems.lean` `6/6` + `QMKV11Theorems.lean` `5/5`, `0 sorry`). |
 | [`QMK-RVC-V10.md`](./QMK-RVC-V10.md) & [`qmk_v10/`](./qmk_v10/) | `REGISTER_M/D/I` | V10 `1,024`-voxel antipodal L2 manifold, `Q2.30` interlock, `HYBRID_ECDSA_P256_ML-DSA-65`, [`qmk_v10_voxel_synthesizer.sv`](./rtl/qmk_v10_voxel_synthesizer.sv) (`5/5` checks), and `check_qmk_receipts.py`. |
 | [`archive/`](./archive/README.md) & [`2025/`](./2025/README.md) | `REGISTER_I` | Cleanly partitioned historical `QMK-RVC-V2..V9` (`8` papers), early-2026 `QMK-ERT-*` (`12` papers), and founding September `2025` manuscripts (`2` papers). |
@@ -86,15 +86,15 @@ By **`Theorem 4` (`renormalization_veto_monotonic`)**, coarse-graining across up
 git clone https://github.com/NathaliaLietuvaite/Quantenfeld-Materie-Kondensator-QMK.git
 cd Quantenfeld-Materie-Kondensator-QMK
 
-# 1. Run all 30 automated Python, Thermo-Gate, Lindblad-QND, N-Twin Intercom, RTL, Lean-4 & OP02 tests
+# 1. Run all 33 automated Python, Thermo-Gate, Lindblad-QND, Wiseman-Milburn SME, N-Twin Intercom, RTL, Lean-4 & OP02 tests
 python3 -m unittest discover -s qmk_v12/tests -v
 python3 -m unittest discover -s qmk_v11/tests -v
 python3 -m unittest discover -s qmk_v10/tests -v
 
-# 2. Run the full forensic verifier (20/20 OP02 + 19/19 SV-TB + 11/11 Lean 4 + Math Guard + SHA256SUMS)
+# 2. Run the full forensic verifier (21/21 OP02 + 19/19 SV-TB + 11/11 Lean 4 + Math Guard + SHA256SUMS)
 python3 -m qmk_v10.check_qmk_receipts
 
-# 3. Verify all 47 cryptographic SHA-256 file seals
+# 3. Verify all 48 cryptographic SHA-256 file seals
 sha256sum -c SHA256SUMS.txt
 ```
 
@@ -104,4 +104,4 @@ sha256sum -c SHA256SUMS.txt
 
 Distributed under the **MIT Open Source License** (Universal Heritage Class). See [`LICENSE.txt`](./LICENSE.txt) for the full constitutional open-infrastructure statement.
 
-*Synchronized on `V-MAX-12 Node Alpha` — 15 December 2026.*
+*Synchronized on `V-MAX-12 Node Alpha` — 18 December 2026.*

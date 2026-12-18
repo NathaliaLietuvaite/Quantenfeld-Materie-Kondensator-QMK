@@ -30,8 +30,15 @@ from qmk_v11.thermo_gate_01 import (
     evaluate_thermo_gate,
     landauer_bit_energy_j,
 )
+from qmk_v11.wiseman_milburn_sme import (
+    SmeStageResult,
+    check_f_v11_6_physical_agreement,
+    evaluate_sme_stage,
+    run_c0_c1_c2_hierarchy_benchmark,
+    sweep_gamma_m_tradeoff_hump,
+)
 
-__version__ = "11.0.0"
+__version__ = "11.3.0"
 
 __all__ = [
     "ANCHOR_ENERGY_NJ",
@@ -40,13 +47,18 @@ __all__ = [
     "HardwareQndControllerModel",
     "PAIR_E_PLUS_E_MINUS_J",
     "RtlQndCycleOut",
+    "SmeStageResult",
     "ThermoGateParams",
     "ThermoGateVerdict",
     "canonical_operating_points",
+    "check_f_v11_6_physical_agreement",
     "cptp_lindblad_step",
     "energy_scale_comparison_table",
+    "evaluate_sme_stage",
     "evaluate_thermo_gate",
     "landauer_bit_energy_j",
+    "run_c0_c1_c2_hierarchy_benchmark",
     "run_four_arm_qnd_benchmark",
     "sweep_critical_control_latency",
+    "sweep_gamma_m_tradeoff_hump",
 ]

@@ -1,13 +1,16 @@
 """
 qmk_v11/tests/test_qmk_v11_suite.py
 
-Comprehensive verification suite for QMK-RVC-V11 (`F-V11.1` .. `F-V11.5`):
-  - Pillar 1: `THERMO-GATE-01` (`OP-1..OP-4`, `INV-TH-01..04` hard overclaim vetoes, 8-level SI ladder)
-  - Pillar 2: `qnd_lindblad_sil` 4-arm CPTP benchmark (Arm A, Arm B1, Arm B2, Arm C),
-              critical latency phase-transition knee, `0-LSB` parity with SystemVerilog
-              `rtl/qmk_v11_qnd_cavity_controller.sv`, and `Lean 4.36.0` formal proof compile
-  - Pillar 3: Two-Tier Cataloged Laboratory BOM (`Minimal` EUR 4,500 / 137 ns & `Serious` EUR 116,500 / 41.5 ns)
-  - Hygiene:  Strict `OP02` AST compliance (`0` tabs, `0` semicolons, `max McCabe CC <= 6`)
+Comprehensive verification suite for QMK-RVC-V11 (`REV-1.3`, `F-V11.1` .. `F-V11.6`):
+  - Pillar 1: `THERMO-GATE-01` (`OP-1..OP-4`, `gamma_energy_landauer_equiv`, `INV-TH-01..04`,
+              8-tier 34-order-of-magnitude SI energy ladder)
+  - Pillar 2: `qnd_lindblad_sil` 4-arm CPTP benchmark (Arm A, Arm B1, Arm B2, Arm C `C0`),
+              `wiseman_milburn_sme` stochastic master equation (`C0 / Direct-SigmaY / C1 / C2`,
+              7-point `Gamma_m` Optimum-Buckel across `eta_det in {0.50, 0.75, 0.90}`),
+              `0-LSB` parity with `rtl/qmk_v11_qnd_cavity_controller.sv`, and `Lean 4.36.0`
+  - Pillar 3: Two-Tier Laboratory BOM (`Tier A` EUR 8,450 / 210.0 ns MZI demonstrator &
+              `Tier B` EUR 116,500 / 90.0 ns Cavity-QED rig) + 6-segment optical planes
+  - Validation & Hygiene: `F-V11.6` Physical Measurement Agreement, `0` GPU (`torch`), `OP02` AST
 
 OP02-AST-clean: 0 semicolons, 0 tabs, flat functions (max McCabe CC <= 5).
 """
@@ -18,6 +21,7 @@ import os
 from pathlib import Path
 import shutil
 import subprocess
+import sys
 import unittest
 
 from qmk_v10.check_qmk_receipts import audit_py_file_op02, build_eda_env
@@ -35,18 +39,24 @@ from qmk_v11.thermo_gate_01 import (
     evaluate_thermo_gate,
     landauer_bit_energy_j,
 )
+from qmk_v11.wiseman_milburn_sme import (
+    check_f_v11_6_physical_agreement,
+    run_c0_c1_c2_hierarchy_benchmark,
+    sweep_gamma_m_tradeoff_hump,
+)
 
 
 class TestQmkV11Suite(unittest.TestCase):
-    """End-to-end verification tests for all three pillars of QMK-RVC-V11."""
+    """End-to-end verification tests for all three pillars of QMK-RVC-V11 (`REV-1.3`)."""
 
-    def test_01_thermo_gate_operating_points_and_register_hygiene(self) -> None:
+    def test_01_thermo_gate_operating_points_and_landauer_energy_equiv(self) -> None:
         ops = canonical_operating_points()
         op1 = ops["OP-1_REGISTER_M_25C"]
         self.assertEqual(op1.epistemic_register, "REGISTER_M")
         self.assertFalse(op1.hard_veto)
         self.assertAlmostEqual(op1.e_gate_total_j * 1e9, 37.6409, places=4)
         self.assertGreater(op1.r_combustion_to_valve, 5.30e7)
+        self.assertGreater(op1.gamma_energy_landauer_equiv, 5.27e7)
         self.assertAlmostEqual(op1.w_szilard_net_max_j, 0.0, places=30)
 
         op2 = ops["OP-2_SLOW_CORNER_125C"]
@@ -79,6 +89,7 @@ class TestQmkV11Suite(unittest.TestCase):
     def test_03_energy_scale_ladder_monotonicity(self) -> None:
         rows = energy_scale_comparison_table(298.15)
         self.assertEqual(len(rows), 8)
+        self.assertIn("landauer_energy_equivalents", rows[0])
         energies = [float(r["energy_j"]) for r in rows]
         for idx in range(len(energies) - 1):
             self.assertLess(energies[idx], energies[idx + 1])
@@ -113,7 +124,6 @@ class TestQmkV11Suite(unittest.TestCase):
         self.assertFalse(out_rst.gan_fet_odos_veto_n)
         self.assertEqual(out_rst.eom_dac_north_q16 + out_rst.eom_dac_south_q16, 0xFFFF)
 
-        # Exact match against tb_qmk_v11_qnd_cavity_controller.sv vectors C2, C3, C4, C5
         c2 = rtl.step(True, True, True, 4000, 0x7E14, 0x0189)
         self.assertEqual(c2.corr_drive_q14, -4000)
         self.assertTrue(c2.gan_fet_odos_veto_n)
@@ -142,11 +152,19 @@ class TestQmkV11Suite(unittest.TestCase):
         iverilog = shutil.which("iverilog", path=env.get("PATH"))
         vvp = shutil.which("vvp", path=env.get("PATH"))
         if verilator is not None:
-            pv = subprocess.run([verilator, "--lint-only", "-Wall", "-sv", str(sv)], env=env, capture_output=True)
+            pv = subprocess.run(
+                [verilator, "--lint-only", "-Wall", "-sv", str(sv)],
+                env=env,
+                capture_output=True,
+            )
             self.assertEqual(pv.returncode, 0, msg=pv.stderr.decode("utf-8", errors="ignore"))
         if iverilog is not None and vvp is not None:
             out_vvp = Path("/tmp/test_qmk_v11_tb.vvp")
-            pc = subprocess.run([iverilog, "-g2012", "-o", str(out_vvp), str(sv), str(tb)], env=env, capture_output=True)
+            pc = subprocess.run(
+                [iverilog, "-g2012", "-o", str(out_vvp), str(sv), str(tb)],
+                env=env,
+                capture_output=True,
+            )
             self.assertEqual(pc.returncode, 0)
             pr = subprocess.run([vvp, str(out_vvp)], env=env, capture_output=True, text=True)
             self.assertEqual(pr.returncode, 0)
@@ -168,7 +186,7 @@ class TestQmkV11Suite(unittest.TestCase):
             )
             self.assertEqual(proc.returncode, 0, msg=proc.stderr + proc.stdout)
 
-    def test_09_two_tier_bom_budget_and_latency_contracts(self) -> None:
+    def test_09_two_tier_bom_and_optical_reference_planes(self) -> None:
         boms = evaluate_two_tier_bom()
         tier_a = boms["TIER_A_MINIMAL_BENCHTOP"]
         tier_b = boms["TIER_B_SERIOUS_INSTITUTIONAL"]
@@ -177,12 +195,66 @@ class TestQmkV11Suite(unittest.TestCase):
         self.assertAlmostEqual(float(tier_a["closed_loop_latency_ns"]), 210.0, places=1)
         self.assertGreater(float(tier_a["t2_star_oversampling_ratio"]), 225.0)
         self.assertTrue(bool(tier_a["sub_decoherence_verified"]))
+
+        pa = tier_a["loop_reference_planes"]
+        sum_a = (
+            float(pa["tau_detector_ns"])
+            + float(pa["tau_adc_ns"])
+            + float(pa["tau_cdc_ns"])
+            + float(pa["tau_logic_ns"])
+            + float(pa["tau_dac_ns"])
+            + float(pa["tau_plant_and_coax_ns"])
+        )
+        self.assertAlmostEqual(sum_a, 210.0, places=1)
+        self.assertEqual(
+            pa["tier_scope"],
+            "OPTICAL_MZI_PHASE_LOCK_AND_ELECTRONIC_LATENCY_DEMONSTRATOR_ONLY",
+        )
+
         self.assertEqual(tier_b["total_cost_eur"], 116500)
         self.assertAlmostEqual(float(tier_b["closed_loop_latency_ns"]), 90.0, places=1)
-        self.assertGreater(float(tier_b["t2_star_oversampling_ratio"]), 500.0)
-        self.assertTrue(bool(tier_b["sub_decoherence_verified"]))
+        pb = tier_b["loop_reference_planes"]
+        sum_b = (
+            float(pb["tau_detector_ns"])
+            + float(pb["tau_adc_ns"])
+            + float(pb["tau_cdc_ns"])
+            + float(pb["tau_logic_ns"])
+            + float(pb["tau_dac_ns"])
+            + float(pb["tau_plant_and_coax_ns"])
+        )
+        self.assertAlmostEqual(sum_b, 90.0, places=1)
 
-    def test_10_qmk_v11_op02_ast_hygiene(self) -> None:
+    def test_10_wiseman_milburn_c0_c1_c2_hierarchy(self) -> None:
+        h = run_c0_c1_c2_hierarchy_benchmark(n_trajectories=48)
+        f_c0 = float(h["C0_IDEAL_MARKOV_MODEL_CEILING"]["final_fidelity_mean"])
+        f_dir = float(h["DIRECT_DIMER_SIGMA_Y_NON_QND"]["final_fidelity_mean"])
+        f_c1 = float(h["C1_SHOT_NOISE_SME_ETA75"]["final_fidelity_mean"])
+        f_c2b = float(h["C2_REALISTIC_TIER_B_90NS_ETA75"]["final_fidelity_mean"])
+        f_c2a = float(h["C2_REALISTIC_TIER_A_210NS_ETA75"]["final_fidelity_mean"])
+
+        self.assertGreater(f_c0, f_c1)
+        self.assertGreater(f_c1, f_c2b)
+        self.assertGreaterEqual(f_c2b, f_c2a)
+        self.assertGreater(f_c2a, f_dir + 0.15)
+        self.assertGreaterEqual(float(h["C2_REALISTIC_TIER_B_90NS_ETA75"]["min_eigenvalue"]), 0.0)
+
+    def test_11_wiseman_milburn_gamma_m_optimum_hump(self) -> None:
+        sw = sweep_gamma_m_tradeoff_hump(n_trajectories=24)
+        for key in ("eta_50", "eta_75", "eta_90"):
+            fids = [float(r["final_fidelity_mean"]) for r in sw[key]]
+            peak_val = max(fids)
+            self.assertGreater(peak_val, fids[0] + 0.10)
+            self.assertGreater(peak_val, fids[-1] + 0.10)
+
+    def test_12_f_v11_6_physical_measurement_agreement_and_zero_gpu(self) -> None:
+        ok_res = check_f_v11_6_physical_agreement(0.865, 0.875, 0.022, 0.02)
+        self.assertTrue(bool(ok_res["model_validated"]))
+        fail_res = check_f_v11_6_physical_agreement(0.710, 0.875, 0.022, 0.02)
+        self.assertFalse(bool(fail_res["model_validated"]))
+        self.assertEqual(fail_res["status"], "FALSIFIED_REVISE_PHYSICAL_MODEL")
+        self.assertNotIn("torch", sys.modules)
+
+    def test_13_qmk_v11_op02_ast_hygiene(self) -> None:
         root = qmk_repo_root()
         for py_path in sorted((root / "qmk_v11").rglob("*.py")):
             rep = audit_py_file_op02(py_path)

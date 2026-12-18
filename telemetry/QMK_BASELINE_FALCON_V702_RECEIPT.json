@@ -63,7 +63,7 @@
   },
   "op02_ast_audit": {
     "all_op02_clean": true,
-    "module_count": 20
+    "module_count": 21
   },
   "passed": true,
   "pq_hybrid_active": true,

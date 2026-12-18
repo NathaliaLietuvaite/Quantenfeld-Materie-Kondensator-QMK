@@ -70,7 +70,7 @@ class ThermoGateVerdict:
     e_gate_total_j: float
     latency_us: float
     r_combustion_to_valve: float
-    gamma_ff_landauer_ratio: float
+    gamma_energy_landauer_equiv: float
     carnot_efficiency_max: float
     w_szilard_net_max_j: float
     xi_spectral_exergy_gap: float
@@ -172,7 +172,8 @@ def evaluate_thermo_gate(params: ThermoGateParams) -> ThermoGateVerdict:
 
     latency_us = float(ANCHOR_CYCLES) / params.fclk_mhz
     r_cv = params.e_stoch_j / e_total
-    gamma_ff = e_total / (float(ANCHOR_FFS * ANCHOR_CYCLES) * e_hot)
+    # Energetic comparison yardstick vs. k_B T ln 2 (not a claim of 1 irreversible bit erase per FF clock)
+    gamma_energy = e_total / (float(ANCHOR_FFS * ANCHOR_CYCLES) * e_hot)
 
     if params.t_cold_k < params.t_hot_k:
         eta_carnot = 1.0 - (params.t_cold_k / params.t_hot_k)
@@ -198,7 +199,7 @@ def evaluate_thermo_gate(params: ThermoGateParams) -> ThermoGateVerdict:
         e_gate_total_j=e_total,
         latency_us=latency_us,
         r_combustion_to_valve=r_cv,
-        gamma_ff_landauer_ratio=gamma_ff,
+        gamma_energy_landauer_equiv=gamma_energy,
         carnot_efficiency_max=eta_carnot,
         w_szilard_net_max_j=w_net_max,
         xi_spectral_exergy_gap=xi_gap,
@@ -251,7 +252,7 @@ def energy_scale_comparison_table(temp_k: float = ANCHOR_TEMP_K) -> List[Dict[st
             {
                 "process": label,
                 "energy_j": energy_j,
-                "landauer_bits": energy_j / e_l,
+                "landauer_energy_equivalents": energy_j / e_l,
                 "pair_equivalents": energy_j / PAIR_E_PLUS_E_MINUS_J,
             }
         )

@@ -41,6 +41,10 @@ from qmk_v10.voxel_l2_manifold import QMKVoxelManifold
 from qmk_v11.bom_v11 import evaluate_two_tier_bom
 from qmk_v11.qnd_lindblad_sil import run_four_arm_qnd_benchmark
 from qmk_v11.thermo_gate_01 import canonical_operating_points
+from qmk_v11.wiseman_milburn_sme import (
+    run_c0_c1_c2_hierarchy_benchmark,
+    sweep_gamma_m_tradeoff_hump,
+)
 from qmk_v12.bom_v12 import evaluate_v12_intercom_bom
 from qmk_v12.twin_intercom_sil import (
     huelga_optimal_twin_count,
@@ -92,6 +96,7 @@ SEALED_ARTIFACT_RELS: List[str] = [
     "qmk_v11/__init__.py",
     "qmk_v11/thermo_gate_01.py",
     "qmk_v11/qnd_lindblad_sil.py",
+    "qmk_v11/wiseman_milburn_sme.py",
     "qmk_v11/bom_v11.py",
     "qmk_v11/tests/__init__.py",
     "qmk_v11/tests/test_qmk_v11_suite.py",
@@ -360,8 +365,27 @@ def _collect_v11_metrics() -> Dict[str, object]:
             "closed_loop_latency_ns": v["closed_loop_latency_ns"],
             "t2_star_oversampling_ratio": v["t2_star_oversampling_ratio"],
             "sub_decoherence_verified": v["sub_decoherence_verified"],
+            "loop_reference_planes": v["loop_reference_planes"],
         }
-    return {"ops": ops, "arms": arms, "boms": bom_out}
+    sme_hier = run_c0_c1_c2_hierarchy_benchmark(n_trajectories=48)
+    sme_sweep_raw = sweep_gamma_m_tradeoff_hump(n_trajectories=48)
+    sme_sweep: Dict[str, object] = {}
+    for eta_key, rows in sme_sweep_raw.items():
+        sme_sweep[eta_key] = [
+            {
+                "gamma_m_us_inv": r["gamma_m_us_inv"],
+                "final_fidelity_mean": r["final_fidelity_mean"],
+                "final_fidelity_ci95": r["final_fidelity_ci95"],
+            }
+            for r in rows
+        ]
+    return {
+        "ops": ops,
+        "arms": arms,
+        "boms": bom_out,
+        "sme_hierarchy": sme_hier,
+        "sme_gamma_m_sweep": sme_sweep,
+    }
 
 
 def _collect_v12_metrics() -> Dict[str, object]:
@@ -433,12 +457,15 @@ def run_forensic_verification() -> int:
     }
 
     v11_receipt = {
-        "schema": "PQMS-QMK-RVC-V11-PRE-EXPERIMENT-RECEIPT-V1",
-        "date": "2026-12-15",
+        "schema": "PQMS-QMK-RVC-V11-PRE-EXPERIMENT-RECEIPT-REV-1.3",
+        "date": "2026-12-18",
+        "supersedes_rev12_sha256": "45dcf71b68443e04aa9df7b964c45143ff57e3933a18f38562b633bf635e63f1",
         "passed": all_passed,
         "signature_mode": manifold.signer.signature_mode,
         "thermo_gate_01_operating_points": v11_m["ops"],
         "qnd_lindblad_four_arm_benchmark": v11_m["arms"],
+        "wiseman_milburn_sme_c0_c1_c2": v11_m["sme_hierarchy"],
+        "wiseman_milburn_gamma_m_sweep": v11_m["sme_gamma_m_sweep"],
         "two_tier_bom_summary": v11_m["boms"],
         "lean4_formal_proofs": lean_res["v11_lean"],
         "rtl_v11_qnd_controller": rtl_res["v11_rtl"],

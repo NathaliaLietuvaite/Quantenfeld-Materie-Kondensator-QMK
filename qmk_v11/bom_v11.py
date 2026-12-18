@@ -1,16 +1,18 @@
 """
 qmk_v11/bom_v11.py
 
-Two-Tier Reproducible Laboratory Bill of Materials (`REGISTER_D`, Net Catalog Pricing) for QMK-RVC-V11:
+Two-Tier Reproducible Pre-Experiment Bill of Materials (`REGISTER_D`, Net Catalog Draft) for QMK-RVC-V11 (`REV-1.3`):
   - Tier A (`MINIMAL_BENCHTOP`): Pure `1550 nm` telecom-wavelength fiber Mach-Zehnder +
-    Thorlabs LN53S-FC LiNbO3 electro-optic phase-lock & CoolGaN ODOS cutoff rig (EUR 8,450
-    net retail catalog price, realistic closed-loop latency 210.0 ns = 238.1x faster than T2*).
+    Thorlabs LN53S-FC LiNbO3 electro-optic phase-lock & CoolGaN ODOS cutoff demonstrator
+    (EUR 8,450 net retail draft, closed-loop latency 210.0 ns = 238.1x faster than T2* = 50 us).
+    Explicit Scope: Optical phase-lock & electronic loop-latency demonstrator (NOT an autonomous
+    spin/condensate QND proof, which requires physical system-cavity coupling in Tier B).
   - Tier B (`SERIOUS_INSTITUTIONAL`): Research-grade ZCU208 RFSoC + high-Q DBR microcavity
     (room-temp CsPbBr3 / 99.999% 12C NV-Diamond [532 nm + 2.87 GHz MW], or cryo GaAs)
-    testbed (EUR 116,500 net, realistic closed-loop latency 90.0 ns = 555.6x faster than T2*).
+    testbed (EUR 116,500 net draft, closed-loop latency 90.0 ns = 555.6x faster than T2*).
 
-Zero unobtainable or speculative components — every item maps to commercially cataloged
-quantum-optics, RF, and FPGA hardware with realistic converter/FIFO latencies.
+Procurement Reservation: Pre-Experiment engineering draft requiring vendor datasheet,
+connector-interface, and lead-time verification prior to purchase-order release.
 
 OP02-AST-clean: 0 semicolons, 0 tabs, flat functions (max McCabe CC <= 5).
 """
@@ -162,13 +164,43 @@ def summarize_bom_tier(
     }
 
 
+TIER_LOOP_PLANE_BREAKDOWN_NS: Dict[str, Dict[str, object]] = {
+    "TIER_A_MINIMAL_BENCHTOP": {
+        "start_reference_plane": "Optical input aperture at Thorlabs PDB450C balanced InGaAs photodiode head",
+        "end_reference_plane": "Optical phase-modulated output fiber plane immediately downstream of Thorlabs LN53S-FC LiNbO3 crystal",
+        "tau_detector_ns": 12.0,
+        "tau_adc_ns": 72.0,
+        "tau_cdc_ns": 28.0,
+        "tau_logic_ns": 20.0,
+        "tau_dac_ns": 65.0,
+        "tau_plant_and_coax_ns": 13.0,
+        "total_tau_loop_ns": 210.0,
+        "tier_scope": "OPTICAL_MZI_PHASE_LOCK_AND_ELECTRONIC_LATENCY_DEMONSTRATOR_ONLY",
+        "procurement_status": "PRE_EXPERIMENT_DRAFT_VERIFY_VENDOR_DATASHEETS_BEFORE_PO",
+    },
+    "TIER_B_SERIOUS_INSTITUTIONAL": {
+        "start_reference_plane": "Optical input plane at >1 GHz shot-noise-limited balanced homodyne photodiode head",
+        "end_reference_plane": "Intra-cavity / EOM-modulated optical phase plane downstream of 10 GHz LiNbO3 modulator",
+        "tau_detector_ns": 4.5,
+        "tau_adc_ns": 26.0,
+        "tau_cdc_ns": 18.0,
+        "tau_logic_ns": 10.0,
+        "tau_dac_ns": 24.0,
+        "tau_plant_and_coax_ns": 7.5,
+        "total_tau_loop_ns": 90.0,
+        "tier_scope": "CAVITY_QED_AND_SPIN_MICROCAVITY_QUASI_QND_RESEARCH_TESTBED",
+        "procurement_status": "PRE_EXPERIMENT_DRAFT_VERIFY_VENDOR_DATASHEETS_BEFORE_PO",
+    },
+}
+
+
 def evaluate_two_tier_bom() -> Dict[str, Dict[str, object]]:
-    """Return verified summaries for both Minimal (Tier A) and Serious (Tier B) BOMs."""
+    """Return verified summaries and 6-segment reference-plane budgets for Tier A and Tier B."""
+    ta = summarize_bom_tier("TIER_A_MINIMAL_BENCHTOP", TIER_A_MINIMAL_ITEMS)
+    ta["loop_reference_planes"] = TIER_LOOP_PLANE_BREAKDOWN_NS["TIER_A_MINIMAL_BENCHTOP"]
+    tb = summarize_bom_tier("TIER_B_SERIOUS_INSTITUTIONAL", TIER_B_SERIOUS_ITEMS)
+    tb["loop_reference_planes"] = TIER_LOOP_PLANE_BREAKDOWN_NS["TIER_B_SERIOUS_INSTITUTIONAL"]
     return {
-        "TIER_A_MINIMAL_BENCHTOP": summarize_bom_tier(
-            "TIER_A_MINIMAL_BENCHTOP", TIER_A_MINIMAL_ITEMS
-        ),
-        "TIER_B_SERIOUS_INSTITUTIONAL": summarize_bom_tier(
-            "TIER_B_SERIOUS_INSTITUTIONAL", TIER_B_SERIOUS_ITEMS
-        ),
+        "TIER_A_MINIMAL_BENCHTOP": ta,
+        "TIER_B_SERIOUS_INSTITUTIONAL": tb,
     }
