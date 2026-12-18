@@ -1,0 +1,170 @@
+{
+  "date": "2026-12-18",
+  "holodeck_metrics": {
+    "colgate_schenkel_passivity": {
+      "industrial_ethercat_1khz": {
+        "damping_safety_margin_x": 1.042,
+        "k_max_passive_n_per_m": 25000.0,
+        "loop_label": "EtherCAT 1 kHz Loop",
+        "sample_period_us": 1000.0,
+        "target_24kn_m_passive": true,
+        "transport_delay_us": 500.0
+      },
+      "legacy_os_usb_90hz": {
+        "damping_safety_margin_x": 0.104,
+        "k_max_passive_n_per_m": 2486.2,
+        "loop_label": "OS/USB 90 Hz Loop",
+        "sample_period_us": 11111.111,
+        "target_24kn_m_passive": false,
+        "transport_delay_us": 4500.0
+      },
+      "qmk_falcon_100khz_rtl": {
+        "damping_safety_margin_x": 191.131,
+        "k_max_passive_n_per_m": 4587156.0,
+        "loop_label": "QMK 100 kHz Servo / 100 MHz RTL",
+        "sample_period_us": 10.0,
+        "target_24kn_m_passive": true,
+        "transport_delay_us": 0.45
+      }
+    },
+    "dual_bubble_mars_cleavage": {
+      "converged_to_zero": true,
+      "initial_parallax_mm": 12.0,
+      "initial_parallax_q14": 192,
+      "mars_local_reflex_latency_us": 8.4,
+      "min_tank_q14": 4126,
+      "phantom_active_energy_injected_j": 0.0,
+      "reconciliation_trajectory_q14": [
+        192,
+        128,
+        64,
+        0,
+        0,
+        0
+      ],
+      "tank_trajectory_q14": [
+        4126,
+        4156,
+        4186,
+        4216,
+        4246,
+        4276
+      ],
+      "uncontrolled_wall_snap_energy_avoided_j": 1.296
+    },
+    "nct_depot_owlt_envelope": {
+      "conjunction_max": {
+        "depot_handshake_saved_min": 44.59,
+        "depot_handshake_saved_s": 2675.18,
+        "direct_bilateral_nyquist_limit_mhz": 0.1869,
+        "distance_million_km": 401.0,
+        "orbital_epoch": "Earth-Mars Near-Conjunction",
+        "owlt_1lc_min": 22.29,
+        "owlt_1lc_s": 1337.59,
+        "unbuffered_3lc_s": 4012.78
+      },
+      "local_bubble_haptic_latency_us": 8.4,
+      "opposition_min": {
+        "depot_handshake_saved_min": 6.07,
+        "depot_handshake_saved_s": 364.25,
+        "direct_bilateral_nyquist_limit_mhz": 1.3727,
+        "distance_million_km": 54.6,
+        "orbital_epoch": "Earth-Mars Opposition",
+        "owlt_1lc_min": 3.04,
+        "owlt_1lc_s": 182.13,
+        "unbuffered_3lc_s": 546.38
+      },
+      "quadrature_mean": {
+        "depot_handshake_saved_min": 25.02,
+        "depot_handshake_saved_s": 1501.04,
+        "direct_bilateral_nyquist_limit_mhz": 0.3331,
+        "distance_million_km": 225.0,
+        "orbital_epoch": "Earth-Mars Quadrature",
+        "owlt_1lc_min": 12.51,
+        "owlt_1lc_s": 750.52,
+        "unbuffered_3lc_s": 2251.56
+      },
+      "radio_mutual_info_leakage_bits": 0.0,
+      "signed_chsh_bit0_mean": 2.7869,
+      "signed_chsh_bit1_mean": -2.7804
+    },
+    "spectral_partition_of_unity": {
+      "crossover_f1_hz": 35.0,
+      "crossover_f2_hz": 180.0,
+      "exact_unity_verified": true,
+      "max_partition_unity_error": 1.1102243398112592e-16
+    },
+    "stage1_ultrasonic_4096": {
+      "acoustic_intensity_w_m2": 9685.89,
+      "bare_skin_focal_force_mn": 14.684,
+      "carrier_khz": 40.0,
+      "ear_exclusion_spl_db": 108.0,
+      "ear_within_145db_limit": 1.0,
+      "focal_palm_spl_db": 160.0,
+      "n_transducers": 4096.0,
+      "radiation_pressure_pa": 56.48,
+      "wavelength_mm": 8.575
+    },
+    "stage2_mars_gravity_offload": {
+      "all_cables_within_10_400_n": true,
+      "earth_weight_n": 735.5,
+      "lower_4_cable_tension_n": 35.0,
+      "mars_apparent_weight_n": 279.06,
+      "mars_g_ratio": 0.3794,
+      "mrf_cuff_grasp_resistance_n": 40.72,
+      "mrf_yield_stress_kpa": 56.55,
+      "operator_mass_kg": 75.0,
+      "upper_4_cable_tension_n": 188.55,
+      "vertical_offload_wrench_n": 456.44
+    },
+    "stage3_thermal_effusivity": {
+      "habitat_silica_aerogel_293K": {
+        "initial_250ms_heat_flux_kw_m2": 0.02,
+        "material_effusivity_si": 42.0,
+        "odos_clamped_peltier_c": 32.57,
+        "raw_interface_temp_c": 32.57
+      },
+      "martian_vesicular_basalt_210K": {
+        "initial_250ms_heat_flux_kw_m2": 8.945,
+        "material_effusivity_si": 680.0,
+        "odos_clamped_peltier_c": 15.0,
+        "raw_interface_temp_c": -0.88
+      },
+      "rover_6061_aluminum_strut_285K": {
+        "initial_250ms_heat_flux_kw_m2": 24.012,
+        "material_effusivity_si": 21800.0,
+        "odos_clamped_peltier_c": 15.0,
+        "raw_interface_temp_c": 13.0
+      }
+    },
+    "two_tier_bom_summary": {
+      "Tier_A_HDA_Benchtop_4Stage": {
+        "closed_loop_latency_us": 18.5,
+        "pacinian_500hz_oversampling_x": 108.1,
+        "total_cost_eur": 18900.0
+      },
+      "Tier_B_HDA_FullRoom_Chamber": {
+        "closed_loop_latency_us": 8.4,
+        "pacinian_500hz_oversampling_x": 238.1,
+        "total_cost_eur": 264000.0
+      }
+    }
+  },
+  "lean4_holodeck_formal_proofs": {
+    "lean_compiled": true,
+    "lean_sha256": "15d1b37992b8603d73323e7c04ee0abc58596ecf3ce0ae5c549ab725c5fa46a3",
+    "passed": true,
+    "zero_sorry": true
+  },
+  "nct_v1_rev11_anchor_sha256": "694261c264dad9ce9a1290432092200e163e805a9714f87ac40450b713ccc826",
+  "passed": true,
+  "rtl_holodeck_avatar_ctrl": {
+    "icarus_tb_pass": true,
+    "passed": true,
+    "rtl_sha256": "cc2843283cc13b9568ff70a271644aa3f41bca8ac3c53387695640c4a4625634",
+    "verilator_wall_clean": true
+  },
+  "schema": "PQMS-QMK-HOLODECK-AVATAR-RECEIPT-REV-1.0",
+  "signature_mode": "HYBRID_ECDSA_P256_ML-DSA-65",
+  "v12_rev12_foundation_sha256": "ef0ee12102ad10e743e2fdbb90b6e59165137f820b7b159ad0d6a95cd1282316"
+}

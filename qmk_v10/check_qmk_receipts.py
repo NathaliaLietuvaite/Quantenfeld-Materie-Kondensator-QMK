@@ -2,19 +2,21 @@
 """
 qmk_v10/check_qmk_receipts.py
 
-Independent Forensic Verifier for `Quantenfeld-Materie-Kondensator-QMK` (V10 + V11 + V12):
+Independent Forensic Verifier for `Quantenfeld-Materie-Kondensator-QMK`
+(V10 + V11 + V12 + QMK-HOLODECK-AVATAR):
 1. Verifies `OP02` AST quality (`0` semicolons, `0` tabs, `max McCabe CC <= 6`) across
-   all 20 modules in `qmk_v10/`, `qmk_v11/`, and `qmk_v12/`.
+   all 27 modules in `qmk_v10/`, `qmk_v11/`, `qmk_v12/`, and `qmk_holodeck/`.
 2. Verifies `bridge/ACE_SYNC_LEDGER.json` Class-1 `FALCON V7.0.2` (`c97287d0...`) parity
    and colocated sibling repository cryptographic hashes (`WORM-V3`, `Node Alpha V2`).
-3. Executes `Verilator --lint-only -Wall` (`0` warnings) and `Icarus Verilog -g2012` (`19/19` TB)
-   across V10 (`5/5`), V11 (`6/6`), and V12 (`8/8`) SystemVerilog hardware modules.
-4. Verifies `formal_lean4/QMKV11Theorems.lean` (`5/5`) and `formal_lean4/QMKV12Theorems.lean`
-   (`6/6`, total `11/11` theorems, `0 sorry`) under `Lean 4.36.0`.
+3. Executes `Verilator --lint-only -Wall` (`0` warnings) and `Icarus Verilog -g2012` (`29/29` TB)
+   across V10 (`5/5`), V11 (`6/6`), V12 (`8/8`), and Holodeck-Avatar (`10/10`) RTL modules.
+4. Verifies `QMKV11Theorems.lean` (`5/5`), `QMKV12Theorems.lean` (`6/6`), and
+   `QMKHolodeckAvatarTheorems.lean` (`7/7`, total `18/18` theorems, `0 sorry`) under `Lean 4.36.0`.
 5. Audits all active Markdown manuscripts via `tools/github_math_guard.py` (`PASS`).
 6. Writes `telemetry/QMK_BASELINE_FALCON_V702_RECEIPT.json`,
-   `telemetry/QMK_V11_PRE_EXPERIMENT_RECEIPT.json`, and
-   `telemetry/QMK_V12_INTERCOM_RECEIPT.json` (`< 20 KB`), and seals `SHA256SUMS.txt` (`47` files).
+   `telemetry/QMK_V11_PRE_EXPERIMENT_RECEIPT.json`,
+   `telemetry/QMK_V12_INTERCOM_RECEIPT.json`, and
+   `telemetry/QMK_HOLODECK_AVATAR_RECEIPT.json` (`< 20 KB`), and seals `SHA256SUMS.txt` (`60` files).
 
 OP02-AST-clean: 0 semicolons, 0 tabs, flat functions (max McCabe CC <= 5).
 """
@@ -31,6 +33,18 @@ import subprocess
 import sys
 from typing import Dict, List, Optional
 
+from qmk_holodeck.bom_holodeck import evaluate_holodeck_two_tier_bom
+from qmk_holodeck.dual_bubble_mmt import (
+    evaluate_nct_depot_owlt_envelope,
+    run_dual_bubble_mars_cleavage_benchmark,
+)
+from qmk_holodeck.four_stage_haptics import (
+    evaluate_colgate_schenkel_hierarchy,
+    evaluate_cutaneous_thermal_effusivity,
+    evaluate_eight_cable_mars_offload,
+    evaluate_four_stage_partition_of_unity,
+    evaluate_ultrasonic_phased_array,
+)
 from qmk_v10.substrate_anchors import (
     FALCON_V702_CLASS1_SHA256,
     constitution_anchors,
@@ -56,6 +70,7 @@ MAX_RECEIPT_BYTES = 20480
 
 ACTIVE_MARKDOWN_RELS: List[str] = [
     "README.md",
+    "QMK-HOLODECK-AVATAR.md",
     "QMK-RVC-V12.md",
     "QMK-RVC-V11.md",
     "QMK-RVC-V10.md",
@@ -68,9 +83,11 @@ ACTIVE_MARKDOWN_RELS: List[str] = [
 SEALED_ARTIFACT_RELS: List[str] = [
     "LICENSE.txt",
     "README.md",
+    "QMK-HOLODECK-AVATAR.md",
     "QMK-RVC-V12.md",
     "QMK-RVC-V11.md",
     "QMK-RVC-V10.md",
+    "docs/figures/QMK-HOLODECK-AVATAR-BLUEPRINT.jpg",
     "docs/figures/QMK-RVC-V12-N-TWIN-INTERCOM-BLUEPRINT.jpg",
     "docs/figures/QMK-RVC-V11-PRE-EXPERIMENT-BLUEPRINT.jpg",
     "2025/README.md",
@@ -82,10 +99,13 @@ SEALED_ARTIFACT_RELS: List[str] = [
     "rtl/tb_qmk_v11_qnd_cavity_controller.sv",
     "rtl/qmk_v12_n_twin_intercom.sv",
     "rtl/tb_qmk_v12_n_twin_intercom.sv",
+    "rtl/qmk_holodeck_avatar_ctrl.sv",
+    "rtl/tb_qmk_holodeck_avatar_ctrl.sv",
     "formal_lean4/lean-toolchain",
     "formal_lean4/README.md",
     "formal_lean4/QMKV11Theorems.lean",
     "formal_lean4/QMKV12Theorems.lean",
+    "formal_lean4/QMKHolodeckAvatarTheorems.lean",
     "qmk_v10/__init__.py",
     "qmk_v10/substrate_anchors.py",
     "qmk_v10/q2_30_interlock.py",
@@ -107,6 +127,12 @@ SEALED_ARTIFACT_RELS: List[str] = [
     "qmk_v12/bom_v12.py",
     "qmk_v12/tests/__init__.py",
     "qmk_v12/tests/test_qmk_v12_suite.py",
+    "qmk_holodeck/__init__.py",
+    "qmk_holodeck/four_stage_haptics.py",
+    "qmk_holodeck/dual_bubble_mmt.py",
+    "qmk_holodeck/bom_holodeck.py",
+    "qmk_holodeck/tests/__init__.py",
+    "qmk_holodeck/tests/test_qmk_holodeck_suite.py",
     "tools/github_math_guard.py",
     "bridge/ACE_SYNC_LEDGER.json",
     "bridge/FOUR_REPO_SYNC_POLICY.md",
@@ -114,6 +140,7 @@ SEALED_ARTIFACT_RELS: List[str] = [
     "telemetry/QMK_BASELINE_FALCON_V702_RECEIPT.json",
     "telemetry/QMK_V11_PRE_EXPERIMENT_RECEIPT.json",
     "telemetry/QMK_V12_INTERCOM_RECEIPT.json",
+    "telemetry/QMK_HOLODECK_AVATAR_RECEIPT.json",
 ]
 
 
@@ -147,13 +174,13 @@ def _branch_weight(node: ast.AST) -> int:
     if isinstance(node, branch_types):
         return 1
     if isinstance(node, ast.BoolOp):
-        return max(0, len(node.values) - 1)
+        return len(node.values) - 1
     return 0
 
 
-def audit_py_file_op02(py_path: Path) -> Dict[str, object]:
-    """Audit one Python file for `0` semicolons, `0` tabs, and `max McCabe CC <= 6`."""
-    resolved = py_path.resolve()
+def audit_py_file_op02(path: Path) -> Dict[str, object]:
+    """Audit a single Python source file for OP02 AST invariants."""
+    resolved = path.resolve()
     raw = resolved.read_text(encoding="utf-8")
     tabs = raw.count("\t")
     semis = raw.count(chr(59))
@@ -174,9 +201,9 @@ def audit_py_file_op02(py_path: Path) -> Dict[str, object]:
 
 
 def audit_all_qmk_python(root: Path) -> Dict[str, object]:
-    """Audit all Python modules under `qmk_v10/`, `qmk_v11/`, and `qmk_v12/` for OP02 compliance."""
+    """Audit all Python modules under `qmk_v10/`, `qmk_v11/`, `qmk_v12/`, and `qmk_holodeck/`."""
     reports: List[Dict[str, object]] = []
-    for pkg in ("qmk_v10", "qmk_v11", "qmk_v12"):
+    for pkg in ("qmk_v10", "qmk_v11", "qmk_v12", "qmk_holodeck"):
         for py_file in sorted((root / pkg).rglob("*.py")):
             reports.append(audit_py_file_op02(py_file))
     all_clean = all(bool(item["op02_clean"]) for item in reports)
@@ -226,7 +253,7 @@ def _audit_one_rtl_pair(
 
 
 def verify_rtl_toolchain(root: Path) -> Dict[str, object]:
-    """Verify V10 voxel synthesizer, V11 QND valve, and V12 12-channel Intercom RTL modules."""
+    """Verify V10, V11, V12, and Holodeck-Avatar SystemVerilog RTL modules."""
     env = build_eda_env()
     v10 = _audit_one_rtl_pair(
         root / "rtl" / "qmk_v10_voxel_synthesizer.sv",
@@ -246,14 +273,22 @@ def verify_rtl_toolchain(root: Path) -> Dict[str, object]:
         "v12",
         env,
     )
-    all_ok = bool(v10["passed"]) and bool(v11["passed"]) and bool(v12["passed"])
+    hda = _audit_one_rtl_pair(
+        root / "rtl" / "qmk_holodeck_avatar_ctrl.sv",
+        root / "rtl" / "tb_qmk_holodeck_avatar_ctrl.sv",
+        "hda",
+        env,
+    )
+    all_ok = all(bool(r["passed"]) for r in (v10, v11, v12, hda))
     return {
         "rtl_sha256": v10["rtl_sha256"],
         "v11_rtl_sha256": v11["rtl_sha256"],
         "v12_rtl_sha256": v12["rtl_sha256"],
+        "hda_rtl_sha256": hda["rtl_sha256"],
         "v10_rtl": v10,
         "v11_rtl": v11,
         "v12_rtl": v12,
+        "hda_rtl": hda,
         "passed": all_ok,
     }
 
@@ -285,20 +320,27 @@ def _audit_one_lean_file(
 
 
 def verify_lean4_theorems(root: Path) -> Dict[str, object]:
-    """Verify both `QMKV11Theorems.lean` (5/5) and `QMKV12Theorems.lean` (6/6) under Lean 4.36.0."""
+    """Verify V11 (5/5), V12 (6/6), and Holodeck-Avatar (7/7) proofs under Lean 4.36.0."""
     env = build_eda_env()
     lean_bin = shutil.which("lean", path=env.get("PATH"))
     v11 = _audit_one_lean_file(root / "formal_lean4" / "QMKV11Theorems.lean", lean_bin, env)
     v12 = _audit_one_lean_file(root / "formal_lean4" / "QMKV12Theorems.lean", lean_bin, env)
-    both_ok = bool(v11["passed"]) and bool(v12["passed"])
+    hda = _audit_one_lean_file(
+        root / "formal_lean4" / "QMKHolodeckAvatarTheorems.lean",
+        lean_bin,
+        env,
+    )
+    suites = (v11, v12, hda)
     return {
         "lean_sha256": v11["lean_sha256"],
         "v12_lean_sha256": v12["lean_sha256"],
-        "zero_sorry": bool(v11["zero_sorry"]) and bool(v12["zero_sorry"]),
-        "lean_compiled": bool(v11["lean_compiled"]) and bool(v12["lean_compiled"]),
+        "hda_lean_sha256": hda["lean_sha256"],
+        "zero_sorry": all(bool(s["zero_sorry"]) for s in suites),
+        "lean_compiled": all(bool(s["lean_compiled"]) for s in suites),
         "v11_lean": v11,
         "v12_lean": v12,
-        "passed": both_ok,
+        "hda_lean": hda,
+        "passed": all(bool(s["passed"]) for s in suites),
     }
 
 
@@ -353,12 +395,8 @@ def write_sha256sums(root: Path) -> str:
 
 def _collect_v11_metrics() -> Dict[str, object]:
     """Collect deterministic THERMO-GATE-01, 4-arm Lindblad, and Two-Tier BOM metrics."""
-    ops: Dict[str, object] = {}
-    for k, v in canonical_operating_points().items():
-        ops[k] = v.to_dict()
-    arms: Dict[str, object] = {}
-    for k, v in run_four_arm_qnd_benchmark().items():
-        arms[k] = v.to_dict()
+    ops = {k: v.to_dict() for k, v in canonical_operating_points().items()}
+    arms = {k: v.to_dict() for k, v in run_four_arm_qnd_benchmark().items()}
     bom_out: Dict[str, object] = {}
     for k, v in evaluate_two_tier_bom().items():
         bom_out[k] = {
@@ -393,9 +431,7 @@ def _collect_v11_metrics() -> Dict[str, object]:
 
 def _collect_v12_metrics() -> Dict[str, object]:
     """Collect deterministic N = 1..12 C0 + Wiseman-Milburn C1/C2 scaling and V12 BOM summaries."""
-    scaling: Dict[str, object] = {}
-    for pt in run_n_twin_heisenberg_benchmark():
-        scaling[f"N_{pt.n_twins:02d}"] = pt.to_dict()
+    scaling = {f"N_{pt.n_twins:02d}": pt.to_dict() for pt in run_n_twin_heisenberg_benchmark()}
     wiseman = run_n_twin_c0_c1_c2_wiseman_benchmark()
     bom_out: Dict[str, object] = {}
     for k, v in evaluate_v12_intercom_bom().items():
@@ -415,8 +451,37 @@ def _collect_v12_metrics() -> Dict[str, object]:
     }
 
 
+def _collect_holodeck_metrics() -> Dict[str, object]:
+    """Collect 4-stage haptics, passivity, Dual-Bubble MMT, and Two-Tier Holodeck BOM metrics."""
+    part = evaluate_four_stage_partition_of_unity()
+    boms = evaluate_holodeck_two_tier_bom()
+    bom_summary = {
+        k: {
+            "total_cost_eur": v["total_cost_eur"],
+            "closed_loop_latency_us": v["closed_loop_latency_us"],
+            "pacinian_500hz_oversampling_x": v["pacinian_500hz_oversampling_x"],
+        }
+        for k, v in boms.items()
+    }
+    return {
+        "stage1_ultrasonic_4096": evaluate_ultrasonic_phased_array(n_transducers=4096, standoff_m=0.55),
+        "stage2_mars_gravity_offload": evaluate_eight_cable_mars_offload(),
+        "stage3_thermal_effusivity": evaluate_cutaneous_thermal_effusivity(),
+        "colgate_schenkel_passivity": evaluate_colgate_schenkel_hierarchy(),
+        "spectral_partition_of_unity": {
+            "crossover_f1_hz": part["crossover_f1_hz"],
+            "crossover_f2_hz": part["crossover_f2_hz"],
+            "max_partition_unity_error": part["max_partition_unity_error"],
+            "exact_unity_verified": part["exact_unity_verified"],
+        },
+        "nct_depot_owlt_envelope": evaluate_nct_depot_owlt_envelope(),
+        "dual_bubble_mars_cleavage": run_dual_bubble_mars_cleavage_benchmark(),
+        "two_tier_bom_summary": bom_summary,
+    }
+
+
 def run_forensic_verification() -> int:
-    """Execute full QMK V10 + V11 + V12 audit, seal JSON receipts, and write `SHA256SUMS.txt`."""
+    """Execute full QMK V10 + V11 + V12 + Holodeck-Avatar audit and seal `SHA256SUMS.txt`."""
     root = qmk_repo_root()
     op02_res = audit_all_qmk_python(root)
     rtl_res = verify_rtl_toolchain(root)
@@ -427,20 +492,22 @@ def run_forensic_verification() -> int:
     manifold = QMKVoxelManifold()
     v11_m = _collect_v11_metrics()
     v12_m = _collect_v12_metrics()
+    hda_m = _collect_holodeck_metrics()
 
-    checks = [
-        bool(op02_res["all_op02_clean"]),
-        bool(rtl_res["passed"]),
-        bool(lean_res["passed"]),
-        bool(math_res["passed"]),
-        bool(ledger_res["falcon_v702_ledger_match"]),
-        bool(colocated_res["all_matched"]),
-    ]
-    all_passed = all(checks)
+    all_passed = all(
+        [
+            bool(op02_res["all_op02_clean"]),
+            bool(rtl_res["passed"]),
+            bool(lean_res["passed"]),
+            bool(math_res["passed"]),
+            bool(ledger_res["falcon_v702_ledger_match"]),
+            bool(colocated_res["all_matched"]),
+        ]
+    )
 
     base_receipt = {
         "schema": "PQMS-QMK-BASELINE-FALCON-V702-ALIGNMENT-V1",
-        "date": "2026-12-15",
+        "date": "2026-12-18",
         "epistemic_register": "REGISTER_M",
         "passed": all_passed,
         "signature_mode": manifold.signer.signature_mode,
@@ -494,18 +561,33 @@ def run_forensic_verification() -> int:
         "rtl_v12_n_twin_intercom": rtl_res["v12_rtl"],
     }
 
-    ok1 = _write_json_guarded(root / "telemetry" / "QMK_BASELINE_FALCON_V702_RECEIPT.json", base_receipt)
-    ok2 = _write_json_guarded(root / "telemetry" / "QMK_V11_PRE_EXPERIMENT_RECEIPT.json", v11_receipt)
-    ok3 = _write_json_guarded(root / "telemetry" / "QMK_V12_INTERCOM_RECEIPT.json", v12_receipt)
-    if not (ok1 and ok2 and ok3):
+    hda_receipt = {
+        "schema": "PQMS-QMK-HOLODECK-AVATAR-RECEIPT-REV-1.0",
+        "date": "2026-12-18",
+        "v12_rev12_foundation_sha256": "ef0ee12102ad10e743e2fdbb90b6e59165137f820b7b159ad0d6a95cd1282316",
+        "nct_v1_rev11_anchor_sha256": "694261c264dad9ce9a1290432092200e163e805a9714f87ac40450b713ccc826",
+        "passed": all_passed,
+        "signature_mode": manifold.signer.signature_mode,
+        "holodeck_metrics": hda_m,
+        "lean4_holodeck_formal_proofs": lean_res["hda_lean"],
+        "rtl_holodeck_avatar_ctrl": rtl_res["hda_rtl"],
+    }
+
+    writes_ok = all(
+        [
+            _write_json_guarded(root / "telemetry" / "QMK_BASELINE_FALCON_V702_RECEIPT.json", base_receipt),
+            _write_json_guarded(root / "telemetry" / "QMK_V11_PRE_EXPERIMENT_RECEIPT.json", v11_receipt),
+            _write_json_guarded(root / "telemetry" / "QMK_V12_INTERCOM_RECEIPT.json", v12_receipt),
+            _write_json_guarded(root / "telemetry" / "QMK_HOLODECK_AVATAR_RECEIPT.json", hda_receipt),
+        ]
+    )
+    if not writes_ok:
         print("[QMK-VERIFY] FAIL: receipt exceeds 20 KB quota guard")
         return 2
 
     manifest_sha = write_sha256sums(root)
     print(f"[QMK-VERIFY] passed={all_passed} sig={manifold.signer.signature_mode} sha256sums={manifest_sha}")
-    if all_passed:
-        return 0
-    return 1
+    return 0 if all_passed else 1
 
 
 if __name__ == "__main__":
