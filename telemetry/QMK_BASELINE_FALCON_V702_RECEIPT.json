@@ -32,6 +32,7 @@
   "github_math_guard": {
     "checked_files": [
       "README.md",
+      "PQMS-ODOS-MTSC-V-MAX-12-ROBOT.md",
       "QMK-HOLODECK-AVATAR.md",
       "QMK-RVC-V12.md",
       "QMK-RVC-V11.md",
@@ -54,6 +55,13 @@
     "lean_compiled": true,
     "lean_sha256": "b26883e6dd2949e7ecb663bb835b27e4d16954a89e500348e1aed236026ecbaa",
     "passed": true,
+    "rbt_lean": {
+      "lean_compiled": true,
+      "lean_sha256": "567fcf4b46d5be27020bcbd7ef9757a31b19a7dd55372bd8394ace6ee044c19e",
+      "passed": true,
+      "zero_sorry": true
+    },
+    "rbt_lean_sha256": "567fcf4b46d5be27020bcbd7ef9757a31b19a7dd55372bd8394ace6ee044c19e",
     "v11_lean": {
       "lean_compiled": true,
       "lean_sha256": "b26883e6dd2949e7ecb663bb835b27e4d16954a89e500348e1aed236026ecbaa",
@@ -71,7 +79,7 @@
   },
   "op02_ast_audit": {
     "all_op02_clean": true,
-    "module_count": 27
+    "module_count": 33
   },
   "passed": true,
   "pq_hybrid_active": true,
@@ -84,6 +92,13 @@
     },
     "hda_rtl_sha256": "48baa5094804a72dbb082758312be29df458c803ff2f4ea6050fdb604843ec3e",
     "passed": true,
+    "rbt_rtl": {
+      "icarus_tb_pass": true,
+      "passed": true,
+      "rtl_sha256": "09b368a631047a6995e24aee5404b2ede45285ff79a38dc0f438d6ff9b7287ed",
+      "verilator_wall_clean": true
+    },
+    "rbt_rtl_sha256": "09b368a631047a6995e24aee5404b2ede45285ff79a38dc0f438d6ff9b7287ed",
     "rtl_sha256": "68fbee5be704afe72c0c1a8b3ce1dd3ea75f240e85a535a1d941350e27528437",
     "v10_rtl": {
       "icarus_tb_pass": true,

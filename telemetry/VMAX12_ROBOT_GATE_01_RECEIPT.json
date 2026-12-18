@@ -1,0 +1,86 @@
+{
+  "date": "2026-12-18",
+  "falcon_v702_class1_sha256": "c97287d0c060f9f6d6ec76db821f604a5e095d47389a0f0bf1671c1d943e074e",
+  "holodeck_rev11_anchor_sha256": "8b5fb42d20d7beacdada817271622f48ff4c8e9001d88d26e8d7effd36cb0f3a",
+  "lean4_robot_formal_proofs": {
+    "lean_compiled": true,
+    "lean_sha256": "567fcf4b46d5be27020bcbd7ef9757a31b19a7dd55372bd8394ace6ee044c19e",
+    "passed": true,
+    "zero_sorry": true
+  },
+  "passed": true,
+  "robot_gate_01_metrics": {
+    "live_pyzmq_day1_dayn_loopback": {
+      "day1_gear_sonic_valid": true,
+      "day1_rtl_cmd_q13": 2048,
+      "dayn_rtl_cmd_q13": 4096,
+      "dayn_supersonic_valid": true,
+      "odos_released": true,
+      "sto_energized": true,
+      "tactile_feedback_flags": 1,
+      "zmq_version": "27.2.0"
+    },
+    "mit_license_firewall": {
+      "external_weight_files_found": 0,
+      "firewall_clean": true,
+      "firewall_id": "PQMS-MIT-CLEANROOM-ZMQ-BOUNDARY-V1",
+      "own_stack_license": "MIT",
+      "torch_imported": false
+    },
+    "tactile_gripper_passivity": {
+      "passivity_ceiling_gain_x": 372.88,
+      "system_minus1_2khz_k_max_n_m": 15254.24,
+      "system_minus1_damping_margin_x": 2.347,
+      "system_minus1_passive_on_6500_n_m": true,
+      "visual_50hz_mlp_k_max_n_m": 40.91,
+      "visual_50hz_passive_on_6500_n_m": false
+    },
+    "three_scenario_humanoid_sil": {
+      "scenario_a_sidestep_capsule": {
+        "protected_collision_rate_pct": 0.0,
+        "protected_min_clearance_mm": 110,
+        "steps": 200,
+        "unprotected_collision_rate_pct": 22.0,
+        "unprotected_min_clearance_mm": 98
+      },
+      "scenario_b_stair_edge_slip": {
+        "leg_power_sto_kept_energized": true,
+        "protected_fell": false,
+        "protected_peak_pitch_deg": 5.91,
+        "safe_crouch_debounced_3p5ms_engaged": true,
+        "unprotected_fell": true,
+        "unprotected_peak_pitch_deg": 55.91
+      },
+      "scenario_c_heartbeat_loss": {
+        "leg_power_sto_kept_energized": true,
+        "protected_com_excursion_mm": 7.13,
+        "protected_tip_over": false,
+        "unprotected_com_drift_mm": 300.0,
+        "unprotected_tip_over": true,
+        "watchdog_safe_idle_engaged": true
+      }
+    },
+    "two_tier_bom_summary": {
+      "Tier_A_RBT_Desktop_HIL_Cell": {
+        "license_boundary": "100 % MIT Supervisor + External ZMQ Policy Socket",
+        "odos_veto_cutoff_ns": 9.0,
+        "total_cost_eur": 9650.0
+      },
+      "Tier_B_RBT_Humanoid_Integration": {
+        "license_boundary": "100 % MIT 260 g K26/FALCON Backpack + Pluggable G1/Thor Bus",
+        "odos_veto_cutoff_ns": 9.0,
+        "total_cost_eur": 65400.0
+      }
+    }
+  },
+  "rtl_robot_odos_supervisor": {
+    "icarus_tb_pass": true,
+    "passed": true,
+    "rtl_sha256": "09b368a631047a6995e24aee5404b2ede45285ff79a38dc0f438d6ff9b7287ed",
+    "verilator_wall_clean": true
+  },
+  "schema": "PQMS-ODOS-MTSC-V-MAX-12-ROBOT-RECEIPT-REV-1.1",
+  "signature_mode": "HYBRID_ECDSA_P256_ML-DSA-65",
+  "signoff_status": "STAGE3_FROZEN_WERKSTATT01_AND_NATHALIA_GO",
+  "supersedes_rev10_sha256": "b6c704622704177f0da90d66c0070840b6e28f7b65eb7e7eaadfe20816089cb8"
+}
