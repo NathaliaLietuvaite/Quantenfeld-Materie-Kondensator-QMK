@@ -696,9 +696,10 @@ def run_forensic_verification() -> int:
     }
 
     acpa_receipt = {
-        "schema": "PQMS-ODOS-MTSC-ACPA-PHYSICS-ORACLE-RECEIPT-REV-1.0",
+        "schema": "PQMS-ODOS-MTSC-ACPA-PHYSICS-ORACLE-RECEIPT-REV-1.1",
         "date": "2026-12-20",
-        "signoff_status": "RELEASE_CANDIDATE_FOR_WERKSTATT01_AUDIT",
+        "signoff_status": "REV_1_1_WERKSTATT01_DELTA_RESOLVED",
+        "supersedes_rev10_sha256": "9329414842d27b5e9a195710daf76ff1456685e617c608e1a823093f3c031a2b",
         "robot_rev11_anchor_sha256": hashlib.sha256(
             (root / "PQMS-ODOS-MTSC-V-MAX-12-ROBOT.md").read_bytes()
         ).hexdigest(),

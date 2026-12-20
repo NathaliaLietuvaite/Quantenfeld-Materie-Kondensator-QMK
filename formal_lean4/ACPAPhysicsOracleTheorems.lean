@@ -146,27 +146,47 @@ def twiceBallisticPos (z0 v0 g t : Int) : Int :=
   2 * z0 + 2 * v0 * t + g * (t * t)
 
 /--
-  Theorem 3 (`PQMS-PHYSICS-ORACLE` — Universal Multi-Gravity Newton-Euler Intercept vs. Baked Prior):
-  1. Using locally IMU-measured gravity (`gMeas = gTrue`) produces exact `0` prediction error
-     for every planetary environment (`Earth`, `Mars`, `Moon`, `Orbit`) and every time `t`.
-  2. Any planet-baked surrogate with fixed gravity prior `gBaked != gTrue` incurs a nonzero
+  Theorem 3 (`PQMS-PHYSICS-ORACLE` — Universal Multi-Gravity Catch-Plane Intercept & Velocity-Sign Guard):
+  1. When `t` satisfies the catch-plane root identity `twiceBallisticPos z0 v0 gTrue t = 2 * zCatch`,
+     the IMU-driven predictor intersects the physical catch plane `zCatch` with exact `0` z-error.
+  2. Inverting initial velocity sign (`-v0` vs `v0` for nonzero `v0` and `t`, the REV-1.0 sign bug
+     identified by WERKSTATT 01) shifts `2 * z(t)` by `-4 * v0 * t != 0` and strictly misses `zCatch`.
+  3. Any planet-baked surrogate with fixed gravity prior `gBaked != gTrue` incurs a nonzero
      error `(gBaked - gTrue) * t^2 != 0` at every nonzero flight time `t != 0`.
 -/
 theorem universal_newton_euler_intercept_exact_zero_error
-    (z0 v0 gTrue gBaked t : Int)
+    (z0 v0 zCatch gTrue gBaked t : Int)
+    (hRoot : twiceBallisticPos z0 v0 gTrue t = 2 * zCatch)
+    (hVelNe : v0 ≠ 0)
     (hMismatch : gBaked ≠ gTrue)
     (hTime : t ≠ 0) :
-    twiceBallisticPos z0 v0 gTrue t - twiceBallisticPos z0 v0 gTrue t = 0 ∧
+    twiceBallisticPos z0 v0 gTrue t - 2 * zCatch = 0 ∧
+    twiceBallisticPos z0 (-v0) gTrue t ≠ 2 * zCatch ∧
     twiceBallisticPos z0 v0 gBaked t - twiceBallisticPos z0 v0 gTrue t =
       (gBaked - gTrue) * (t * t) ∧
-    twiceBallisticPos z0 v0 gBaked t ≠ twiceBallisticPos z0 v0 gTrue t := by
-  refine ⟨by omega, ?_, ?_⟩
+    twiceBallisticPos z0 v0 gBaked t ≠ 2 * zCatch := by
+  refine ⟨by omega, ?_, ?_, ?_⟩
+  · intro hFlip
+    unfold twiceBallisticPos at hRoot hFlip
+    have hNeg : 2 * (-v0) * t = -(2 * v0 * t) := by
+      rw [Int.mul_neg, Int.neg_mul]
+    rw [hNeg] at hFlip
+    have hTwoProd : 2 * v0 * t = 0 := by omega
+    have hProd : v0 * t = 0 := by
+      rw [Int.mul_assoc] at hTwoProd
+      rcases Int.mul_eq_zero.mp hTwoProd with h2 | hVT
+      · omega
+      · exact hVT
+    rcases Int.mul_eq_zero.mp hProd with hV | hT
+    · exact hVelNe hV
+    · exact hTime hT
   · unfold twiceBallisticPos
     have hAlg :
         (2 * z0 + 2 * v0 * t + gBaked * (t * t)) - (2 * z0 + 2 * v0 * t + gTrue * (t * t)) =
           gBaked * (t * t) - gTrue * (t * t) := by omega
     rw [hAlg, ← Int.sub_mul]
-  · intro hEq
+  · intro hBakedCatch
+    have hEq : twiceBallisticPos z0 v0 gBaked t = twiceBallisticPos z0 v0 gTrue t := by omega
     unfold twiceBallisticPos at hEq
     have hProdZero : (gBaked - gTrue) * (t * t) = 0 := by
       rw [Int.sub_mul]

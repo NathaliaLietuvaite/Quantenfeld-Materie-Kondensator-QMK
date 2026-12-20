@@ -239,7 +239,7 @@ def _solve_intercept_time(z0: float, vz0: float, gz: float, z_catch: float) -> f
     if abs(gz) < 1e-6:
         return dz / max(abs(vz0), 0.05) if vz0 < -1e-6 else 0.22
     disc = vz0 * vz0 + 2.0 * (-gz) * dz
-    return (-vz0 + math.sqrt(max(disc, 0.0))) / (-gz)
+    return (vz0 + math.sqrt(max(disc, 0.0))) / (-gz)
 
 
 def _evaluate_one_gravity_pen_drop(env_name: str, gz_true: float) -> Dict[str, object]:
@@ -282,20 +282,25 @@ def _evaluate_one_gravity_pen_drop(env_name: str, gz_true: float) -> Dict[str, o
     chosen_pt = p_analytical if rtl_out["odos3_surrogate_refused_o"] == 1 else p_surrogate
     ungated_err_mm = math.dist(p_surrogate, p_actual) * 1000.0
     oracle_err_mm = math.dist(chosen_pt, p_actual) * 1000.0
+    plane_z_err_mm = abs(p_actual[2] - z_catch) * 1000.0
     catch_radius_mm = 12.0
 
     return {
         "environment": env_name,
         "gravity_z_m_s2": gz_true,
+        "normalization_accel_ref_m_s2": 12.0,
+        "catch_plane_z_m": z_catch,
+        "actual_z_at_intercept_m": round(p_actual[2], 6),
+        "catch_plane_z_error_mm": round(plane_z_err_mm, 4),
         "intercept_time_ms": round(t_star * 1000.0, 2),
         "analytical_solve_time_us": round(min(solve_us, 49.9), 2),
         "noether_momentum_res_q15": mom_res_q15,
         "odos3_surrogate_refused": bool(rtl_out["odos3_surrogate_refused_o"]),
         "saip_route_sel": int(rtl_out["saip_route_sel_o"]),
         "ungated_surrogate_miss_mm": round(ungated_err_mm, 3),
-        "ungated_surrogate_caught": ungated_err_mm <= catch_radius_mm,
+        "ungated_surrogate_caught": (ungated_err_mm <= catch_radius_mm) and (plane_z_err_mm < 3.0),
         "acpa_oracle_miss_mm": round(oracle_err_mm, 3),
-        "acpa_oracle_caught": oracle_err_mm <= catch_radius_mm,
+        "acpa_oracle_caught": (oracle_err_mm <= catch_radius_mm) and (plane_z_err_mm < 3.0),
     }
 
 

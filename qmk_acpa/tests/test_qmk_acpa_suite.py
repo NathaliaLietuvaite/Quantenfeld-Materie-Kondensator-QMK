@@ -151,7 +151,7 @@ def test_05_constitutional_morphogenesis_anti_tumor_guard() -> None:
 
 
 def test_06_universal_pen_intercept_earth_mars_moon_orbit() -> None:
-    """Verify `4/4` multi-gravity pen catches via IMU `g_eff` + `ODOS-3` refusal of `1g` prior."""
+    """Verify `4/4` multi-gravity pen catches on `z_catch` plane + strict `t*` monotonicity."""
     rep = run_universal_pen_intercept_benchmark()
     assert rep["environments_tested"] == 4
     assert rep["acpa_physics_oracle_catches"] == 4
@@ -159,11 +159,19 @@ def test_06_universal_pen_intercept_earth_mars_moon_orbit() -> None:
     assert rep["ungated_earth_surrogate_catches"] == 1
 
     trials = rep["trials"]  # type: ignore[assignment]
+    t_earth = float(trials["Earth_1g"]["intercept_time_ms"])  # type: ignore[index]
+    t_mars = float(trials["Mars_0p38g"]["intercept_time_ms"])  # type: ignore[index]
+    t_moon = float(trials["Moon_0p165g"]["intercept_time_ms"])  # type: ignore[index]
+    t_orbit = float(trials["Orbit_0g"]["intercept_time_ms"])  # type: ignore[index]
+    assert t_earth < t_mars < t_moon < t_orbit
+    assert float(trials["Earth_1g"]["catch_plane_z_error_mm"]) < 3.0  # type: ignore[index]
     assert trials["Earth_1g"]["odos3_surrogate_refused"] is False  # type: ignore[index]
+
     for off_world in ("Mars_0p38g", "Moon_0p165g", "Orbit_0g"):
         tr = trials[off_world]  # type: ignore[index]
         assert tr["odos3_surrogate_refused"] is True
         assert tr["saip_route_sel"] == 0b00
+        assert float(tr["catch_plane_z_error_mm"]) < 3.0
         assert float(tr["acpa_oracle_miss_mm"]) < 3.0
         assert float(tr["ungated_surrogate_miss_mm"]) > 40.0
 

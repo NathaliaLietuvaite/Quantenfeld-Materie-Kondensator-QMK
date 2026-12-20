@@ -48,11 +48,11 @@
   "lean4_audit": {
     "acpa_lean": {
       "lean_compiled": true,
-      "lean_sha256": "bfc1b1f7b1482cc0b3d79f4a5e90968287c6de10aff898fd8f0908f4b19967e5",
+      "lean_sha256": "3afc7432ce1d603229ad962863f3a504365ffc8c276e2dbe615a49409cad4a2a",
       "passed": true,
       "zero_sorry": true
     },
-    "acpa_lean_sha256": "bfc1b1f7b1482cc0b3d79f4a5e90968287c6de10aff898fd8f0908f4b19967e5",
+    "acpa_lean_sha256": "3afc7432ce1d603229ad962863f3a504365ffc8c276e2dbe615a49409cad4a2a",
     "hda_lean": {
       "lean_compiled": true,
       "lean_sha256": "15d1b37992b8603d73323e7c04ee0abc58596ecf3ce0ae5c549ab725c5fa46a3",

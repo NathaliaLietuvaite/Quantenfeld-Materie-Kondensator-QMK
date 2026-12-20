@@ -19,51 +19,67 @@
       "trials": {
         "Earth_1g": {
           "acpa_oracle_caught": true,
-          "acpa_oracle_miss_mm": 0.288,
-          "analytical_solve_time_us": 18.15,
+          "acpa_oracle_miss_mm": 0.199,
+          "actual_z_at_intercept_m": 0.480115,
+          "analytical_solve_time_us": 15.12,
+          "catch_plane_z_error_mm": 0.1151,
+          "catch_plane_z_m": 0.48,
           "environment": "Earth_1g",
           "gravity_z_m_s2": -9.80665,
-          "intercept_time_ms": 320.92,
+          "intercept_time_ms": 235.15,
           "noether_momentum_res_q15": 0,
+          "normalization_accel_ref_m_s2": 12.0,
           "odos3_surrogate_refused": false,
           "saip_route_sel": 2,
           "ungated_surrogate_caught": true,
-          "ungated_surrogate_miss_mm": 0.288
+          "ungated_surrogate_miss_mm": 0.199
         },
         "Mars_0p38g": {
           "acpa_oracle_caught": true,
-          "acpa_oracle_miss_mm": 0.551,
-          "analytical_solve_time_us": 9.44,
+          "acpa_oracle_miss_mm": 0.316,
+          "actual_z_at_intercept_m": 0.480182,
+          "analytical_solve_time_us": 9.53,
+          "catch_plane_z_error_mm": 0.1822,
+          "catch_plane_z_m": 0.48,
           "environment": "Mars_0p38g",
           "gravity_z_m_s2": -3.72076,
-          "intercept_time_ms": 573.12,
+          "intercept_time_ms": 347.04,
           "noether_momentum_res_q15": 16619,
+          "normalization_accel_ref_m_s2": 12.0,
           "odos3_surrogate_refused": true,
           "saip_route_sel": 0,
           "ungated_surrogate_caught": false,
-          "ungated_surrogate_miss_mm": 999.839
+          "ungated_surrogate_miss_mm": 366.668
         },
         "Moon_0p165g": {
           "acpa_oracle_caught": true,
-          "acpa_oracle_miss_mm": 0.975,
-          "analytical_solve_time_us": 8.16,
+          "acpa_oracle_miss_mm": 0.437,
+          "actual_z_at_intercept_m": 0.480252,
+          "analytical_solve_time_us": 7.97,
+          "catch_plane_z_error_mm": 0.2524,
+          "catch_plane_z_m": 0.48,
           "environment": "Moon_0p165g",
           "gravity_z_m_s2": -1.625,
-          "intercept_time_ms": 981.61,
+          "intercept_time_ms": 463.95,
           "noether_momentum_res_q15": 22341,
+          "normalization_accel_ref_m_s2": 12.0,
           "odos3_surrogate_refused": true,
           "saip_route_sel": 0,
           "ungated_surrogate_caught": false,
-          "ungated_surrogate_miss_mm": 3942.312
+          "ungated_surrogate_miss_mm": 880.795
         },
         "Orbit_0g": {
           "acpa_oracle_caught": true,
           "acpa_oracle_miss_mm": 0.869,
-          "analytical_solve_time_us": 6.97,
+          "actual_z_at_intercept_m": 0.480502,
+          "analytical_solve_time_us": 7.88,
+          "catch_plane_z_error_mm": 0.5019,
+          "catch_plane_z_m": 0.48,
           "environment": "Orbit_0g",
           "gravity_z_m_s2": 0.0,
           "intercept_time_ms": 879.76,
           "noether_momentum_res_q15": 26779,
+          "normalization_accel_ref_m_s2": 12.0,
           "odos3_surrogate_refused": true,
           "saip_route_sel": 0,
           "ungated_surrogate_caught": false,
@@ -156,7 +172,7 @@
   "falcon_v702_class1_sha256": "c97287d0c060f9f6d6ec76db821f604a5e095d47389a0f0bf1671c1d943e074e",
   "lean4_acpa_formal_proofs": {
     "lean_compiled": true,
-    "lean_sha256": "bfc1b1f7b1482cc0b3d79f4a5e90968287c6de10aff898fd8f0908f4b19967e5",
+    "lean_sha256": "3afc7432ce1d603229ad962863f3a504365ffc8c276e2dbe615a49409cad4a2a",
     "passed": true,
     "zero_sorry": true
   },
@@ -168,7 +184,8 @@
     "rtl_sha256": "697659a8d3caa649a8d113b06733781376d1a5bf30df2f21977ba10a1410b6f7",
     "verilator_wall_clean": true
   },
-  "schema": "PQMS-ODOS-MTSC-ACPA-PHYSICS-ORACLE-RECEIPT-REV-1.0",
+  "schema": "PQMS-ODOS-MTSC-ACPA-PHYSICS-ORACLE-RECEIPT-REV-1.1",
   "signature_mode": "HYBRID_ECDSA_P256_ML-DSA-65",
-  "signoff_status": "RELEASE_CANDIDATE_FOR_WERKSTATT01_AUDIT"
+  "signoff_status": "REV_1_1_WERKSTATT01_DELTA_RESOLVED",
+  "supersedes_rev10_sha256": "9329414842d27b5e9a195710daf76ff1456685e617c608e1a823093f3c031a2b"
 }
