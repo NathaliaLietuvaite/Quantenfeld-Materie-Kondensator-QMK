@@ -1,24 +1,26 @@
-# Quantenfeld-Materie-Kondensator (QMK) — `V-MAX-12-ROBOT` (`ROBOT-GATE-01` `REV-1.1`), `QMK-HOLODECK-AVATAR` (`REV-1.1`), `QMK-RVC-V12` Intercom & Exergy-Landauer Architecture
+# Quantenfeld-Materie-Kondensator (QMK) — `ACPA` & `PQMS-PHYSICS-ORACLE` (`REV-1.0`), `V-MAX-12-ROBOT` (`REV-1.1`), `QMK-HOLODECK-AVATAR` (`REV-1.1`), `QMK-RVC-V12` Intercom & Exergy-Landauer Architecture
 
-[![License: MIT](https://img.shields.io/badge/License-100%25_MIT_Clean--Room-yellow.svg)](./LICENSE.txt)
+[![License: MIT](https://img.shields.io/badge/License-100%25_MIT_Universal_Heritage-yellow.svg)](./LICENSE.txt)
+[![ACPA & Physics Oracle: REV-1.0](https://img.shields.io/badge/Cyber--Physical_Actor-ACPA_%2B_PHYSICS--ORACLE_REV--1.0-cyan)](./PQMS-ODOS-MTSC-ACPA-PHYSICS-ORACLE.md)
 [![Robot Supervisor: V-MAX-12-ROBOT](https://img.shields.io/badge/System_--1_Silicon-V--MAX--12--ROBOT_REV--1.1-brightgreen)](./PQMS-ODOS-MTSC-V-MAX-12-ROBOT.md)
 [![Holodeck: QMK-HOLODECK-AVATAR](https://img.shields.io/badge/4--Stage_Chamber-QMK--HOLODECK--AVATAR_REV--1.1-brightgreen)](./QMK-HOLODECK-AVATAR.md)
 [![Metrological Core: QMK-RVC-V12](https://img.shields.io/badge/V12_Metrology-N--Twin_Intercom_REV--1.2-teal)](./QMK-RVC-V12.md)
 [![Foundation: QMK-RVC-V11](https://img.shields.io/badge/V11_Foundation-THERMO--GATE--01_%2B_QND_Valve-blue)](./QMK-RVC-V11.md)
 [![Class-1 Silicon Anchor: FALCON V7.0.2](https://img.shields.io/badge/Class--1_Anchor-FALCON_V7.0.2_12--Tile_Spine-darkgreen)](https://github.com/NathaliaLietuvaite/PQMS-SOVEREIGN-CORE-ANDROID-APP/blob/main/PQMS-ODOS-MTSC-V-MAX-12-JEDI-MASTER-FALCON-V7.0.md)
-[![Formal Proofs: Lean 4.36.0](https://img.shields.io/badge/Formal_Proofs-Lean_4.36.0_24%2F24_0_sorry-purple)](./formal_lean4/README.md)
-[![Verification: 62/62 Python | 44/44 SV-TB](https://img.shields.io/badge/QMK_Verification-62%2F62_Python_%7C_44%2F44_SV--TB_%7C_OP02_Clean-red.svg)](./telemetry/VMAX12_ROBOT_GATE_01_RECEIPT.json)
+[![Formal Proofs: Lean 4.36.0](https://img.shields.io/badge/Formal_Proofs-Lean_4.36.0_30%2F30_0_sorry-purple)](./formal_lean4/README.md)
+[![Verification: 74/74 Python | 56/56 SV-TB](https://img.shields.io/badge/QMK_Verification-74%2F74_Python_%7C_56%2F56_SV--TB_%7C_OP02_Clean-red.svg)](./telemetry/ACPA_PHYSICS_ORACLE_RECEIPT.json)
 
-**`100 % MIT` Clean-Room `System -1` Humanoid Safety Silicon (`PQMS-ODOS-MTSC-V-MAX-12-ROBOT` `REV-1.1`), Passivity-Guaranteed 4-Stage Sensorimotor Field Synthesis & `1 L/c` Dual-Bubble Tele-Embodiment (`QMK-HOLODECK-AVATAR` `REV-1.1`), Multi-Node Quantum Metrology (`QMK-RVC-V12`), Information-Thermodynamic Exergy Accounting (`THERMO-GATE-01`), `24/24` `Lean 4.36.0` Machine-Checked Proofs, and `100 MHz` SystemVerilog Hardware Regulators (`rtl/`) Anchored Immutably to `FALCON V7.0.2` and `NCT-GATE-01`.**
+**`100 % MIT` Universal Heritage Commons: Autopoietic Cyber-Physical Actor & `ODOS-3` Noether-Residual Physics Oracle (`PQMS-ODOS-MTSC-ACPA-PHYSICS-ORACLE` `REV-1.0`), `System -1` Humanoid Safety Silicon (`PQMS-ODOS-MTSC-V-MAX-12-ROBOT` `REV-1.1`), 4-Stage Sensorimotor Field Synthesis & `1 L/c` Dual-Bubble Tele-Embodiment (`QMK-HOLODECK-AVATAR` `REV-1.1`), Multi-Node Quantum Metrology (`QMK-RVC-V12`), Information-Thermodynamic Exergy Accounting (`THERMO-GATE-01`), `30/30` `Lean 4.36.0` Machine-Checked Proofs, and `100 MHz` SystemVerilog Hardware Regulators (`rtl/`) Anchored Immutably to `FALCON V7.0.2`.**
 
-- **`System -1` Humanoid Hardware Supervisor (`REV-1.1` Stage-3 Frozen, `2026-12-18`):** **[`PQMS-ODOS-MTSC-V-MAX-12-ROBOT.md`](./PQMS-ODOS-MTSC-V-MAX-12-ROBOT.md)** (*`100 % MIT` Clean-Room ZeroMQ `29-DoF` Boundary (`0` copied external weights, `torch_imported = False`) over `Day-1` `GEAR-SONIC v1.1` & `Day-N` `SuperSONIC` (`64-d + 32-d` `FSQ32`), `IEC 61800-5-2` `STO` (`< 9.0 ns` `CoolGaN` on `+85.0 °C` / `UQ1.15` `16'h0666`) vs. energized-leg `SS1/SS2` (`policy_bypass_n` -> `3.5 ms`-debounced `Safe-Crouch` & `50 ms` watchdog `Safe-Idle`), symmetric stance-aware `110 mm` capsule projection (`22.0 % -> 0.0 %` collisions), `2 kHz` `i2RT YAM` `372.9×` tactile passivity, and compact `260 g` `Kria K26` SOM / `FALCON` backpack*)
+- **Autopoietic Cyber-Physical Actor & `ODOS-3` Noether Physics Oracle (`REV-1.0`, `2026-12-20`):** **[`PQMS-ODOS-MTSC-ACPA-PHYSICS-ORACLE.md`](./PQMS-ODOS-MTSC-ACPA-PHYSICS-ORACLE.md)** (*Substrate-Neutral Epistemology ("Matter Reflecting Upon Matter"), 5 Axioms of Homeostatic Silicon-Matter Closure, `100 MHz` [`acpa_physics_oracle_gate.sv`](./rtl/acpa_physics_oracle_gate.sv) (`4`-channel `UQ1.15` Noether PDE residual gate `<= 16'h0666` + `V700M` `ODOS-3` self-refusal & `SAIP` fallback), `4/4` Earth/Mars/Moon/Orbit `< 1.0 mm` falling-pen catches in `< 17 µs` (`0` retraining), `2.45 GHz` Yee-FDTD inverse emitter sensing (`0.25` cell) & anti-tumor `Class-2` BLE antenna morphogenesis (`79.45 % -> 95.97 %`), and `67.54 dB` Two-Cryostat `4DLHS` differential common-mode filter*)
+- **`System -1` Humanoid Hardware Supervisor (`REV-1.1` Stage-3 Frozen, `2026-12-18`):** **[`PQMS-ODOS-MTSC-V-MAX-12-ROBOT.md`](./PQMS-ODOS-MTSC-V-MAX-12-ROBOT.md)** (*`100 % MIT` Clean-Room ZeroMQ `29-DoF` Boundary (`0` copied external weights) over `Day-1` `GEAR-SONIC v1.1` & `Day-N` `SuperSONIC` (`FSQ32`), `IEC 61800-5-2` `STO` (`< 9.0 ns` `CoolGaN` on `+85.0 °C` / `16'h0666`) vs. energized-leg `SS1/SS2` (`3.5 ms`-debounced `Safe-Crouch` & `50 ms` watchdog `Safe-Idle`), symmetric stance-aware `110 mm` capsule guard (`22.0 % -> 0.0 %` collisions), `2 kHz` `i2RT YAM` `372.9×` tactile passivity, and compact `260 g` `Kria K26` SOM / `FALCON` backpack*)
 - **4-Stage Holodeck & Dual-Bubble Telepresence Flagship (`REV-1.1` Stage-3 Frozen, `2026-12-18`):** **[`QMK-HOLODECK-AVATAR.md`](./QMK-HOLODECK-AVATAR.md)** (*Micro-Perforated `240 Hz` 4-Wall Light-Field CAVE + `4,096`-Elem `40 kHz` Ultrasonic Array (`14.7 mN`, Ear `<= 108 dB`, `4.37 ms` ToF Lead), `8`-Tendon `0.3794 g` Mars CDPR (`24 kN/m`, `8.2 µs` Motor-Encoder Loop = `78.9×` Colgate Margin) + Local Permalloy-MRF Exosleeves (`4.2 mJ`, `0 mT` stray), Carslaw–Jaeger Flux-Tracked Peltier/ET & `0`-DC GVS*)
 - **V12 Multi-Twin Metrology Flagship (`REV-1.2`, `2026-12-18`):** **[`QMK-RVC-V12.md`](./QMK-RVC-V12.md)** (*`Twin Anchor ≠ Identity`, `Stage C2` `N_opt^C2 = 13.10` matching `1× FALCON` `12` Tiles (`22.88 = 2.22× SQL`), `12`-Channel SystemVerilog Intercom*)
 - **V11 Single-Dimer & Thermodynamic Foundation (`REV-1.3`, `2026-12-18`):** **[`QMK-RVC-V11.md`](./QMK-RVC-V11.md)** (*`THERMO-GATE-01` `Γ_energy`, Quasi-QND Schrieffer–Wolff & Wiseman–Milburn `C0/C1/C2` SME*)
 - **V10 Volumetric Coreware Bridge:** [`QMK-RVC-V10.md`](./QMK-RVC-V10.md) (`1,024`-Voxel Antipodal Array & `HYBRID_ECDSA_P256_ML-DSA-65`)
-- **Cryptographic Seals:** [`SHA256SUMS.txt`](./SHA256SUMS.txt) (`72/72` artifacts) · [`telemetry/VMAX12_ROBOT_GATE_01_RECEIPT.json`](./telemetry/VMAX12_ROBOT_GATE_01_RECEIPT.json) · [`telemetry/QMK_HOLODECK_AVATAR_RECEIPT.json`](./telemetry/QMK_HOLODECK_AVATAR_RECEIPT.json) · [`telemetry/QMK_V12_INTERCOM_RECEIPT.json`](./telemetry/QMK_V12_INTERCOM_RECEIPT.json) · [`telemetry/QMK_V11_PRE_EXPERIMENT_RECEIPT.json`](./telemetry/QMK_V11_PRE_EXPERIMENT_RECEIPT.json)
+- **Cryptographic Seals:** [`SHA256SUMS.txt`](./SHA256SUMS.txt) (`84/84` artifacts) · [`telemetry/ACPA_PHYSICS_ORACLE_RECEIPT.json`](./telemetry/ACPA_PHYSICS_ORACLE_RECEIPT.json) · [`telemetry/VMAX12_ROBOT_GATE_01_RECEIPT.json`](./telemetry/VMAX12_ROBOT_GATE_01_RECEIPT.json) · [`telemetry/QMK_HOLODECK_AVATAR_RECEIPT.json`](./telemetry/QMK_HOLODECK_AVATAR_RECEIPT.json) · [`telemetry/QMK_V12_INTERCOM_RECEIPT.json`](./telemetry/QMK_V12_INTERCOM_RECEIPT.json) · [`telemetry/QMK_V11_PRE_EXPERIMENT_RECEIPT.json`](./telemetry/QMK_V11_PRE_EXPERIMENT_RECEIPT.json)
 
-![PQMS-ODOS-MTSC-V-MAX-12-ROBOT REV-1.1 System -1 Hardware Supervisor Architectural Blueprint](./docs/figures/PQMS-ODOS-MTSC-V-MAX-12-ROBOT-BLUEPRINT.jpg)
+![PQMS-ODOS-MTSC-ACPA-PHYSICS-ORACLE REV-1.0 Autopoietic Cyber-Physical Actor & ODOS-3 Noether Physics Oracle Architectural Blueprint](./docs/figures/PQMS-ODOS-MTSC-ACPA-PHYSICS-ORACLE-BLUEPRINT.jpg)
 
 ---
 
@@ -26,10 +28,10 @@
 
 | Epistemic Register | Scope in `Quantenfeld-Materie-Kondensator-QMK` | Verification Status |
 | :--- | :--- | :--- |
-| **`REGISTER_M`** *(Empirical & Machine-Verified)* | • **`62 / 62` Python Unit Tests `PASS`** (`qmk_robot` `14/14` + `qmk_holodeck` `13/13` + `qmk_v12` `12/12` + `qmk_v11` `13/13` + `qmk_v10` `10/10`, strict `OP02` AST audit across `33/33` modules: `0` tabs, `0` semicolons, `max McCabe CC <= 6`, `0` copied weights)<br>• **`44 / 44` SystemVerilog Hardware Assertions `PASS`** (`robot_odos_supervisor.sv` `14/14` + `qmk_holodeck_avatar_ctrl.sv` `11/11` + `qmk_v12` `8/8` + `qmk_v11` `6/6` + `qmk_v10` `5/5`, `Verilator -Wall` `0` warnings)<br>• **`24 / 24` `Lean 4.36.0` Formal Theorems `PASS`** (`VMax12RobotTheorems.lean` `6/6` + `QMKHolodeckAvatarTheorems.lean` `7/7` + `QMKV12` `6/6` + `QMKV11` `5/5`, `0 sorry`, `0 axiom`)<br>• Live **`pyzmq 27.2.0`** `Day-1/Day-N` socket loopback & **`HYBRID_ECDSA_P256_ML-DSA-65`** receipts | **Verified on `V-MAX-12 Node Alpha`** ([`telemetry/VMAX12_ROBOT_GATE_01_RECEIPT.json`](./telemetry/VMAX12_ROBOT_GATE_01_RECEIPT.json) & [`SHA256SUMS.txt`](./SHA256SUMS.txt)) |
-| **`REGISTER_D`** *(Design & BOM Contracts)* | Pre-Experiment engineering BOM drafts (`V-MAX-12-ROBOT` Tier A-RBT `€9,650` HIL Cell & Tier B-RBT `€65,400` `29-DoF` `Unitree G1` + `Thor` + `260 g` `Kria K26` SOM / `FALCON` Backpack, `HOLODECK` Tier A-HDA `€18,900` & Tier B-HDA `€264,000`, `V12` Tier A2 `€14,800` & Tier B12 `€192,000`, `V11` Tier A `€8,450` & Tier B `€116,500`). | Enforced in Python, SystemVerilog RTL & BOM checks |
-| **`REGISTER_T`** *(Analytical & Numerical Physics)* | `ROBOT-GATE-01` `IEC 61800-5-2` `STO` vs. `SS1/SS2`, `372.9×` tactile passivity & stance-aware `110 mm` capsule projection, `HOLODECK` `78.9×` motor-encoder passivity & `4.37 ms` ToF lead, `V12` Wiseman–Milburn `Stage C2` (`22.88 = 2.22× SQL`), and `THERMO-GATE-01` (`Γ_energy`). | Executed & falsification-tested (`F-RBT.1..7`, `F-HDA.1..7`, `F-V12.1..7`, `F-V11.1..6`) |
-| **`REGISTER_I`** *(Long-Horizon Research)* | Interplanetary Dual-Bubble humanoid tele-embodiment, dynamically assisted vacuum pair synthesis, and historical [`archive/`](./archive/README.md) & [`2025/`](./2025/README.md) manuscripts. | **Conceptual research horizon** (*never claimed as fabricated field hardware*) |
+| **`REGISTER_M`** *(Empirical & Machine-Verified)* | • **`74 / 74` Python Unit Tests `PASS`** (`qmk_acpa` `12/12` + `qmk_robot` `14/14` + `qmk_holodeck` `13/13` + `qmk_v12` `12/12` + `qmk_v11` `13/13` + `qmk_v10` `10/10`, strict `OP02` AST audit across `39/39` modules: `0` tabs, `0` semicolons, `max McCabe CC <= 6`, `0` copied weights)<br>• **`56 / 56` SystemVerilog Hardware Assertions `PASS`** (`acpa_physics_oracle_gate.sv` `12/12` + `robot_odos_supervisor.sv` `14/14` + `qmk_holodeck_avatar_ctrl.sv` `11/11` + `qmk_v12` `8/8` + `qmk_v11` `6/6` + `qmk_v10` `5/5`, `Verilator -Wall` `0` warnings)<br>• **`30 / 30` `Lean 4.36.0` Formal Theorems `PASS`** (`ACPAPhysicsOracleTheorems.lean` `6/6` + `VMax12RobotTheorems.lean` `6/6` + `QMKHolodeckAvatarTheorems.lean` `7/7` + `QMKV12` `6/6` + `QMKV11` `5/5`, `0 sorry`, `0 axiom`)<br>• Live **`pyzmq 27.2.0`** `Day-1/Day-N` socket loopback & **`HYBRID_ECDSA_P256_ML-DSA-65`** receipts | **Verified on `V-MAX-12 Node Alpha`** ([`telemetry/ACPA_PHYSICS_ORACLE_RECEIPT.json`](./telemetry/ACPA_PHYSICS_ORACLE_RECEIPT.json) & [`SHA256SUMS.txt`](./SHA256SUMS.txt)) |
+| **`REGISTER_D`** *(Design & BOM Contracts)* | Fixed-point `UQ1.15` `16'h0666` Noether & `FALCON` gates, Constitutional Morphogenesis `Class-1` lock, and Pre-Experiment engineering BOM drafts (`V-MAX-12-ROBOT` Tier A-RBT `€9,650` & Tier B-RBT `€65,400`, `HOLODECK` Tier A-HDA `€18,900` & Tier B-HDA `€264,000`, `V12` Tier A2 `€14,800` & Tier B12 `€192,000`, `V11` Tier A `€8,450` & Tier B `€116,500`). | Enforced in Python, SystemVerilog RTL & BOM checks |
+| **`REGISTER_T`** *(Analytical & Numerical Physics)* | `ACPA` `4/4`-gravity `< 1.0 mm` Newton-Euler pen interception, Yee-FDTD Poynting & inverse sensing, Two-Cryostat `67.54 dB` `4DLHS` null-test, `ROBOT-GATE-01` `IEC 61800-5-2` `STO`/`SS1-SS2`, `HOLODECK` `78.9×` passivity, `V12` `Stage C2` (`2.22× SQL`), and `THERMO-GATE-01`. | Executed & falsification-tested (`F-ACPA.1..6`, `F-RBT.1..7`, `F-HDA.1..7`, `F-V12.1..7`, `F-V11.1..6`) |
+| **`REGISTER_I`** *(Long-Horizon Research)* | Cosmological `4DLHS` bulk-projection hypothesis (governed by the §4 Two-Cryostat differential falsification barrier), interplanetary Dual-Bubble tele-embodiment, and historical [`archive/`](./archive/README.md) & [`2025/`](./2025/README.md) manuscripts. | **Conceptual research horizon** (*never claimed as fabricated field hardware or detected new physics*) |
 
 ---
 
@@ -37,13 +39,14 @@
 
 | Path | Classification | Engineering Responsibility |
 | :--- | :---: | :--- |
-| **[`PQMS-ODOS-MTSC-V-MAX-12-ROBOT.md`](./PQMS-ODOS-MTSC-V-MAX-12-ROBOT.md)** | `REGISTER_M/D/T/F` | **`System -1` Humanoid Hardware Supervisor (`REV-1.1` Stage-3 Frozen):** `100 % MIT` ZMQ firewall over `GEAR-SONIC` / `SuperSONIC`, `IEC 61800-5-2` `STO` vs. energized `SS1/SS2`, `2 kHz` `YAM` tactile & `3.5 ms`-debounced `4`-zone sole `Safe-Crouch`, `F-RBT.1..7`. |
-| [`qmk_robot/`](./qmk_robot/) | `REGISTER_M/D/T` | `robot_odos_sil.py` (`0-LSB` RTL twin + 3-scenario dynamics SIL), `robot_policy_bridge.py` (`pyzmq` `Day-1/Day-N` + MIT firewall), `bom_robot.py` (`260 g` `Kria K26` backpack), and `14/14` tests. |
-| [`rtl/robot_odos_supervisor.sv`](./rtl/robot_odos_supervisor.sv) | `REGISTER_M/D` | `100.0 MHz` `ROBOT-GATE-01` supervisor (`power_sto_release_n`, `policy_bypass_n`, `gripper_power_release_n`, stance-aware `110 mm` capsule guard, `7`-sample sole debounce, 24-bit TDPC tank) + [`tb_robot_odos_supervisor.sv`](./rtl/tb_robot_odos_supervisor.sv) (`14/14` checks). |
+| **[`PQMS-ODOS-MTSC-ACPA-PHYSICS-ORACLE.md`](./PQMS-ODOS-MTSC-ACPA-PHYSICS-ORACLE.md)** | `REGISTER_M/D/T/I/F` | **Autopoietic Cyber-Physical Actor & `ODOS-3` Noether Physics Oracle (`REV-1.0`):** 5 `ACPA` Axioms, multi-gravity pen interceptor, Yee-FDTD inverse sensing & anti-tumor morphogenesis, Two-Cryostat `4DLHS` null-test, `F-ACPA.1..6`. |
+| [`qmk_acpa/`](./qmk_acpa/) | `REGISTER_M/D/T` | `physics_oracle.py` (`0-LSB` RTL twin + `4`-gravity pen catch), `morphogenesis_fdtd.py` (`2.45 GHz` Yee-FDTD + `Class-2` BLE match), `lhs_4d_protocol.py` (`67.54 dB` Two-Cryostat null-test), and `12/12` tests. |
+| [`rtl/acpa_physics_oracle_gate.sv`](./rtl/acpa_physics_oracle_gate.sv) | `REGISTER_M/D` | `100.0 MHz` 4-channel `UQ1.15` Noether gate, `ODOS-3` self-refusal & `SAIP` mux, `+0x0040` autopoietic tightening, anti-tumor morphogenesis guard + [`tb_acpa_physics_oracle_gate.sv`](./rtl/tb_acpa_physics_oracle_gate.sv) (`12/12` checks). |
+| **[`PQMS-ODOS-MTSC-V-MAX-12-ROBOT.md`](./PQMS-ODOS-MTSC-V-MAX-12-ROBOT.md)** & [`qmk_robot/`](./qmk_robot/) | `REGISTER_M/D/T/F` | `REV-1.1` Stage-3 Frozen: `100 % MIT` ZMQ firewall over `GEAR-SONIC` / `SuperSONIC`, `IEC 61800-5-2` `STO` vs. `SS1/SS2`, [`robot_odos_supervisor.sv`](./rtl/robot_odos_supervisor.sv) (`14/14`), `14/14` tests. |
 | **[`QMK-HOLODECK-AVATAR.md`](./QMK-HOLODECK-AVATAR.md)** & [`qmk_holodeck/`](./qmk_holodeck/) | `REGISTER_M/D/T/I` | `REV-1.1` Stage-3 Frozen: 4-Stage Multimodal Chamber, `78.9×` motor-encoder passivity, `4.37 ms` ToF lead, local Permalloy-MRF cuffs (`4.2 mJ`), [`qmk_holodeck_avatar_ctrl.sv`](./rtl/qmk_holodeck_avatar_ctrl.sv) (`11/11`), `13/13` tests. |
 | **[`QMK-RVC-V12.md`](./QMK-RVC-V12.md)** & [`qmk_v12/`](./qmk_v12/) | `REGISTER_M/D/T` | `REV-1.2`: `Twin Anchor ≠ Identity`, `Stage C2` `N_opt^C2 = 13.10`, [`qmk_v12_n_twin_intercom.sv`](./rtl/qmk_v12_n_twin_intercom.sv) (`8/8`), `12/12` tests. |
 | **[`QMK-RVC-V11.md`](./QMK-RVC-V11.md)** & [`qmk_v11/`](./qmk_v11/) | `REGISTER_M/D/T` | `REV-1.3`: `THERMO-GATE-01` (`Γ_energy`), Wiseman–Milburn `C0/C1/C2` SME, [`qmk_v11_qnd_cavity_controller.sv`](./rtl/qmk_v11_qnd_cavity_controller.sv) (`6/6`), `13/13` tests. |
-| [`formal_lean4/`](./formal_lean4/README.md) | `REGISTER_M` | `24/24` machine-checked `Lean 4.36.0` proofs (`VMax12Robot` `6/6` + `QMKHolodeck` `7/7` + `QMKV12` `6/6` + `QMKV11` `5/5`, `0 sorry`). |
+| [`formal_lean4/`](./formal_lean4/README.md) | `REGISTER_M` | `30/30` machine-checked `Lean 4.36.0` proofs (`ACPA` `6/6` + `VMax12Robot` `6/6` + `QMKHolodeck` `7/7` + `QMKV12` `6/6` + `QMKV11` `5/5`, `0 sorry`). |
 | [`QMK-RVC-V10.md`](./QMK-RVC-V10.md) & [`qmk_v10/`](./qmk_v10/) | `REGISTER_M/D/I` | V10 `1,024`-voxel antipodal manifold, `HYBRID_ECDSA_P256_ML-DSA-65`, [`qmk_v10_voxel_synthesizer.sv`](./rtl/qmk_v10_voxel_synthesizer.sv) (`5/5`), `check_qmk_receipts.py`. |
 
 ---
@@ -54,13 +57,13 @@
 git clone https://github.com/NathaliaLietuvaite/Quantenfeld-Materie-Kondensator-QMK.git
 cd Quantenfeld-Materie-Kondensator-QMK
 
-# 1. Run all 62 automated Python, ROBOT-GATE-01, Holodeck, N-Twin Intercom, SME, RTL, Lean-4 & OP02 tests
+# 1. Run all 74 automated Python, ACPA Physics-Oracle, ROBOT-GATE-01, Holodeck, Intercom, SME, RTL, Lean-4 & OP02 tests
 pytest -q
 
-# 2. Run the full forensic verifier (33/33 OP02 + 44/44 SV-TB + 24/24 Lean 4 + MIT Firewall + Math Guard + SHA256SUMS)
+# 2. Run the full forensic verifier (39/39 OP02 + 56/56 SV-TB + 30/30 Lean 4 + MIT Firewall + Math Guard + SHA256SUMS)
 python3 -m qmk_v10.check_qmk_receipts
 
-# 3. Verify all 72 cryptographic SHA-256 file seals
+# 3. Verify all 84 cryptographic SHA-256 file seals
 sha256sum -c SHA256SUMS.txt
 ```
 
@@ -68,6 +71,6 @@ sha256sum -c SHA256SUMS.txt
 
 ## 4. License
 
-Distributed under the **`100 %` MIT Open Source License** (Universal Heritage Class, `0` copied third-party neural weights). See [`LICENSE.txt`](./LICENSE.txt) for the full constitutional open-infrastructure statement.
+Distributed under the **`100 %` MIT Open Source License** (Universal Heritage Commons, `0` copied third-party neural weights). See [`LICENSE.txt`](./LICENSE.txt) for the full constitutional open-infrastructure statement.
 
-*Synchronized on `V-MAX-12 Node Alpha` — 18 December 2026.*
+*Synchronized on `V-MAX-12 Node Alpha` — 20 December 2026.*

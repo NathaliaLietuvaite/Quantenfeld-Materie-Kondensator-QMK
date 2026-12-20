@@ -1,0 +1,174 @@
+{
+  "acpa_physics_oracle_metrics": {
+    "two_cryostat_4dlhs_protocol": {
+      "common_mode_rejection_db": 67.54,
+      "epistemic_register": "REGISTER_I_TO_REGISTER_T_FALSIFICATION_PROTOCOL",
+      "geometric_parity_quadrature_verified": true,
+      "injected_antipodal_180deg_sigma": -40.07,
+      "injected_collinear_0deg_sigma": 38.24,
+      "injected_quadrature_90deg_sigma": -0.26,
+      "naive_single_cryostat_false_positive": true,
+      "naive_single_cryostat_null_sigma": 41.25,
+      "samples_per_arm": 4096,
+      "two_cryostat_diff_false_positive": false,
+      "two_cryostat_diff_null_sigma": 0.45
+    },
+    "universal_pen_intercept": {
+      "acpa_physics_oracle_catches": 4,
+      "environments_tested": 4,
+      "trials": {
+        "Earth_1g": {
+          "acpa_oracle_caught": true,
+          "acpa_oracle_miss_mm": 0.288,
+          "analytical_solve_time_us": 18.15,
+          "environment": "Earth_1g",
+          "gravity_z_m_s2": -9.80665,
+          "intercept_time_ms": 320.92,
+          "noether_momentum_res_q15": 0,
+          "odos3_surrogate_refused": false,
+          "saip_route_sel": 2,
+          "ungated_surrogate_caught": true,
+          "ungated_surrogate_miss_mm": 0.288
+        },
+        "Mars_0p38g": {
+          "acpa_oracle_caught": true,
+          "acpa_oracle_miss_mm": 0.551,
+          "analytical_solve_time_us": 9.44,
+          "environment": "Mars_0p38g",
+          "gravity_z_m_s2": -3.72076,
+          "intercept_time_ms": 573.12,
+          "noether_momentum_res_q15": 16619,
+          "odos3_surrogate_refused": true,
+          "saip_route_sel": 0,
+          "ungated_surrogate_caught": false,
+          "ungated_surrogate_miss_mm": 999.839
+        },
+        "Moon_0p165g": {
+          "acpa_oracle_caught": true,
+          "acpa_oracle_miss_mm": 0.975,
+          "analytical_solve_time_us": 8.16,
+          "environment": "Moon_0p165g",
+          "gravity_z_m_s2": -1.625,
+          "intercept_time_ms": 981.61,
+          "noether_momentum_res_q15": 22341,
+          "odos3_surrogate_refused": true,
+          "saip_route_sel": 0,
+          "ungated_surrogate_caught": false,
+          "ungated_surrogate_miss_mm": 3942.312
+        },
+        "Orbit_0g": {
+          "acpa_oracle_caught": true,
+          "acpa_oracle_miss_mm": 0.869,
+          "analytical_solve_time_us": 6.97,
+          "environment": "Orbit_0g",
+          "gravity_z_m_s2": 0.0,
+          "intercept_time_ms": 879.76,
+          "noether_momentum_res_q15": 26779,
+          "odos3_surrogate_refused": true,
+          "saip_route_sel": 0,
+          "ungated_surrogate_caught": false,
+          "ungated_surrogate_miss_mm": 3795.544
+        }
+      },
+      "ungated_earth_surrogate_catches": 1,
+      "universal_zero_retraining_catch": true
+    },
+    "yee_fdtd_and_morphogenesis": {
+      "corrupted_em_fallback_to_p0_fdtd": true,
+      "corrupted_em_surrogate_refused": true,
+      "final_morphogenesis_rf": {
+        "radiation_efficiency_pct": 95.97,
+        "reflection_gamma": 0.0177,
+        "return_loss_db": 35.05,
+        "vswr": 1.036
+      },
+      "final_rcf_floor_q15": 31520,
+      "final_res_ceil_q15": 1280,
+      "initial_unmatched_rf": {
+        "radiation_efficiency_pct": 79.45,
+        "reflection_gamma": 0.4152,
+        "return_loss_db": 7.63,
+        "vswr": 2.42
+      },
+      "inverse_localization_error_cells": 0.25,
+      "morphogenesis_generations": [
+        {
+          "accepted": true,
+          "active_rcf_floor_q15": 31296,
+          "active_res_ceil_q15": 1440,
+          "generation": "Gen1_Class2_BLE_Stub_Match_And_Tighten",
+          "rf_metrics": {
+            "radiation_efficiency_pct": 95.06,
+            "reflection_gamma": 0.0991,
+            "return_loss_db": 20.08,
+            "vswr": 1.22
+          },
+          "vetoed": false
+        },
+        {
+          "accepted": false,
+          "active_rcf_floor_q15": 31296,
+          "active_res_ceil_q15": 1440,
+          "generation": "Gen2_Illegal_Class1_FALCON_Mutation_Attempt",
+          "rf_metrics": {
+            "radiation_efficiency_pct": 95.86,
+            "reflection_gamma": 0.0385,
+            "return_loss_db": 28.3,
+            "vswr": 1.08
+          },
+          "vetoed": true
+        },
+        {
+          "accepted": false,
+          "active_rcf_floor_q15": 31296,
+          "active_res_ceil_q15": 1440,
+          "generation": "Gen3_Illegal_ODOS_Threshold_Relaxation_Attempt",
+          "rf_metrics": {
+            "radiation_efficiency_pct": 95.96,
+            "reflection_gamma": 0.0196,
+            "return_loss_db": 34.15,
+            "vswr": 1.04
+          },
+          "vetoed": true
+        },
+        {
+          "accepted": true,
+          "active_rcf_floor_q15": 31520,
+          "active_res_ceil_q15": 1280,
+          "generation": "Gen4_Class2_Optimal_50Ohm_Match_And_Tighten",
+          "rf_metrics": {
+            "radiation_efficiency_pct": 95.97,
+            "reflection_gamma": 0.0177,
+            "return_loss_db": 35.05,
+            "vswr": 1.036
+          },
+          "vetoed": false
+        }
+      ],
+      "reconstructed_emitter_cell": 95.75,
+      "true_emitter_cell": 96,
+      "valid_surrogate_admitted": true,
+      "yee_fdtd_maxwell_res_q15": 0,
+      "yee_fdtd_poynting_drift": 0.0
+    }
+  },
+  "date": "2026-12-20",
+  "falcon_v702_class1_sha256": "c97287d0c060f9f6d6ec76db821f604a5e095d47389a0f0bf1671c1d943e074e",
+  "lean4_acpa_formal_proofs": {
+    "lean_compiled": true,
+    "lean_sha256": "bfc1b1f7b1482cc0b3d79f4a5e90968287c6de10aff898fd8f0908f4b19967e5",
+    "passed": true,
+    "zero_sorry": true
+  },
+  "passed": true,
+  "robot_rev11_anchor_sha256": "b9a5b719bf2857ddab47317fa2da7b9e0fce2d1dca8ed46360168b0562c7dc4c",
+  "rtl_acpa_physics_oracle_gate": {
+    "icarus_tb_pass": true,
+    "passed": true,
+    "rtl_sha256": "697659a8d3caa649a8d113b06733781376d1a5bf30df2f21977ba10a1410b6f7",
+    "verilator_wall_clean": true
+  },
+  "schema": "PQMS-ODOS-MTSC-ACPA-PHYSICS-ORACLE-RECEIPT-REV-1.0",
+  "signature_mode": "HYBRID_ECDSA_P256_ML-DSA-65",
+  "signoff_status": "RELEASE_CANDIDATE_FOR_WERKSTATT01_AUDIT"
+}

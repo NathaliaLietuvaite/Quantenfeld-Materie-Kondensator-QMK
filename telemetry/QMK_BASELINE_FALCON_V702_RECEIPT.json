@@ -32,6 +32,7 @@
   "github_math_guard": {
     "checked_files": [
       "README.md",
+      "PQMS-ODOS-MTSC-ACPA-PHYSICS-ORACLE.md",
       "PQMS-ODOS-MTSC-V-MAX-12-ROBOT.md",
       "QMK-HOLODECK-AVATAR.md",
       "QMK-RVC-V12.md",
@@ -45,6 +46,13 @@
     "passed": true
   },
   "lean4_audit": {
+    "acpa_lean": {
+      "lean_compiled": true,
+      "lean_sha256": "bfc1b1f7b1482cc0b3d79f4a5e90968287c6de10aff898fd8f0908f4b19967e5",
+      "passed": true,
+      "zero_sorry": true
+    },
+    "acpa_lean_sha256": "bfc1b1f7b1482cc0b3d79f4a5e90968287c6de10aff898fd8f0908f4b19967e5",
     "hda_lean": {
       "lean_compiled": true,
       "lean_sha256": "15d1b37992b8603d73323e7c04ee0abc58596ecf3ce0ae5c549ab725c5fa46a3",
@@ -79,11 +87,18 @@
   },
   "op02_ast_audit": {
     "all_op02_clean": true,
-    "module_count": 33
+    "module_count": 39
   },
   "passed": true,
   "pq_hybrid_active": true,
   "rtl_audit": {
+    "acpa_rtl": {
+      "icarus_tb_pass": true,
+      "passed": true,
+      "rtl_sha256": "697659a8d3caa649a8d113b06733781376d1a5bf30df2f21977ba10a1410b6f7",
+      "verilator_wall_clean": true
+    },
+    "acpa_rtl_sha256": "697659a8d3caa649a8d113b06733781376d1a5bf30df2f21977ba10a1410b6f7",
     "hda_rtl": {
       "icarus_tb_pass": true,
       "passed": true,

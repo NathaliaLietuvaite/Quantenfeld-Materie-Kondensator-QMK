@@ -1,6 +1,15 @@
 # QMK & V-MAX-12 Formal Verification Suite (`formal_lean4/`)
 
-Machine-checked **`Lean 4.36.0`** proofs (**`24 / 24` theorems, `0 sorry`, `0 axiom`, `0 native_decide`**) verifying the algebraic, thermodynamic, metrological, multi-rate passivity, relativistic Dual-Bubble causality, `IEC 61800-5-2` `ROBOT-GATE-01` humanoid supervision, and hardware bio-safety invariants of **`QMK-RVC-V11`**, **`QMK-RVC-V12`**, **`QMK-HOLODECK-AVATAR`**, and **`PQMS-ODOS-MTSC-V-MAX-12-ROBOT`**.
+Machine-checked **`Lean 4.36.0`** proofs (**`30 / 30` theorems, `0 sorry`, `0 axiom`, `0 native_decide`**) verifying the algebraic, thermodynamic, metrological, multi-rate passivity, relativistic Dual-Bubble causality, `IEC 61800-5-2` `ROBOT-GATE-01` humanoid supervision, **Autopoietic Cyber-Physical Actor (`ACPA`) & `ODOS-3` Noether-Residual Physics Oracle**, and hardware bio-safety invariants of **`QMK-RVC-V11`**, **`QMK-RVC-V12`**, **`QMK-HOLODECK-AVATAR`**, **`PQMS-ODOS-MTSC-V-MAX-12-ROBOT`**, and **`PQMS-ODOS-MTSC-ACPA-PHYSICS-ORACLE`**.
+
+## 0. `ACPAPhysicsOracleTheorems.lean` (`6 / 6` Theorems — Autopoietic Cyber-Physical Actor & `ODOS-3` Noether Physics Oracle, `REV-1.0`)
+
+1. **`acpa_substrate_invariant_homeostasis` (`INV-ACPA-01`):** Inductive proof that continuous free-energy repair ($`u \ge d \ge 0`$) preserves operational coherence above `rcfFloor` across arbitrary dissipative substrate replacement cycles.
+2. **`odos3_noether_residual_refusal_eliminates_drift` (`INV-ACPA-03`):** `0`-cycle `ODOS-3` self-refusal and `SAIP` deterministic fallback to analytical `System -1` mechanics whenever 4-channel Noether conservation residuals exceed `1638` (`16'h0666` = `0.0500`) or competence drops below `29491` (`0.9000`).
+3. **`universal_newton_euler_intercept_exact_zero_error` (`PQMS-PHYSICS-ORACLE`):** Live IMU-measured gravity yields exact `0` ballistic error across Earth, Mars, Moon, and Orbit, whereas any planet-baked neural prior $`g_{\mathrm{baked}} \neq g_{\mathrm{true}}`$ incurs nonzero drift $`(g_{\mathrm{baked}} - g_{\mathrm{true}}) t^2 \neq 0`$ for all $`t \neq 0`$.
+4. **`constitutional_morphogenesis_monotonic_safety` (`INV-ACPA-04`):** Inductive anti-tumor proof across arbitrary multi-generation `Class-2` hardware self-modification proposals that `class1AnchorId` remains strictly immutable while `rcfFloorQ15 >= 31130` and `resCeilQ15 <= 1638` only tighten monotonically.
+5. **`non_clonal_acpa_pluralism_positive_fisher_gain` (`INV-ACPA-05`):** Non-clonal `ACPA` worldlines ($`\eta_A \neq \eta_B`$) guarantee strictly positive squared perspective discrimination vs. `0` for clonal monocultures.
+6. **`two_cryostat_differential_cancels_local_4d_common_mode` (§4 `4DLHS` Null-Test):** Balanced two-cryostat parity differencing cancels arbitrary local 4D intra-cryostat common-mode drifts identically to `0` while preserving `2 * sProj`.
 
 ## 1. `VMax12RobotTheorems.lean` (`6 / 6` Theorems — `System -1` `ROBOT-GATE-01` Humanoid Hardware Supervisor, `REV-1.1`)
 
@@ -41,5 +50,5 @@ Machine-checked **`Lean 4.36.0`** proofs (**`24 / 24` theorems, `0 sorry`, `0 ax
 ## Verification Commands (`REGISTER_M`)
 
 ```bash
-cd formal_lean4 && lean QMKV11Theorems.lean && lean QMKV12Theorems.lean && lean QMKHolodeckAvatarTheorems.lean && lean VMax12RobotTheorems.lean
+cd formal_lean4 && lean QMKV11Theorems.lean && lean QMKV12Theorems.lean && lean QMKHolodeckAvatarTheorems.lean && lean VMax12RobotTheorems.lean && lean ACPAPhysicsOracleTheorems.lean
 ```

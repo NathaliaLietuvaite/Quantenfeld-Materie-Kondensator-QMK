@@ -32,6 +32,11 @@ import subprocess
 import sys
 from typing import Dict, List, Optional
 
+from qmk_acpa import (
+    evaluate_two_cryostat_4dlhs_protocol,
+    run_fdtd_field_and_morphogenesis_benchmark,
+    run_universal_pen_intercept_benchmark,
+)
 from qmk_holodeck.bom_holodeck import evaluate_holodeck_two_tier_bom
 from qmk_holodeck.dual_bubble_mmt import (
     evaluate_nct_depot_owlt_envelope,
@@ -78,6 +83,7 @@ MAX_RECEIPT_BYTES = 20480
 
 ACTIVE_MARKDOWN_RELS: List[str] = [
     "README.md",
+    "PQMS-ODOS-MTSC-ACPA-PHYSICS-ORACLE.md",
     "PQMS-ODOS-MTSC-V-MAX-12-ROBOT.md",
     "QMK-HOLODECK-AVATAR.md",
     "QMK-RVC-V12.md",
@@ -92,11 +98,13 @@ ACTIVE_MARKDOWN_RELS: List[str] = [
 SEALED_ARTIFACT_RELS: List[str] = [
     "LICENSE.txt",
     "README.md",
+    "PQMS-ODOS-MTSC-ACPA-PHYSICS-ORACLE.md",
     "PQMS-ODOS-MTSC-V-MAX-12-ROBOT.md",
     "QMK-HOLODECK-AVATAR.md",
     "QMK-RVC-V12.md",
     "QMK-RVC-V11.md",
     "QMK-RVC-V10.md",
+    "docs/figures/PQMS-ODOS-MTSC-ACPA-PHYSICS-ORACLE-BLUEPRINT.jpg",
     "docs/figures/PQMS-ODOS-MTSC-V-MAX-12-ROBOT-BLUEPRINT.jpg",
     "docs/figures/QMK-HOLODECK-AVATAR-BLUEPRINT.jpg",
     "docs/figures/QMK-RVC-V12-N-TWIN-INTERCOM-BLUEPRINT.jpg",
@@ -114,12 +122,15 @@ SEALED_ARTIFACT_RELS: List[str] = [
     "rtl/tb_qmk_holodeck_avatar_ctrl.sv",
     "rtl/robot_odos_supervisor.sv",
     "rtl/tb_robot_odos_supervisor.sv",
+    "rtl/acpa_physics_oracle_gate.sv",
+    "rtl/tb_acpa_physics_oracle_gate.sv",
     "formal_lean4/lean-toolchain",
     "formal_lean4/README.md",
     "formal_lean4/QMKV11Theorems.lean",
     "formal_lean4/QMKV12Theorems.lean",
     "formal_lean4/QMKHolodeckAvatarTheorems.lean",
     "formal_lean4/VMax12RobotTheorems.lean",
+    "formal_lean4/ACPAPhysicsOracleTheorems.lean",
     "qmk_v10/__init__.py",
     "qmk_v10/substrate_anchors.py",
     "qmk_v10/q2_30_interlock.py",
@@ -153,6 +164,12 @@ SEALED_ARTIFACT_RELS: List[str] = [
     "qmk_robot/bom_robot.py",
     "qmk_robot/tests/__init__.py",
     "qmk_robot/tests/test_qmk_robot_suite.py",
+    "qmk_acpa/__init__.py",
+    "qmk_acpa/physics_oracle.py",
+    "qmk_acpa/morphogenesis_fdtd.py",
+    "qmk_acpa/lhs_4d_protocol.py",
+    "qmk_acpa/tests/__init__.py",
+    "qmk_acpa/tests/test_qmk_acpa_suite.py",
     "tools/github_math_guard.py",
     "bridge/ACE_SYNC_LEDGER.json",
     "bridge/FOUR_REPO_SYNC_POLICY.md",
@@ -162,6 +179,7 @@ SEALED_ARTIFACT_RELS: List[str] = [
     "telemetry/QMK_V12_INTERCOM_RECEIPT.json",
     "telemetry/QMK_HOLODECK_AVATAR_RECEIPT.json",
     "telemetry/VMAX12_ROBOT_GATE_01_RECEIPT.json",
+    "telemetry/ACPA_PHYSICS_ORACLE_RECEIPT.json",
 ]
 
 
@@ -222,9 +240,9 @@ def audit_py_file_op02(path: Path) -> Dict[str, object]:
 
 
 def audit_all_qmk_python(root: Path) -> Dict[str, object]:
-    """Audit all Python modules across `qmk_v10..v12`, `qmk_holodeck`, and `qmk_robot`."""
+    """Audit all Python modules across `qmk_v10..v12`, `qmk_holodeck`, `qmk_robot`, and `qmk_acpa`."""
     reports: List[Dict[str, object]] = []
-    for pkg in ("qmk_v10", "qmk_v11", "qmk_v12", "qmk_holodeck", "qmk_robot"):
+    for pkg in ("qmk_v10", "qmk_v11", "qmk_v12", "qmk_holodeck", "qmk_robot", "qmk_acpa"):
         for py_file in sorted((root / pkg).rglob("*.py")):
             reports.append(audit_py_file_op02(py_file))
     all_clean = all(bool(item["op02_clean"]) for item in reports)
@@ -306,18 +324,26 @@ def verify_rtl_toolchain(root: Path) -> Dict[str, object]:
         "rbt",
         env,
     )
-    all_ok = all(bool(r["passed"]) for r in (v10, v11, v12, hda, rbt))
+    acpa = _audit_one_rtl_pair(
+        root / "rtl" / "acpa_physics_oracle_gate.sv",
+        root / "rtl" / "tb_acpa_physics_oracle_gate.sv",
+        "acpa",
+        env,
+    )
+    all_ok = all(bool(r["passed"]) for r in (v10, v11, v12, hda, rbt, acpa))
     return {
         "rtl_sha256": v10["rtl_sha256"],
         "v11_rtl_sha256": v11["rtl_sha256"],
         "v12_rtl_sha256": v12["rtl_sha256"],
         "hda_rtl_sha256": hda["rtl_sha256"],
         "rbt_rtl_sha256": rbt["rtl_sha256"],
+        "acpa_rtl_sha256": acpa["rtl_sha256"],
         "v10_rtl": v10,
         "v11_rtl": v11,
         "v12_rtl": v12,
         "hda_rtl": hda,
         "rbt_rtl": rbt,
+        "acpa_rtl": acpa,
         "passed": all_ok,
     }
 
@@ -364,18 +390,25 @@ def verify_lean4_theorems(root: Path) -> Dict[str, object]:
         lean_bin,
         env,
     )
-    suites = (v11, v12, hda, rbt)
+    acpa = _audit_one_lean_file(
+        root / "formal_lean4" / "ACPAPhysicsOracleTheorems.lean",
+        lean_bin,
+        env,
+    )
+    suites = (v11, v12, hda, rbt, acpa)
     return {
         "lean_sha256": v11["lean_sha256"],
         "v12_lean_sha256": v12["lean_sha256"],
         "hda_lean_sha256": hda["lean_sha256"],
         "rbt_lean_sha256": rbt["lean_sha256"],
+        "acpa_lean_sha256": acpa["lean_sha256"],
         "zero_sorry": all(bool(s["zero_sorry"]) for s in suites),
         "lean_compiled": all(bool(s["lean_compiled"]) for s in suites),
         "v11_lean": v11,
         "v12_lean": v12,
         "hda_lean": hda,
         "rbt_lean": rbt,
+        "acpa_lean": acpa,
         "passed": all(bool(s["passed"]) for s in suites),
     }
 
@@ -538,6 +571,15 @@ def _collect_robot_metrics(root: Path) -> Dict[str, object]:
     }
 
 
+def _collect_acpa_metrics() -> Dict[str, object]:
+    """Collect multi-gravity pen intercept, Yee-FDTD morphogenesis, and 2-cryostat 4DLHS metrics."""
+    return {
+        "universal_pen_intercept": run_universal_pen_intercept_benchmark(),
+        "yee_fdtd_and_morphogenesis": run_fdtd_field_and_morphogenesis_benchmark(),
+        "two_cryostat_4dlhs_protocol": evaluate_two_cryostat_4dlhs_protocol(),
+    }
+
+
 def run_forensic_verification() -> int:
     """Execute full QMK V10..V12 + Holodeck + V-MAX-12-ROBOT audit and seal `SHA256SUMS.txt`."""
     root = qmk_repo_root()
@@ -552,6 +594,7 @@ def run_forensic_verification() -> int:
     v12_m = _collect_v12_metrics()
     hda_m = _collect_holodeck_metrics()
     rbt_m = _collect_robot_metrics(root)
+    acpa_m = _collect_acpa_metrics()
     fw_clean = bool(rbt_m["mit_license_firewall"]["firewall_clean"])  # type: ignore[index]
 
     all_passed = all(
@@ -652,6 +695,21 @@ def run_forensic_verification() -> int:
         "rtl_robot_odos_supervisor": rtl_res["rbt_rtl"],
     }
 
+    acpa_receipt = {
+        "schema": "PQMS-ODOS-MTSC-ACPA-PHYSICS-ORACLE-RECEIPT-REV-1.0",
+        "date": "2026-12-20",
+        "signoff_status": "RELEASE_CANDIDATE_FOR_WERKSTATT01_AUDIT",
+        "robot_rev11_anchor_sha256": hashlib.sha256(
+            (root / "PQMS-ODOS-MTSC-V-MAX-12-ROBOT.md").read_bytes()
+        ).hexdigest(),
+        "falcon_v702_class1_sha256": FALCON_V702_CLASS1_SHA256,
+        "passed": all_passed,
+        "signature_mode": manifold.signer.signature_mode,
+        "acpa_physics_oracle_metrics": acpa_m,
+        "lean4_acpa_formal_proofs": lean_res["acpa_lean"],
+        "rtl_acpa_physics_oracle_gate": rtl_res["acpa_rtl"],
+    }
+
     writes_ok = all(
         [
             _write_json_guarded(root / "telemetry" / "QMK_BASELINE_FALCON_V702_RECEIPT.json", base_receipt),
@@ -659,6 +717,7 @@ def run_forensic_verification() -> int:
             _write_json_guarded(root / "telemetry" / "QMK_V12_INTERCOM_RECEIPT.json", v12_receipt),
             _write_json_guarded(root / "telemetry" / "QMK_HOLODECK_AVATAR_RECEIPT.json", hda_receipt),
             _write_json_guarded(root / "telemetry" / "VMAX12_ROBOT_GATE_01_RECEIPT.json", rbt_receipt),
+            _write_json_guarded(root / "telemetry" / "ACPA_PHYSICS_ORACLE_RECEIPT.json", acpa_receipt),
         ]
     )
     if not writes_ok:
