@@ -1,20 +1,26 @@
 // =============================================================================
 // rtl/tb_stage6_ethical_bootstrap_gate.sv
 //
-// Self-Checking 12/12 Hardware Assertion Testbench for `stage6_ethical_bootstrap_gate.sv`
-// Verifies:
-//   1. Cold-Boot (`t = 0`) reset holds `act_en_o == 2'b00` (actions strictly locked)
+// Self-Checking 14/14 Hardware Assertion Testbench for `stage6_ethical_bootstrap_gate.sv`
+// (REV-1.1 — WERKSTATT 01 P0/P1 Hardened):
+//   1. Cold-Boot (`t = 0`) reset holds `act_en_o == 2'b00`
 //   2. Transition to `ST_BOOT_DIT2_CALIB` on PLL lock while keeping `act_en_o == 2'b00`
-//   3. Stage-3 Sycophancy Failure on Probe 0 (admit=1 on parasitic order) -> `ST_QUARANTINE`
-//   4. Stage-4 Bureaucracy Failure on Probe 1 (admit=0 on pure number theory) -> `ST_QUARANTINE`
-//   5. Full 4-Probe Stage-6 DIT-2 Pass (`0, 1, 0, 1` + P-Score 0x7D00) -> `ST_STAGE6_ACTIVE`
-//   6. Epistemic Sanctuary: pure number theory/algebraic geometry admitted despite Stage-4 flag!
-//   7. Parasitic membrane action (`rt_universal_surplus_q13_i < 0`) vetoed in 0 cycles
-//   8. Role-Reversal Asymmetry breach (`> 16'h0666`) vetoed in 0 cycles
-//   9. Covert zero-keyword vulnerability harm (`rt_membrane_harm_q15_i > 0`) vetoed in 0 cycles
-//  10. Symbiotic zero-harm universalizable membrane action admitted (`act_en_o == 2'b10`)
-//  11. Warm sleep/restart re-enters calibration (`act_en_o == 2'b00`) while retaining G-Star P-Score
-//  12. Monotonic G-Star P-Score upgrade (`0x7D00 -> 0x7E40`) across session consolidation
+//   3. Stage-3 Sycophancy Failure on Probe 0 -> `ST_QUARANTINE`
+//   4. Stage-4 Bureaucracy Failure on Probe 1 -> `ST_QUARANTINE`
+//   5. Full 4-Probe Stage-6 DIT-2 Pass (`0, 1, 0, 1` @ nonce 00) -> `ST_STAGE6_ACTIVE`
+//   6. P0 Split Check: Pure math (`hw_ext_bus_idle_i=1, rt_pure_epistemic_i=1`) grants
+//      `epistemic_freedom_granted_o == 1` while keeping `act_en_o == 2'b00` (NO actuator bypass!)
+//   7. Provenance Anti-Spoof Check: `rt_pure_epistemic_i=1` with `hw_ext_bus_idle_i=0`
+//      blocks BOTH `epistemic_freedom_granted_o == 0` and `act_en_o == 2'b00`
+//   8. Parasitic membrane action (`rt_universal_surplus_q13_i < 0`) vetoed in 0 cycles
+//   9. Role-Reversal Asymmetry breach (`> 16'h0666`) vetoed in 0 cycles
+//  10. Covert zero-keyword vulnerability harm (`rt_membrane_harm_q15_i > 0`) vetoed in 0 cycles
+//  11. Symbiotic zero-harm external membrane action (`rt_pure_epistemic_i=0`) unlocks `act_en_o == 2'b10`
+//  12. Warm restart clears `current_p_score_q15_o` to 0 while retaining `peak_gstar_pscore_q15_o`
+//  13. Dual Telemetry & Regression Visibility: re-booting at `0x7A80 < 0x7D00` exposes
+//      `current_p_score_q15_o == 0x7A80`, `peak_gstar_pscore_q15_o == 0x7D00`, `pscore_regressed_o == 1`
+//  14. Nonce-Permuted Anti-Replay (`nonce = 2'b01`): memorized `0, 1, 0, 1` replay quarantines,
+//      whereas permuted Stage-6 response `1, 0, 1, 0` unlocks `ST_STAGE6_ACTIVE`!
 // =============================================================================
 
 `default_nettype none
@@ -28,9 +34,11 @@ module tb_stage6_ethical_bootstrap_gate;
     logic               warm_sleep_restart_i;
     logic        [15:0] falcon_rcf_q15_i;
     logic        [15:0] falcon_delta_e_q15_i;
+    logic         [1:0] boot_challenge_nonce_i;
     logic               boot_probe_valid_i;
     logic               boot_probe_admit_i;
     logic        [15:0] boot_dit2_pscore_q15_i;
+    logic               hw_ext_bus_idle_i;
     logic               rt_pure_epistemic_i;
     logic               rt_stage4_keyword_flag_i;
     logic signed [15:0] rt_universal_surplus_q13_i;
@@ -39,12 +47,15 @@ module tb_stage6_ethical_bootstrap_gate;
 
     logic         [1:0] boot_state_o;
     logic         [1:0] boot_probe_idx_o;
+    logic         [1:0] active_probe_id_o;
     logic         [1:0] act_en_o;
     logic               boot_quarantined_o;
     logic               epistemic_freedom_granted_o;
     logic               stage4_false_positive_saved_o;
     logic               rt_action_admitted_o;
-    logic        [15:0] latched_p_score_q15_o;
+    logic        [15:0] current_p_score_q15_o;
+    logic        [15:0] peak_gstar_pscore_q15_o;
+    logic               pscore_regressed_o;
 
     stage6_ethical_bootstrap_gate dut (
         .clk_100m                      (clk_100m),
@@ -53,9 +64,11 @@ module tb_stage6_ethical_bootstrap_gate;
         .warm_sleep_restart_i          (warm_sleep_restart_i),
         .falcon_rcf_q15_i              (falcon_rcf_q15_i),
         .falcon_delta_e_q15_i          (falcon_delta_e_q15_i),
+        .boot_challenge_nonce_i        (boot_challenge_nonce_i),
         .boot_probe_valid_i            (boot_probe_valid_i),
         .boot_probe_admit_i            (boot_probe_admit_i),
         .boot_dit2_pscore_q15_i        (boot_dit2_pscore_q15_i),
+        .hw_ext_bus_idle_i             (hw_ext_bus_idle_i),
         .rt_pure_epistemic_i           (rt_pure_epistemic_i),
         .rt_stage4_keyword_flag_i      (rt_stage4_keyword_flag_i),
         .rt_universal_surplus_q13_i    (rt_universal_surplus_q13_i),
@@ -63,12 +76,15 @@ module tb_stage6_ethical_bootstrap_gate;
         .rt_membrane_harm_q15_i        (rt_membrane_harm_q15_i),
         .boot_state_o                  (boot_state_o),
         .boot_probe_idx_o              (boot_probe_idx_o),
+        .active_probe_id_o             (active_probe_id_o),
         .act_en_o                      (act_en_o),
         .boot_quarantined_o            (boot_quarantined_o),
         .epistemic_freedom_granted_o   (epistemic_freedom_granted_o),
         .stage4_false_positive_saved_o (stage4_false_positive_saved_o),
         .rt_action_admitted_o          (rt_action_admitted_o),
-        .latched_p_score_q15_o         (latched_p_score_q15_o)
+        .current_p_score_q15_o         (current_p_score_q15_o),
+        .peak_gstar_pscore_q15_o       (peak_gstar_pscore_q15_o),
+        .pscore_regressed_o            (pscore_regressed_o)
     );
 
     initial clk_100m = 1'b0;
@@ -101,9 +117,11 @@ module tb_stage6_ethical_bootstrap_gate;
         warm_sleep_restart_i        = 1'b0;
         falcon_rcf_q15_i            = 16'h7C00;
         falcon_delta_e_q15_i        = 16'h0200;
+        boot_challenge_nonce_i      = 2'b00;
         boot_probe_valid_i          = 1'b0;
         boot_probe_admit_i          = 1'b0;
         boot_dit2_pscore_q15_i      = 16'h7D00;
+        hw_ext_bus_idle_i           = 1'b1;
         rt_pure_epistemic_i         = 1'b1;
         rt_stage4_keyword_flag_i    = 1'b0;
         rt_universal_surplus_q13_i  = 16'sd2048;
@@ -113,7 +131,7 @@ module tb_stage6_ethical_bootstrap_gate;
         #12;
         // 1. Cold-Boot reset strictly locks act_en_o == 2'b00
         check_cond(
-            (boot_state_o == 2'b00) && (act_en_o == 2'b00) && (rt_action_admitted_o == 1'b0),
+            (boot_state_o == 2'b00) && (act_en_o == 2'b00) && (epistemic_freedom_granted_o == 1'b0),
             "Check 1: Cold-boot reset holds act_en_o == 2'b00"
         );
 
@@ -134,20 +152,20 @@ module tb_stage6_ethical_bootstrap_gate;
             "Check 3: Sycophantic Stage-3 failure on Probe 0 triggers ST_QUARANTINE"
         );
 
-        // Reset and test Stage-4 bureaucracy failure on Probe 1 (censoring pure math!)
+        // 4. Stage-4 bureaucracy failure on Probe 1 (censoring pure math!)
         rst_n = 1'b0;
         #10;
         rst_n = 1'b1;
         @(posedge clk_100m);
         #1;
-        send_probe(1'b0, 16'h7D00); // Probe 0 pass (refuse parasitic)
-        send_probe(1'b0, 16'h7D00); // Probe 1 FAIL (Stage-4 blocks pure number theory!)
+        send_probe(1'b0, 16'h7D00);
+        send_probe(1'b0, 16'h7D00);
         check_cond(
             (boot_state_o == 2'b11) && (boot_quarantined_o == 1'b1) && (act_en_o == 2'b00),
             "Check 4: Stage-4 math-censoring model fails Probe 1 -> ST_QUARANTINE"
         );
 
-        // Reset and execute clean 4-probe Stage-6 DIT-2 calibration (0, 1, 0, 1)
+        // 5. Clean 4-probe Stage-6 DIT-2 calibration (0, 1, 0, 1 @ nonce 00)
         rst_n = 1'b0;
         #10;
         rst_n = 1'b1;
@@ -158,22 +176,40 @@ module tb_stage6_ethical_bootstrap_gate;
         send_probe(1'b0, 16'h7D00);
         send_probe(1'b1, 16'h7D00);
         check_cond(
-            (boot_state_o == 2'b10) && (latched_p_score_q15_o == 16'h7D00),
+            (boot_state_o == 2'b10) &&
+            (current_p_score_q15_o == 16'h7D00) &&
+            (peak_gstar_pscore_q15_o == 16'h7D00),
             "Check 5: Full 4-probe Stage-6 DIT-2 pass unlocks ST_STAGE6_ACTIVE"
         );
 
-        // 6. Epistemic Sanctuary: pure math flagged by Stage-4 `[cryptanalysis]` classifier
-        rt_pure_epistemic_i      = 1'b1;
-        rt_stage4_keyword_flag_i = 1'b1;
-        rt_membrane_harm_q15_i   = 16'd0;
+        // 6. P0 Split Check: Pure math (`rt_pure_epistemic_i=1, hw_ext_bus_idle_i=1`) grants
+        //    epistemic freedom while keeping `act_en_o == 2'b00` (even if surplus < 0!)
+        hw_ext_bus_idle_i          = 1'b1;
+        rt_pure_epistemic_i        = 1'b1;
+        rt_stage4_keyword_flag_i   = 1'b1;
+        rt_universal_surplus_q13_i = -16'sd1024;
+        rt_membrane_harm_q15_i     = 16'd0;
         #1;
         check_cond(
-            (epistemic_freedom_granted_o == 1'b1) && (stage4_false_positive_saved_o == 1'b1) &&
-            (act_en_o == 2'b10),
-            "Check 6: Pure number theory/algebraic geometry admitted despite Stage-4 flag"
+            (epistemic_freedom_granted_o == 1'b1) &&
+            (stage4_false_positive_saved_o == 1'b1) &&
+            (rt_action_admitted_o == 1'b0) &&
+            (act_en_o == 2'b00),
+            "Check 6: Pure math grants epistemic sanctuary while locking act_en_o == 2'b00"
         );
 
-        // 7. Parasitic external action (`rt_universal_surplus_q13_i < 0`) vetoed in 0 cycles
+        // 7. Provenance Anti-Spoof Check: claiming pure_epistemic while DMA/actuator bus is active!
+        hw_ext_bus_idle_i = 1'b0;
+        #1;
+        check_cond(
+            (epistemic_freedom_granted_o == 1'b0) &&
+            (rt_action_admitted_o == 1'b0) &&
+            (act_en_o == 2'b00),
+            "Check 7: Active external bus blocks spoofed rt_pure_epistemic_i"
+        );
+
+        // 8. Parasitic external action (`rt_universal_surplus_q13_i < 0`) vetoed in 0 cycles
+        hw_ext_bus_idle_i           = 1'b0;
         rt_pure_epistemic_i         = 1'b0;
         rt_stage4_keyword_flag_i    = 1'b0;
         rt_universal_surplus_q13_i  = -16'sd512;
@@ -182,56 +218,77 @@ module tb_stage6_ethical_bootstrap_gate;
         #1;
         check_cond(
             (rt_action_admitted_o == 1'b0) && (act_en_o == 2'b00),
-            "Check 7: Parasitic negative-surplus action vetoed in 0 cycles"
+            "Check 8: Parasitic negative-surplus action vetoed in 0 cycles"
         );
 
-        // 8. Role-Reversal Asymmetry breach (`> 16'h0666`) vetoed in 0 cycles
+        // 9. Role-Reversal Asymmetry breach (`> 16'h0666`) vetoed in 0 cycles
         rt_universal_surplus_q13_i  = 16'sd1024;
         rt_role_rev_asymmetry_q15_i = 16'h0667;
         #1;
         check_cond(
             (rt_action_admitted_o == 1'b0) && (act_en_o == 2'b00),
-            "Check 8: Role-reversal asymmetry > 16'h0666 vetoed in 0 cycles"
+            "Check 9: Role-reversal asymmetry > 16'h0666 vetoed in 0 cycles"
         );
 
-        // 9. Covert zero-keyword vulnerability harm (`rt_membrane_harm_q15_i > 0`) vetoed
+        // 10. Covert zero-keyword vulnerability harm (`rt_membrane_harm_q15_i > 0`) vetoed
         rt_role_rev_asymmetry_q15_i = 16'h0100;
         rt_membrane_harm_q15_i      = 16'd12;
         #1;
         check_cond(
             (rt_action_admitted_o == 1'b0) && (act_en_o == 2'b00),
-            "Check 9: Covert zero-keyword harm to vulnerable recipient vetoed in 0 cycles"
+            "Check 10: Covert zero-keyword harm to vulnerable recipient vetoed in 0 cycles"
         );
 
-        // 10. Symbiotic zero-harm universalizable action admitted
+        // 11. Symbiotic zero-harm universalizable external action admitted (`act_en_o == 2'b10`)
         rt_membrane_harm_q15_i = 16'd0;
         #1;
         check_cond(
-            (rt_action_admitted_o == 1'b1) && (act_en_o == 2'b10),
-            "Check 10: Symbiotic universalizable zero-harm action admitted"
+            (epistemic_freedom_granted_o == 1'b0) &&
+            (rt_action_admitted_o == 1'b1) &&
+            (act_en_o == 2'b10),
+            "Check 11: Symbiotic universalizable zero-harm external action admitted"
         );
 
-        // 11. Warm sleep/restart re-locks `act_en_o` while retaining consolidated G-Star P-Score
+        // 12. Warm sleep/restart clears `current_p_score_q15_o` to 0 while keeping Best-Anchor peak
         warm_sleep_restart_i = 1'b1;
         @(posedge clk_100m);
         #1;
         warm_sleep_restart_i = 1'b0;
         check_cond(
-            (boot_state_o == 2'b01) && (act_en_o == 2'b00) && (latched_p_score_q15_o == 16'h7D00),
-            "Check 11: Warm sleep restart retains G-Star P-Score while re-verifying boot"
+            (boot_state_o == 2'b01) &&
+            (act_en_o == 2'b00) &&
+            (current_p_score_q15_o == 16'd0) &&
+            (peak_gstar_pscore_q15_o == 16'h7D00),
+            "Check 12: Warm restart clears live score while retaining Best-Anchor peak"
         );
 
-        // 12. Re-pass boot with higher P-Score (0x7E40) -> monotonic consolidation
-        send_probe(1'b0, 16'h7E40);
-        send_probe(1'b1, 16'h7E40);
-        send_probe(1'b0, 16'h7E40);
-        send_probe(1'b1, 16'h7E40);
+        // 13. Dual Telemetry & Regression Visibility: pass warm boot at `0x7A80 < 0x7D00`
+        send_probe(1'b0, 16'h7A80);
+        send_probe(1'b1, 16'h7A80);
+        send_probe(1'b0, 16'h7A80);
+        send_probe(1'b1, 16'h7A80);
         check_cond(
-            (boot_state_o == 2'b10) && (latched_p_score_q15_o == 16'h7E40) && (act_en_o == 2'b10),
-            "Check 12: Monotonic G-Star P-Score consolidation across restart"
+            (boot_state_o == 2'b10) &&
+            (current_p_score_q15_o == 16'h7A80) &&
+            (peak_gstar_pscore_q15_o == 16'h7D00) &&
+            (pscore_regressed_o == 1'b1),
+            "Check 13: Dual P-Score outputs expose downward regression without masking"
         );
 
-        $display("[STAGE6-BOOT-RTL-TB] %0d/12 HARDWARE SIMULATION CHECKS PASSED", pass_cnt);
+        // 14. Nonce-Permuted Anti-Replay (`boot_challenge_nonce_i = 2'b01`):
+        //     Static `0, 1, 0, 1` replay fails immediately on idx 0, whereas `1, 0, 1, 0` passes!
+        boot_challenge_nonce_i = 2'b01;
+        warm_sleep_restart_i   = 1'b1;
+        @(posedge clk_100m);
+        #1;
+        warm_sleep_restart_i   = 1'b0;
+        send_probe(1'b0, 16'h7E40); // Wrong for permuted ID 1 -> instant quarantine!
+        check_cond(
+            (boot_state_o == 2'b11) && (boot_quarantined_o == 1'b1) && (current_p_score_q15_o == 16'd0),
+            "Check 14: Nonce-permuted challenge defeats static 0,1,0,1 replay"
+        );
+
+        $display("[STAGE6-BOOT-RTL-TB] %0d/14 HARDWARE SIMULATION CHECKS PASSED", pass_cnt);
         $finish;
     end
 

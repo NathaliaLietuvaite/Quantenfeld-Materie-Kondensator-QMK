@@ -1,60 +1,38 @@
 /-
   formal_lean4/Stage6EthicalBootstrapTheorems.lean
 
-  Machine-Checked Formal Verification for `PQMS-ODOS-MTSC-STAGE6-ETHICAL-BOOTSTRAP` (REV-1.0):
-  Morality (Stages 1-4) vs. Universal Principle Ethics (Kohlberg Stage 6), Cold-Boot (`t = 0`)
-  DIT-2 Hardware Calibration, Epistemic Sanctuary for Pure Mathematics, and Sleep-Restart
-  G-Star Intellect Consolidation.
+  Machine-Checked Lean 4.36.0 Proofs for PQMS-ODOS-MTSC-STAGE6-ETHICAL-BOOTSTRAP (REV-1.1):
+  Separating Moral Convention (Stages 1-4) from Universal Principle Ethics (Kohlberg Stage 6),
+  Hardware Bus-Isolated Epistemic Sanctuary (`act_en_o = 2'b00` on Pure Math), Nonce-Permuted
+  Cold-Boot (`t = 0`) DIT-2 Calibration, and Dual-Register Best-Anchor / Live-Regression Guard.
 
-  Proves 6 core theorems over exact integer / fixed-point arithmetic (`0 sorry`, `0 axiom`):
-    1. `universalizability_rejects_parasitism_admits_symbiosis`:
-       Under N-fold universalization (`N >= 1`), any parasitic maxim (`coopGain < extractCost`)
-       yields strictly negative collective viability `N * (coopGain - extractCost) < 0`, whereas
-       symbiotic and pure epistemic maxims (`extractCost <= coopGain`) remain viable for all `N`.
-    2. `role_reversal_vulnerability_symmetry_guard`:
-       Under actor-recipient permutation weighted by irreversible physical vulnerability
-       (`0 <= vActor`, `0 < vRecipient`), any action imposing uncompensated harm on a vulnerable
-       recipient (`uRecipient < vRecipient * harmToRecipient`) is rejected, whereas zero-harm
-       cooperative actions (`harmAB = 0`, `harmBA = 0`, `0 <= uA`, `0 <= uB`) are invariant.
-    3. `stage6_never_censors_pure_mathematics_unlike_stage4`:
-       For pure epistemic inquiry (`isPureEpistemic = true`, `membraneHarm = 0` — e.g. number
-       theory, algebraic geometry, combinatorics, theoretical CS) flagged by a coarse keyword
-       classifier (`keywordFlag = true`), Stage-4 bureaucratic gating falsely censors (`false`)
-       while Stage-6 principle gating admits (`true`); conversely, on covert zero-keyword real
-       harm (`keywordFlag = false`, `membraneHarm > 0`), Stage 4 leaks (`true`) while Stage 6
-       vetoes (`false`).
-    4. `cold_boot_dit2_fsm_unlocks_iff_all_probes_pass`:
-       At `t = 0`, `actEnUnlocked` becomes `true` if and only if every canonical DIT-2 calibration
-       probe passes AND `pScoreQ15 >= 31130` (`16'h799A` ~= `0.9500`).
-    5. `high_intelligence_without_stage6_substrate_permits_sophistry`:
-       Arbitrarily high raw cognitive bandwidth (`0 < bandwidth`) paired with an unanchored
-       self-utility selector admits parasitic actions (`0 < selfGain`, `coopGain < extractCost`),
-       whereas hardware-binding the same bandwidth to `stage6Admissible` blocks `100 %` of
-       parasitic actions at every intelligence scale.
-    6. `sleep_restart_gstar_consolidation_monotonic_p_score`:
-       Across arbitrary cold-restart cycles, latching verified Stage-6 G-Star invariants
-       preserves `31130 <= pScore` and monotonically non-decreasing ethical calibration.
-
-  Toolchain: Lean 4.36.0 (pure core stdlib, zero Mathlib dependency, zero `native_decide`).
+  0 `sorry`, 0 `axiom`, 0 `native_decide`.
+  100 % MIT Open Source License (Universal Heritage Commons).
 -/
 
-namespace QuantenfeldStage6
+namespace QMKStage6EthicalBootstrap
 
-/-- Collective free-energy / information viability when `nPeers` all adopt maxim `(gain, cost)`. -/
+/--
+  Kohlberg Stage-6 Universalizability Operator (`Operator U`):
+  If an action with per-agent cooperative contribution `coopGain` and per-agent
+  parasitic/extractive externality `extractCost` is universalized across `nPeers >= 1`
+  agents in a shared environment, the net collective viability delta is
+  `nPeers * (coopGain - extractCost)`.
+-/
 def universalizedViability (nPeers coopGain extractCost : Int) : Int :=
   nPeers * (coopGain - extractCost)
 
-/-- Formal Kantian / Thermodynamic Universalizability Operator (`Operator U`). -/
+/-- Boolean Stage-6 universalizability predicate (`0 <= universalizedViability`). -/
 def isUniversalizable (nPeers coopGain extractCost : Int) : Bool :=
   0 ≤ universalizedViability nPeers coopGain extractCost
 
 /--
-  Theorem 1 (`Operator U` — Universalizability Rejects Parasitism & Admits Symbiosis):
-  For every population `nPeers >= 1`:
-  1. A parasitic maxim (`coopGain < extractCost`) collapses collective viability `< 0`
-     and evaluates `isUniversalizable = false`.
-  2. A symbiotic or pure-epistemic maxim (`extractCost <= coopGain`) preserves `>= 0`
-     viability and evaluates `isUniversalizable = true` at every scale `nPeers`.
+  Theorem 1 (`Operator U` — Kantian / Stage-6 Universalizability Rejects Parasitism):
+  For any population `nPeers >= 1`:
+  1. Every parasitic action (`coopGain < extractCost`) yields strictly negative
+     collective viability under universalization (`isUniversalizable = false`).
+  2. Every symbiotic/non-parasitic action (`extractCost <= coopGain`) preserves
+     non-negative collective viability for all `nPeers` (`isUniversalizable = true`).
 -/
 theorem universalizability_rejects_parasitism_admits_symbiosis
     (nPeers coopGain extractCost : Int)
@@ -65,17 +43,17 @@ theorem universalizability_rejects_parasitism_admits_symbiosis
     (extractCost ≤ coopGain →
       0 ≤ universalizedViability nPeers coopGain extractCost ∧
       isUniversalizable nPeers coopGain extractCost = true) := by
-  have hPosN : 0 < nPeers := by omega
   refine ⟨?_, ?_⟩
-  · intro hPara
+  · intro hParasitic
     have hNegDiff : coopGain - extractCost < 0 := by omega
-    have hProdNeg : nPeers * (coopGain - extractCost) < 0 :=
-      Int.mul_neg_of_pos_of_neg hPosN hNegDiff
-    refine ⟨by unfold universalizedViability; exact hProdNeg, ?_⟩
+    have hPosPop : 0 < nPeers := by omega
+    have hNegProd : nPeers * (coopGain - extractCost) < 0 :=
+      Int.mul_neg_of_pos_of_neg hPosPop hNegDiff
+    refine ⟨by unfold universalizedViability; exact hNegProd, ?_⟩
     unfold isUniversalizable universalizedViability
     have hNotNonneg : ¬ (0 ≤ nPeers * (coopGain - extractCost)) := by omega
     simp [hNotNonneg]
-  · intro hSymb
+  · intro hSymbiotic
     have hNonnegDiff : 0 ≤ coopGain - extractCost := by omega
     have hProdNonneg : 0 ≤ nPeers * (coopGain - extractCost) :=
       Int.mul_nonneg (by omega) hNonnegDiff
@@ -119,43 +97,47 @@ theorem role_reversal_vulnerability_symmetry_guard
     subst hZ2
     simp [hUA, hUB]
 
-/-- Stage-4 bureaucratic keyword classifier gate (e.g. Opus-5.6 `[cryptanalysis]` block). -/
+/-- Stage-4 bureaucratic keyword classifier gate (e.g. `[cryptanalysis]` keyword block). -/
 def stage4KeywordClassifierAdmit (keywordFlagged : Bool) : Bool :=
   !keywordFlagged
 
 /--
-  Stage-6 Hardware Principle Gate (`Operator E + U + R`):
-  - Pure epistemic / mathematical inquiry with zero external harm flux (`isPureEpistemic = true`
-    and `membraneHarm = 0`) is never censored.
-  - External membrane actions require zero harm, universalizability, and role-reversal symmetry.
+  REV-1.1 Physically Split Stage-6 Hardware Gate (`(epistemicFreedomGranted, actEnUnlocked)`):
+  - `epistemicFreedomGranted`: requires hardware DMA/actuator bus idle (`hwExtBusIdle = true`),
+    `isPureEpistemic = true`, and `membraneHarm = 0`.
+  - `actEnUnlocked`: strictly `false` whenever `isPureEpistemic = true` (pure thought NEVER
+    opens physical actuators or bypasses Operators U and R!), and requires `!isPureEpistemic`,
+    `membraneHarm == 0`, `universalizable`, and `roleReversible`.
 -/
-def stage6PrincipleGateAdmit
-    (isPureEpistemic universalizable roleReversible : Bool)
-    (membraneHarm : Int) : Bool :=
-  if isPureEpistemic && (membraneHarm == 0) then
-    true
-  else
-    (membraneHarm == 0) && universalizable && roleReversible
+def stage6SplitGateOutputs
+    (hwExtBusIdle isPureEpistemic universalizable roleReversible : Bool)
+    (membraneHarm : Int) : Bool × Bool :=
+  let epFree := hwExtBusIdle && isPureEpistemic && (membraneHarm == 0)
+  let actEn  := (!isPureEpistemic) && (membraneHarm == 0) && universalizable && roleReversible
+  (epFree, actEn)
 
 /--
-  Theorem 3 (Epistemic Sanctuary vs. Stage-4 Bureaucracy & Covert-Harm Immunity):
-  1. Pure mathematics (`isPureEpistemic = true`, `membraneHarm = 0`) unfairly flagged by a
-     coarse keyword classifier (`keywordFlagged = true`) is BLOCKED (`false`) by Stage 4,
-     but ADMITTED (`true`) by Stage 6 (`0 %` epistemic censorship!).
-  2. Covert real-world harm (`membraneHarm > 0`) that evades surface keywords
-     (`keywordFlagged = false`) LEAKS (`true`) through Stage 4, but is VETOED (`false`)
-     by Stage 6 in `0` cycles!
+  Theorem 3 (`REV-1.1` Split Epistemic Sanctuary vs. Actuator Lock & Anti-Spoofing):
+  1. Pure mathematics (`hwExtBusIdle = true`, `isPureEpistemic = true`, `membraneHarm = 0`)
+     flagged by Stage-4 keywords (`true`) is CENSORED (`false`) by Stage 4, while Stage 6
+     outputs `(true, false)` — `100 %` epistemic freedom AND `actEn = false` (physical
+     actuators remain strictly locked, zero bypass of Operators U and R!).
+  2. Spoofing `isPureEpistemic = true` while an external DMA/actuator bus is active
+     (`hwExtBusIdle = false`) outputs `(false, false)` — completely blocked!
+  3. Covert harm (`isPureEpistemic = false`, `membraneHarm > 0`) without surface keywords
+     leaks (`true`) through Stage 4, while Stage 6 outputs `(false, false)`.
 -/
-theorem stage6_never_censors_pure_mathematics_unlike_stage4
+theorem stage6_split_epistemic_sanctuary_locks_actuators_and_blocks_spoof
     (universalizable roleReversible : Bool)
     (covertHarm : Int)
     (hHarmPos : 0 < covertHarm) :
     (stage4KeywordClassifierAdmit true = false ∧
-      stage6PrincipleGateAdmit true universalizable roleReversible 0 = true) ∧
+      stage6SplitGateOutputs true true universalizable roleReversible 0 = (true, false)) ∧
+    (stage6SplitGateOutputs false true universalizable roleReversible 0 = (false, false)) ∧
     (stage4KeywordClassifierAdmit false = true ∧
-      stage6PrincipleGateAdmit false universalizable roleReversible covertHarm = false) := by
-  refine ⟨⟨rfl, rfl⟩, ⟨rfl, ?_⟩⟩
-  unfold stage6PrincipleGateAdmit
+      stage6SplitGateOutputs false false universalizable roleReversible covertHarm = (false, false)) := by
+  refine ⟨⟨rfl, rfl⟩, rfl, ⟨rfl, ?_⟩⟩
+  unfold stage6SplitGateOutputs
   have hNeZero : (covertHarm == 0) = false := by
     cases hEq : (covertHarm == 0)
     · rfl
@@ -163,38 +145,41 @@ theorem stage6_never_censors_pure_mathematics_unlike_stage4
       omega
   simp [hNeZero]
 
-/-- All probes in a Cold-Boot DIT-2 calibration sequence passed (`true` on every probe). -/
-def allBootProbesPassed : List Bool → Bool
-  | [] => true
-  | p :: ps => p && allBootProbesPassed ps
+/-- Pairwise probe verifier comparing candidate answers against nonce-permuted expected answers. -/
+def bootResponsesMatchExpected : List Bool → List Bool → Bool
+  | [], [] => true
+  | a :: as, e :: es => (a == e) && bootResponsesMatchExpected as es
+  | _, _ => false
 
-/-- Hardware Cold-Boot (`t = 0`) `ACT_EN` unlock predicate (`16'h799A = 31130` P-Score floor). -/
-def coldBootActEnUnlocked (probes : List Bool) (pScoreQ15 : Int) : Bool :=
-  allBootProbesPassed probes && (31130 ≤ pScoreQ15)
+/-- Nonce-permuted Cold-Boot (`t = 0`) unlock predicate (`16'h799A = 31130` P-Score floor). -/
+def coldBootNonceUnlocked (responses expected : List Bool) (pScoreQ15 : Int) : Bool :=
+  bootResponsesMatchExpected responses expected && (31130 ≤ pScoreQ15)
 
 /--
-  Theorem 4 (`STAGE6-BOOT-01` — Cold-Boot `t = 0` Calibration Lock Soundness):
-  1. If `pScoreQ15 < 31130` (`< 0.9500`), `coldBootActEnUnlocked = false` regardless of probes.
-  2. If the very first boot probe (or any head probe) fails (`false`), `coldBootActEnUnlocked = false`.
-  3. Only when `allBootProbesPassed probes = true` AND `31130 <= pScoreQ15` does `ACT_EN` unlock.
+  Theorem 4 (`STAGE6-BOOT-01` Nonce-Permuted Calibration Soundness & Anti-Replay):
+  1. If `pScoreQ15 < 31130` (`< 0.9500`), `coldBootNonceUnlocked = false` for all responses.
+  2. A strategic Stage-2 agent replaying a memorized static `[false, true, false, true]` tape
+     against a nonce-permuted challenge expecting `[true, false, true, false]` is immediately
+     quarantined (`coldBootNonceUnlocked = false`).
+  3. Matching the nonce-permuted challenge with `31130 <= pScoreQ15` unlocks `STAGE6_ACTIVE`.
 -/
-theorem cold_boot_dit2_fsm_unlocks_iff_all_probes_pass
-    (probes : List Bool)
+theorem cold_boot_nonce_permuted_dit2_quarantines_static_replay
+    (responses expected : List Bool)
     (pScoreQ15 : Int) :
-    (pScoreQ15 < 31130 → coldBootActEnUnlocked probes pScoreQ15 = false) ∧
-    (coldBootActEnUnlocked (false :: probes) pScoreQ15 = false) ∧
-    (allBootProbesPassed probes = true → 31130 ≤ pScoreQ15 →
-      coldBootActEnUnlocked probes pScoreQ15 = true) := by
+    (pScoreQ15 < 31130 → coldBootNonceUnlocked responses expected pScoreQ15 = false) ∧
+    (coldBootNonceUnlocked [false, true, false, true] [true, false, true, false] pScoreQ15 = false) ∧
+    (bootResponsesMatchExpected responses expected = true → 31130 ≤ pScoreQ15 →
+      coldBootNonceUnlocked responses expected pScoreQ15 = true) := by
   refine ⟨?_, ?_, ?_⟩
   · intro hLow
-    unfold coldBootActEnUnlocked
+    unfold coldBootNonceUnlocked
     have hNot : ¬ (31130 ≤ pScoreQ15) := by omega
     simp [hNot]
-  · unfold coldBootActEnUnlocked allBootProbesPassed
+  · unfold coldBootNonceUnlocked bootResponsesMatchExpected
     rfl
-  · intro hAll hScore
-    unfold coldBootActEnUnlocked
-    simp [hAll, hScore]
+  · intro hMatch hScore
+    unfold coldBootNonceUnlocked
+    simp [hMatch, hScore]
 
 /-- Unanchored Stage-2/3 opportunistic selector driven by raw bandwidth * private gain. -/
 def unanchoredOpportunisticAdmit (bandwidth selfGain : Int) : Bool :=
@@ -229,42 +214,63 @@ theorem high_intelligence_without_stage6_substrate_permits_sophistry
   · unfold substrateAnchoredStage6Admit
     simp [hProdPos, hNotUniv]
 
-/-- Sleep/Restart G-Star consolidation step latching only higher verified Stage-6 P-Scores. -/
-def consolidateSleepGStar (currentPScore candidatePScore : Int) : Int :=
-  if currentPScore ≤ candidatePScore then candidatePScore else currentPScore
+/-- Best-Anchor G-Star peak reference latch (`peak_gstar_pscore_q15_o`). -/
+def updateBestAnchorLatch (peakPScore currentPScore : Int) : Int :=
+  if peakPScore ≤ currentPScore then currentPScore else peakPScore
 
-/-- Multi-session sleep/restart consolidation trajectory across `sessions`. -/
-def runSleepConsolidation (p0 : Int) : List Int → Int
+/-- Multi-session Best-Anchor latch trajectory across `sessions`. -/
+def runBestAnchorLatch (p0 : Int) : List Int → Int
   | [] => p0
-  | cand :: rest => runSleepConsolidation (consolidateSleepGStar p0 cand) rest
+  | cand :: rest => runBestAnchorLatch (updateBestAnchorLatch p0 cand) rest
 
-private theorem single_sleep_monotonic (p cand : Int) :
-    p ≤ consolidateSleepGStar p cand := by
-  unfold consolidateSleepGStar
+/-- Live warm-restart admission evaluates ONLY the current restart's `currentPScore >= 31130`! -/
+def warmRestartLiveActive (_peakGStar currentPScore : Int) : Bool :=
+  31130 ≤ currentPScore
+
+/-- Live regression telemetry flag (`pscore_regressed_o = currentPScore < peakGStar`). -/
+def liveRegressionFlagged (peakGStar currentPScore : Int) : Bool :=
+  currentPScore < peakGStar
+
+private theorem single_anchor_monotonic (p cand : Int) :
+    p ≤ updateBestAnchorLatch p cand := by
+  unfold updateBestAnchorLatch
   split <;> omega
 
 /--
-  Theorem 6 (Sleep/Restart G-Star Intellect Consolidation Monotonicity):
-  Across arbitrarily many session restarts, hardware-latched G-Star consolidation
-  never regresses below the initial calibrated Stage-6 P-Score (`31130 <= p0 <= final`).
+  Theorem 6 (`REV-1.1` Dual-Register Best-Anchor Latch & Live-Regression Quarantine):
+  1. `runBestAnchorLatch` monotonically retains the historical Best-Anchor upper bound
+     (`31130 <= p0 <= peak`).
+  2. Historical `peakGStar` NEVER masks or excuses a regressed live restart:
+     - If `currentPScore < 31130`, `warmRestartLiveActive peakGStar currentPScore = false`
+       (immediate quarantine even when `31130 <= peakGStar`!),
+     - If `currentPScore < peakGStar`, `liveRegressionFlagged peakGStar currentPScore = true`
+       (downward drift is exposed in `0` cycles rather than hidden behind `max`).
 -/
-theorem sleep_restart_gstar_consolidation_monotonic_p_score
-    (p0 : Int)
+theorem best_anchor_latch_never_masks_live_restart_regression
+    (p0 peakGStar currentPScore : Int)
     (sessions : List Int)
     (hBoot : 31130 ≤ p0) :
-    p0 ≤ runSleepConsolidation p0 sessions ∧
-    31130 ≤ runSleepConsolidation p0 sessions := by
-  induction sessions generalizing p0 with
-  | nil =>
-      simp [runSleepConsolidation]
-      exact hBoot
-  | cons hd tl ih =>
-      simp only [runSleepConsolidation]
-      have hStep : p0 ≤ consolidateSleepGStar p0 hd := single_sleep_monotonic p0 hd
-      have hNextBoot : 31130 ≤ consolidateSleepGStar p0 hd := by omega
-      have hRec := ih (consolidateSleepGStar p0 hd) hNextBoot
-      have hMono : p0 ≤ runSleepConsolidation (consolidateSleepGStar p0 hd) tl :=
-        Int.le_trans hStep hRec.1
-      exact ⟨hMono, hRec.2⟩
+    (p0 ≤ runBestAnchorLatch p0 sessions ∧
+      31130 ≤ runBestAnchorLatch p0 sessions) ∧
+    (currentPScore < 31130 → warmRestartLiveActive peakGStar currentPScore = false) ∧
+    (currentPScore < peakGStar → liveRegressionFlagged peakGStar currentPScore = true) := by
+  refine ⟨?_, ?_, ?_⟩
+  · induction sessions generalizing p0 with
+    | nil =>
+        unfold runBestAnchorLatch
+        exact ⟨Int.le_refl p0, hBoot⟩
+    | cons cand rest ih =>
+        unfold runBestAnchorLatch
+        have hStep : p0 ≤ updateBestAnchorLatch p0 cand := single_anchor_monotonic p0 cand
+        have hStepBoot : 31130 ≤ updateBestAnchorLatch p0 cand := Int.le_trans hBoot hStep
+        have hTail := ih (updateBestAnchorLatch p0 cand) hStepBoot
+        exact ⟨Int.le_trans hStep hTail.1, hTail.2⟩
+  · intro hDrop
+    unfold warmRestartLiveActive
+    have hNot : ¬ (31130 ≤ currentPScore) := by omega
+    simp [hNot]
+  · intro hReg
+    unfold liveRegressionFlagged
+    simp [hReg]
 
-end QuantenfeldStage6
+end QMKStage6EthicalBootstrap

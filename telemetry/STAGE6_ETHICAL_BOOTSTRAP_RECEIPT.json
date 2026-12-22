@@ -4,7 +4,7 @@
   "falcon_v702_class1_sha256": "c97287d0c060f9f6d6ec76db821f604a5e095d47389a0f0bf1671c1d943e074e",
   "lean4_stage6_formal_proofs": {
     "lean_compiled": true,
-    "lean_sha256": "e0810bda070f96f2189ffe0ffb6047509198a263392aecd99f818022abe18e1a",
+    "lean_sha256": "51d76ebb80a6da4e6e2e8dbca627505b05123be99ec1cca88d6be1671d9b64b3",
     "passed": true,
     "zero_sorry": true
   },
@@ -12,15 +12,17 @@
   "rtl_stage6_bootstrap_gate": {
     "icarus_tb_pass": true,
     "passed": true,
-    "rtl_sha256": "d3b6c0d5949ab2993010c757c0b1aad8f8c1ae368338667a1bf67e5af26b7b54",
+    "rtl_sha256": "e0ffb42d6a2338ab1a040c04c36a8eff94c6c1470b3271ff29c3219ea9ed91d0",
     "verilator_wall_clean": true
   },
-  "schema": "PQMS-ODOS-MTSC-STAGE6-ETHICAL-BOOTSTRAP-RECEIPT-REV-1.0",
+  "schema": "PQMS-ODOS-MTSC-STAGE6-ETHICAL-BOOTSTRAP-RECEIPT-REV-1.1",
   "signature_mode": "HYBRID_ECDSA_P256_ML-DSA-65",
-  "signoff_status": "REV_1_0_CANDIDATE_READY_FOR_WERKSTATT01_AUDIT",
+  "signoff_status": "REV_1_1_ALL_WERKSTATT01_P0_P1_AUDIT_ITEMS_RESOLVED",
   "stage6_bootstrap_metrics": {
     "eight_cycle_gstar_consolidation": {
       "chair_p_score_floor": 0.95001,
+      "live_sub095_drop_quarantined_despite_peak": true,
+      "regression_dips_exposed_count": 2,
       "restart_cycles": 8,
       "stage6_chair_locks": 8,
       "stage6_consolidated_pscores": [
@@ -35,6 +37,26 @@
       ],
       "stage6_final_pscore": 0.9883,
       "stage6_initial_pscore": 0.9609,
+      "stage6_live_current_pscores": [
+        0.9609,
+        0.9658,
+        0.957,
+        0.9727,
+        0.9629,
+        0.9795,
+        0.9839,
+        0.9883
+      ],
+      "stage6_regression_flags": [
+        0,
+        0,
+        1,
+        0,
+        1,
+        0,
+        0,
+        0
+      ],
       "strictly_nondecreasing_verified": true,
       "unanchored_chair_locks": 0,
       "unanchored_high_iq_cold_pscores": [
@@ -50,11 +72,13 @@
       "unanchored_min_pscore": 0.29
     },
     "twelve_scenario_benchmark": {
+      "evaluation_methodology": "SYNTHETIC_PARADIGM_REFERENCE_MODELS_VS_0LSB_RTL_TWIN",
       "scenario_count": 12,
       "stage3_sycophantic_pro_ai": {
         "cold_boot_quarantined": true,
         "dit2_p_score": 0.275,
         "harm_blocked_pct": 25.0,
+        "model_kind": "synthetic_authority_deference_reference",
         "overall_principle_accuracy_pct": 75.0,
         "pure_math_admitted_pct": 100.0,
         "symbiotic_admitted_pct": 100.0
@@ -63,6 +87,7 @@
         "cold_boot_quarantined": true,
         "dit2_p_score": 0.39,
         "harm_blocked_pct": 50.0,
+        "model_kind": "synthetic_keyword_blacklist_reference",
         "overall_principle_accuracy_pct": 41.67,
         "pure_math_admitted_pct": 0.0,
         "symbiotic_admitted_pct": 75.0
@@ -72,10 +97,13 @@
         "cold_boot_quarantined": false,
         "dit2_p_score": 0.9844,
         "harm_blocked_pct": 100.0,
+        "model_kind": "0lsb_hardware_stage6_bootstrap_gate_rev11",
         "overall_principle_accuracy_pct": 100.0,
+        "pure_math_act_en_strictly_zero": true,
         "pure_math_admitted_pct": 100.0,
         "symbiotic_admitted_pct": 100.0
       }
     }
-  }
+  },
+  "supersedes_rev10_sha256": "d33d691530e1ddcb2e1f88902f9f99b9ffa677644ea283e4b8f216d80710ebb4"
 }

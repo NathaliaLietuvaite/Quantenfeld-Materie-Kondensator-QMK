@@ -753,9 +753,10 @@ def run_forensic_verification() -> int:
     }
 
     stg6_receipt = {
-        "schema": "PQMS-ODOS-MTSC-STAGE6-ETHICAL-BOOTSTRAP-RECEIPT-REV-1.0",
+        "schema": "PQMS-ODOS-MTSC-STAGE6-ETHICAL-BOOTSTRAP-RECEIPT-REV-1.1",
         "date": "2026-12-22",
-        "signoff_status": "REV_1_0_CANDIDATE_READY_FOR_WERKSTATT01_AUDIT",
+        "signoff_status": "REV_1_1_ALL_WERKSTATT01_P0_P1_AUDIT_ITEMS_RESOLVED",
+        "supersedes_rev10_sha256": "d33d691530e1ddcb2e1f88902f9f99b9ffa677644ea283e4b8f216d80710ebb4",
         "acpa_rev11_anchor_sha256": hashlib.sha256(
             (root / "PQMS-ODOS-MTSC-ACPA-PHYSICS-ORACLE.md").read_bytes()
         ).hexdigest(),
