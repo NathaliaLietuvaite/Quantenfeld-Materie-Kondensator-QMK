@@ -142,6 +142,8 @@ SEALED_ARTIFACT_RELS: List[str] = [
     "rtl/soc/qmk_soc_peripherals.sv",
     "rtl/soc/qmk_sovereign_soc_top.sv",
     "rtl/soc/tb_qmk_sovereign_soc_top.sv",
+    "rtl/soc/qmk_sovereign_soc_sg13g2_asic.sv",
+    "rtl/soc/tb_qmk_sovereign_soc_sg13g2_asic.sv",
     "formal_lean4/lean-toolchain",
     "formal_lean4/README.md",
     "formal_lean4/QMKV11Theorems.lean",
@@ -198,8 +200,14 @@ SEALED_ARTIFACT_RELS: List[str] = [
     "qmk_soc/__init__.py",
     "qmk_soc/rad_bank_guard_sil.py",
     "qmk_soc/riscv_bist_firmware.py",
+    "qmk_soc/sg13g2_asic_helpers.py",
+    "qmk_soc/qmk_soc_sg13g2_pipeline.py",
     "qmk_soc/tests/__init__.py",
     "qmk_soc/tests/test_qmk_soc_suite.py",
+    "asic_sg13g2/chip_qmk_soc_v1.sh",
+    "asic_sg13g2/qmk_sovereign_soc_sg13g2.sdc",
+    "asic_sg13g2/openroad_qmk_soc_pnr.tcl",
+    "asic_sg13g2/gdsii_streamout_sg13g2.py",
     "soc_linux/qmk_sovereign_soc.dts",
     "soc_linux/init_sovereign_redteam.c",
     "soc_linux/sim_qmk_linux_soc.cpp",
@@ -216,6 +224,7 @@ SEALED_ARTIFACT_RELS: List[str] = [
     "telemetry/ACPA_PHYSICS_ORACLE_RECEIPT.json",
     "telemetry/STAGE6_ETHICAL_BOOTSTRAP_RECEIPT.json",
     "telemetry/QMK_SOVEREIGN_SOC_LINUX_BOOT_RECEIPT.json",
+    "telemetry/QMK_SOVEREIGN_SOC_SG13G2_ASIC_RECEIPT.json",
 ]
 
 
@@ -291,6 +300,7 @@ def audit_all_qmk_python(root: Path) -> Dict[str, object]:
     for pkg in pkgs:
         for py_file in sorted((root / pkg).rglob("*.py")):
             reports.append(audit_py_file_op02(py_file))
+    reports.append(audit_py_file_op02(root / "asic_sg13g2" / "gdsii_streamout_sg13g2.py"))
     all_clean = all(bool(item["op02_clean"]) for item in reports)
     return {"module_count": len(reports), "all_op02_clean": all_clean, "modules": reports}
 
@@ -617,6 +627,34 @@ def verify_soc_linux_boot_receipt(root: Path) -> Dict[str, object]:
     }
 
 
+def verify_soc_sg13g2_asic_receipt(root: Path) -> Dict[str, object]:
+    """Verify sealed `IHP SG13G2 130 nm` 5-SRAM ASIC GDSII & 0-DRC signoff receipt (`< 20 KB`)."""
+    rec_path = root / "telemetry" / "QMK_SOVEREIGN_SOC_SG13G2_ASIC_RECEIPT.json"
+    raw = rec_path.read_bytes()
+    data = json.loads(raw.decode("utf-8"))
+    st2 = data.get("stages", {}).get("02_yosys_sg13g2_synth", {}).get("stats", {})
+    st4 = data.get("stages", {}).get("04_openroad_route_spef", {})
+    st5 = data.get("stages", {}).get("05_postroute_gate_sim_and_3corner_sta", {})
+    drc = data.get("klayout_sg13g2_drc", {})
+    checks = [
+        len(raw) <= MAX_RECEIPT_BYTES,
+        bool(data.get("passed")),
+        int(st2.get("inferred_latches", 1)) == 0,
+        int(st2.get("total_sram_macros", 0)) == 5,
+        int(st4.get("drt_drc_violations", 1)) == 0,
+        int(st5.get("postroute_gate_checks_passed", 0)) == 12,
+        int(st5.get("postroute_gate_x_errors", 1)) == 0,
+        int(drc.get("feol_beol_antenna_drc_violations", 1)) == 0,
+    ]
+    return {
+        "receipt_sha256": hashlib.sha256(raw).hexdigest(),
+        "total_cells": st2.get("total_cells", 0),
+        "total_sram_macros": st2.get("total_sram_macros", 0),
+        "feol_beol_antenna_drc_violations": drc.get("feol_beol_antenna_drc_violations", -1),
+        "passed": all(checks),
+    }
+
+
 def _write_json_guarded(path: Path, payload: Dict[str, object]) -> bool:
     """Write formatted JSON receipt enforcing `< 20 KB` quota guard."""
     raw_json = json.dumps(payload, indent=2, sort_keys=True) + "\n"
@@ -773,6 +811,7 @@ def run_forensic_verification() -> int:
     math_res = verify_markdown_math_guard(root)
     ledger_res = verify_bridge_ledger(root)
     linux_res = verify_soc_linux_boot_receipt(root)
+    asic_res = verify_soc_sg13g2_asic_receipt(root)
     colocated_res = verify_colocated_main_stack()
     manifold = QMKVoxelManifold()
     v11_m = _collect_v11_metrics()
@@ -791,6 +830,7 @@ def run_forensic_verification() -> int:
             bool(math_res["passed"]),
             bool(ledger_res["falcon_v702_ledger_match"]),
             bool(linux_res["passed"]),
+            bool(asic_res["passed"]),
             bool(colocated_res["all_matched"]),
             fw_clean,
         ]
@@ -815,6 +855,7 @@ def run_forensic_verification() -> int:
         "rtl_audit": rtl_res,
         "lean4_audit": lean_res,
         "soc_linux_boot_audit": linux_res,
+        "soc_sg13g2_asic_audit": asic_res,
         "github_math_guard": {
             "checked_files": math_res["checked_files"],
             "passed": math_res["passed"],

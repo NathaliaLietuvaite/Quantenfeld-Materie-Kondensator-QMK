@@ -178,7 +178,7 @@ def test_07_qmk_soc_op02_ast_hygiene() -> None:
     """Verify every Python file in `qmk_soc/` satisfies OP02 (`0` tabs, `0` semicolons, `CC <= 6`)."""
     root = qmk_repo_root()
     py_files = sorted((root / "qmk_soc").rglob("*.py"))
-    assert len(py_files) == 5
+    assert len(py_files) == 7
     for py_file in py_files:
         rep = audit_py_file_op02(py_file)
         assert rep["op02_clean"] is True, f"OP02 violation in {rep}"
@@ -292,3 +292,59 @@ def test_11_mainline_linux_6_6_lts_verilator_boot_receipt_and_mit_sources() -> N
         src_text = (root / rel).read_text(encoding="utf-8")
         assert "MIT" in src_text
         assert "SPDX-License-Identifier: GPL" not in src_text
+
+
+def test_12_ihp_sg13g2_130nm_asic_5sram_rtl_and_signoff_receipt() -> None:
+    """Verify synthesizable 5-SRAM `IHP SG13G2 130 nm` ASIC top (`0` warnings) & `0`-DRC GDSII receipt."""
+    root = qmk_repo_root()
+    env = build_eda_env()
+    rtl_files = [
+        str(root / "rtl" / "stage6_ethical_bootstrap_gate.sv"),
+        str(root / "rtl" / "acpa_physics_oracle_gate.sv"),
+        str(root / "rtl" / "robot_odos_supervisor.sv"),
+        str(root / "rtl" / "soc" / "qmk_rad_bank_guard.sv"),
+        str(root / "rtl" / "soc" / "qmk_system_minus1_mmio.sv"),
+        str(root / "rtl" / "soc" / "qmk_rv32ima_core.sv"),
+        str(root / "rtl" / "soc" / "qmk_boot_rom.sv"),
+        str(root / "rtl" / "soc" / "qmk_soc_peripherals.sv"),
+        str(root / "rtl" / "soc" / "qmk_sovereign_soc_sg13g2_asic.sv"),
+    ]
+    verilator_bin = shutil.which("verilator", path=env.get("PATH"))
+    assert verilator_bin is not None
+    pv = subprocess.run(
+        [
+            verilator_bin,
+            "--lint-only",
+            "-Wall",
+            "-sv",
+            "--top-module",
+            "qmk_sovereign_soc_sg13g2_asic",
+            *rtl_files,
+        ],
+        capture_output=True,
+        text=True,
+        env=env,
+    )
+    assert pv.returncode == 0, pv.stderr
+
+    gds_rep = audit_py_file_op02(root / "asic_sg13g2" / "gdsii_streamout_sg13g2.py")
+    assert gds_rep["op02_clean"] is True
+
+    rec_raw = (root / "telemetry" / "QMK_SOVEREIGN_SOC_SG13G2_ASIC_RECEIPT.json").read_bytes()
+    assert len(rec_raw) < 20480
+    rec = json.loads(rec_raw.decode("utf-8"))
+    assert rec["passed"] is True
+    assert "chip_ctl.sh" in rec["managed_via"]
+    st2 = rec["stages"]["02_yosys_sg13g2_synth"]["stats"]
+    assert st2["inferred_latches"] == 0
+    assert st2["total_sram_macros"] == 5
+    st4 = rec["stages"]["04_openroad_route_spef"]
+    assert st4["drt_drc_violations"] == 0
+    st5 = rec["stages"]["05_postroute_gate_sim_and_3corner_sta"]
+    assert st5["postroute_gate_checks_passed"] == 12
+    assert st5["postroute_gate_x_errors"] == 0
+    assert st5["corners"]["typ_1p20V_25C_83p3mhz_signoff"]["setup_slack_ns"] > 0.0
+    assert st5["corners"]["fast_1p32V_m40C_hold"]["hold_slack_ns"] > 0.0
+    assert st5["corners"]["slow_1p08V_125C_50mhz"]["setup_slack_ns"] > 0.0
+    assert rec["gdsii_streamout"]["sram_macro_instances_embedded"] == 5
+    assert rec["klayout_sg13g2_drc"]["feol_beol_antenna_drc_violations"] == 0

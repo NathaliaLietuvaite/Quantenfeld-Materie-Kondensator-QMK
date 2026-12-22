@@ -1,0 +1,171 @@
+{
+  "date": "2026-12-22",
+  "epistemic_register": "REGISTER_M",
+  "gdsii_streamout": {
+    "bbox_um": [
+      0.0,
+      0.0,
+      1728.0,
+      1280.0
+    ],
+    "cell_count_in_gds": 381,
+    "gds_path": "/home/nathalia/vmax_workspace/synth_state/qmk_sovereign_soc_v1/gds/qmk_sovereign_soc_sg13g2_asic.gds",
+    "gds_sha256": "ef132d9727d8cc392696f5cb97e9e2c50946a4972542b82ebe8947d3d4746556",
+    "gds_size_bytes": 72998126,
+    "gds_size_mb": 73.0,
+    "macro_resolution_mode": 0,
+    "minarea_patch_stats": {
+      "Metal2": {
+        "patched": 36689,
+        "small": 36693,
+        "unpatched": 4
+      },
+      "Metal3": {
+        "patched": 10678,
+        "small": 10679,
+        "unpatched": 1
+      },
+      "Metal4": {
+        "patched": 2417,
+        "small": 2417,
+        "unpatched": 0
+      },
+      "Metal5": {
+        "patched": 0,
+        "small": 0,
+        "unpatched": 0
+      }
+    },
+    "post_fill_metal_density_est_pct": {
+      "Metal1": 31.17,
+      "Metal2": 24.03,
+      "Metal3": 28.35,
+      "Metal4": 26.18,
+      "Metal5": 26.93
+    },
+    "same_wire_notches_closed": 4,
+    "sram_macro_instances_embedded": 5,
+    "top_cell": "qmk_sovereign_soc_sg13g2_asic"
+  },
+  "klayout_sg13g2_drc": {
+    "feol_beol_antenna_drc_violations": 0,
+    "feol_beol_antenna_rules": {},
+    "macro_density_rule_flags": 31,
+    "returncode": 1
+  },
+  "managed_via": "/home/nathalia/chip_ctl.sh (/home/nathalia/chip_qmk_soc_v1.sh)",
+  "passed": true,
+  "pdk": "IHP-Open-PDK ihp-sg13g2 (130 nm BiCMOS)",
+  "schema": "PQMS-QMK-SOVEREIGN-SOC-V1-SG13G2-130NM-ASIC-SIGNOFF-V1",
+  "stages": {
+    "01_rtl_5sram_cosim": {
+      "asic_top_sha256": "aa6766b3bc9d3e7b1ded55aa5ecf47e38e3047762dbef6dd7654c74ce8a9265f",
+      "rtl_5sram_checks_passed": 12,
+      "rtl_5sram_x_errors": 0,
+      "stage": "01_rtl_5sram_cosim",
+      "verilator_wall_warnings": 0
+    },
+    "02_yosys_sg13g2_synth": {
+      "stage": "02_yosys_sg13g2_synth",
+      "stats": {
+        "chip_area_mm2": 1.002996,
+        "chip_area_um2": 1002995.82,
+        "combinational_stdcells": 46898,
+        "inferred_latches": 0,
+        "sequential_dff_cells": 2959,
+        "sram_2048x32_macros": 1,
+        "sram_256x32_macros": 4,
+        "total_cells": 49862,
+        "total_sram_macros": 5
+      },
+      "synth_netlist_sha256": "7d1249e8b41bb3f3254b53f9971f777bcdcf52eab7c69b22b26e2ef2a1181afa"
+    },
+    "03_openroad_fp_pdn_cts": {
+      "area": {
+        "core_utilization_pct": 59.0,
+        "design_area_mm2": 1.217554,
+        "design_area_um2": 1217554.0
+      },
+      "cts_odb_sha256": "ef34697c86cd6fe66d42299efd9b623f977f0a5c11fccd3d874248f73b824927",
+      "cts_slacks": {
+        "hold_slack_ns": 0.25,
+        "setup_slack_ns": -0.964,
+        "tns_ns": -596.9017,
+        "wns_ns": -0.964
+      },
+      "die_area_mm2": 2.21184,
+      "die_um": [
+        1728.0,
+        1280.0
+      ],
+      "sram_macros_placed": 5,
+      "stage": "03_openroad_fp_pdn_cts"
+    },
+    "04_openroad_route_spef": {
+      "area": {
+        "core_utilization_pct": 59.0,
+        "design_area_mm2": 1.218425,
+        "design_area_um2": 1218425.0
+      },
+      "drt_drc_violations": 0,
+      "parasitics_source": "OPENRCX_DETAILED_SPEF",
+      "routed_def_sha256": "ef228af3418eb952b5c5b2db432a4cb08007a0d5e00106480037c22494f982a0",
+      "routed_netlist_sha256": "ee508996295a2101c1b36b0237b1a7ac559791b98365490d9a6961913eb373eb",
+      "spef_sha256": "85956f457c8ab85e756a74643eb591d8040f1fda541643a44096522916d934c1",
+      "stage": "04_openroad_route_spef"
+    },
+    "05_postroute_gate_sim_and_3corner_sta": {
+      "corners": {
+        "fast_1p32V_m40C_hold": {
+          "clock_ns": 12.0,
+          "corner": "fast_1p32V_m40C",
+          "fmax_mhz": 133.5,
+          "hold_slack_ns": 0.0721,
+          "setup_slack_ns": 4.5094,
+          "target_mhz": 83.33,
+          "tns_ns": 0.0,
+          "wns_ns": 0.0
+        },
+        "slow_1p08V_125C_50mhz": {
+          "clock_ns": 20.0,
+          "corner": "slow_1p08V_125C",
+          "fmax_mhz": 54.0,
+          "hold_slack_ns": 0.2534,
+          "setup_slack_ns": 1.4814,
+          "target_mhz": 50.0,
+          "tns_ns": 0.0,
+          "wns_ns": 0.0
+        },
+        "typ_1p20V_25C_100mhz": {
+          "clock_ns": 10.0,
+          "corner": "typ_1p20V_25C",
+          "fmax_mhz": 87.72,
+          "hold_slack_ns": 0.1437,
+          "power_vcd": {
+            "internal_power_mw": 25.3214,
+            "leakage_power_uw": 19.6625,
+            "switching_power_mw": 7.9688,
+            "total_power_mw": 33.3099
+          },
+          "setup_slack_ns": -1.4005,
+          "target_mhz": 100.0,
+          "tns_ns": -886.7025,
+          "wns_ns": -1.4005
+        },
+        "typ_1p20V_25C_83p3mhz_signoff": {
+          "clock_ns": 12.0,
+          "corner": "typ_1p20V_25C",
+          "fmax_mhz": 87.72,
+          "hold_slack_ns": 0.1437,
+          "setup_slack_ns": 0.5995,
+          "target_mhz": 83.33,
+          "tns_ns": 0.0,
+          "wns_ns": 0.0
+        }
+      },
+      "postroute_gate_checks_passed": 12,
+      "postroute_gate_x_errors": 0,
+      "stage": "05_postroute_gate_sim_and_3corner_sta"
+    }
+  }
+}

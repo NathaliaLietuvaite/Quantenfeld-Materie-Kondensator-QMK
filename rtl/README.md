@@ -6,6 +6,8 @@ Synthesizable IEEE 1800-2017 SystemVerilog phase-conjugate, single-dimer QND, `1
 
 | File | Target Spec | Role & Verification Scope (`REGISTER_M`) |
 | :--- | :---: | :--- |
+| [`soc/qmk_sovereign_soc_sg13g2_asic.sv`](soc/qmk_sovereign_soc_sg13g2_asic.sv) | **`QMK-SOVEREIGN-SOC-V1` (`SG13G2`)** | Physical `IHP SG13G2 130 nm` 5-SRAM Tape-Out Top-Level (`1728 × 1280 µm` = `2.212 mm²` die, `49,862` cells, `0` latches, `1× RM_IHPSG13_1P_2048x32_c2_bm_bist` + `4× RM_IHPSG13_1P_256x32_c2_bm_bist`, `0` DRT & `0` KLayout FEOL/BEOL/Antenna DRC violations, `87.72 MHz` typ / `33.31 mW` VCD power). |
+| [`soc/tb_qmk_sovereign_soc_sg13g2_asic.sv`](soc/tb_qmk_sovereign_soc_sg13g2_asic.sv) | **`QMK-SOVEREIGN-SOC-V1` (`SG13G2`)** | Pin-only `12/12` self-checking testbench verifying BOTH pre-synthesis 5-SRAM RTL and flattened post-route `IHP SG13G2` gate-level netlists (`x_err = 0` + VCD activity export). |
 | [`soc/qmk_sovereign_soc_top.sv`](soc/qmk_sovereign_soc_top.sv) | **`QMK-SOVEREIGN-SOC-V1`** | `100.0 MHz` Unified `100 % MIT` RISC-V (`RV32IMA + Sv32`) & `System -1` Guardian SoC Top-Level: integrates `qmk_rv32ima_core`, `qmk_boot_rom`, `CLINT`, `PLIC`, `UART16550`, `Sanctuary SRAM`, `4`-Bank Radiation-Gated RAM, and `qmk_system_minus1_mmio`. |
 | [`soc/tb_qmk_sovereign_soc_top.sv`](soc/tb_qmk_sovereign_soc_top.sv) | **`QMK-SOVEREIGN-SOC-V1`** | Self-checking `14/14` end-to-end SoC boot & red-team testbench (March-C- BIST bank-2 defect isolation, `Sv32` S-Mode paging, `0.0 ns` Atomknopf exploit block, mid-flight CME, `"LINX"` kernel handover). |
 | [`soc/qmk_rv32ima_core.sv`](soc/qmk_rv32ima_core.sv) | **`QMK-SOVEREIGN-SOC-V1`** | `100.0 MHz` Linux-capable `32`-Bit `RV32IMA_Zicsr_Zifencei` core (`M/S/U` modes, `medeleg`/`mideleg`, hardware `2`-level `Sv32` MMU page-table walker, cross-page `Zicclsm` unaligned Load/Store engine, `LR.W`/`SC.W`/`AMO*.W`, single-unit `64`-bit `RV32M`). |
@@ -30,9 +32,10 @@ Synthesizable IEEE 1800-2017 SystemVerilog phase-conjugate, single-dimer QND, `1
 | [`qmk_v10_voxel_synthesizer.sv`](qmk_v10_voxel_synthesizer.sv) | `QMK-RVC-V10` | `512`-pair (`1,024`-channel) antipodal phase-conjugate register bank + `0`-cycle ODOS cutoff. |
 | [`tb_qmk_v10_voxel_synthesizer.sv`](tb_qmk_v10_voxel_synthesizer.sv) | `QMK-RVC-V10` | Self-checking `5/5` hardware assertion testbench. |
 
-## Local Verification Commands (`REGISTER_M` — `108/108` Assertions, `0` Warnings)
+## Local Verification Commands (`REGISTER_M` — `120/120` Assertions, `0` Warnings)
 
 ```bash
+verilator --lint-only -Wall -sv --top-module qmk_sovereign_soc_sg13g2_asic rtl/stage6_ethical_bootstrap_gate.sv rtl/acpa_physics_oracle_gate.sv rtl/robot_odos_supervisor.sv rtl/soc/qmk_rad_bank_guard.sv rtl/soc/qmk_system_minus1_mmio.sv rtl/soc/qmk_rv32ima_core.sv rtl/soc/qmk_boot_rom.sv rtl/soc/qmk_soc_peripherals.sv rtl/soc/qmk_sovereign_soc_sg13g2_asic.sv
 verilator --lint-only -Wall -sv --top-module qmk_sovereign_soc_top rtl/stage6_ethical_bootstrap_gate.sv rtl/acpa_physics_oracle_gate.sv rtl/robot_odos_supervisor.sv rtl/soc/qmk_rad_bank_guard.sv rtl/soc/qmk_system_minus1_mmio.sv rtl/soc/qmk_rv32ima_core.sv rtl/soc/qmk_boot_rom.sv rtl/soc/qmk_soc_peripherals.sv rtl/soc/qmk_sovereign_soc_top.sv
 verilator --lint-only -Wall -sv rtl/soc/qmk_rad_bank_guard.sv
 verilator --lint-only -Wall -sv --top-module qmk_system_minus1_mmio rtl/stage6_ethical_bootstrap_gate.sv rtl/acpa_physics_oracle_gate.sv rtl/robot_odos_supervisor.sv rtl/soc/qmk_rad_bank_guard.sv rtl/soc/qmk_system_minus1_mmio.sv

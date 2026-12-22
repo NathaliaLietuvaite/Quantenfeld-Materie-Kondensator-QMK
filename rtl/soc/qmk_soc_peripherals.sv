@@ -62,7 +62,7 @@ module qmk_clint #(
             mtime_q        <= 64'd0;
             prescale_cnt_q <= 16'd0;
         end else begin
-            if (prescale_cnt_q + 16'd1 >= 16'(MTIME_PRESCALER)) begin
+            if (prescale_cnt_q + 16'd1 >= MTIME_PRESCALER[15:0]) begin
                 prescale_cnt_q <= 16'd0;
                 mtime_q        <= mtime_q + 64'd1;
             end else begin
@@ -374,6 +374,7 @@ module qmk_uart16550 #(
 
 endmodule
 
+`ifndef SYNTHESIS
 // -----------------------------------------------------------------------------
 // 4. Bus-Isolated Epistemic & Falsifiable-Physics Sanctuary SRAM (0x2000_0000)
 // -----------------------------------------------------------------------------
@@ -505,6 +506,7 @@ module qmk_four_bank_ram #(
     end
 
 endmodule
+`endif
 
 /* verilator lint_on DECLFILENAME */
 `default_nettype wire

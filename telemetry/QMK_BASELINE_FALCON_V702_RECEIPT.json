@@ -102,7 +102,7 @@
   },
   "op02_ast_audit": {
     "all_op02_clean": true,
-    "module_count": 49
+    "module_count": 52
   },
   "passed": true,
   "pq_hybrid_active": true,
@@ -140,10 +140,10 @@
     "soc_mmio_rtl": {
       "icarus_tb_pass": true,
       "passed": true,
-      "rtl_sha256": "eb121edded3fc1cf8b3e6579e8ab5ce41989d55178602f0dd2ffbe1bb71d56d0",
+      "rtl_sha256": "11741116cf315c4583af0030bbd5bf77cf24c2492e10b5b436f94725566e789d",
       "verilator_wall_clean": true
     },
-    "soc_mmio_rtl_sha256": "eb121edded3fc1cf8b3e6579e8ab5ce41989d55178602f0dd2ffbe1bb71d56d0",
+    "soc_mmio_rtl_sha256": "11741116cf315c4583af0030bbd5bf77cf24c2492e10b5b436f94725566e789d",
     "soc_top_rtl": {
       "icarus_tb_pass": true,
       "passed": true,
@@ -185,7 +185,14 @@
     "atomknopf_glitch_violations": 0,
     "passed": true,
     "post_cme_ram_bank_pwr_mask": 9,
-    "receipt_sha256": "af9c188dee4ad31207d83522ddf26969644ee434bb307d39ed2a42e006a8ae08",
-    "simulated_clock_cycles": 45400700
+    "receipt_sha256": "0304c50d27717dcc3dd2d1d1af0307fc54ebb3e46b5bf71bc80d2b85153347dd",
+    "simulated_clock_cycles": 45544604
+  },
+  "soc_sg13g2_asic_audit": {
+    "feol_beol_antenna_drc_violations": 0,
+    "passed": true,
+    "receipt_sha256": "c18ba52b0482727e776542ac8d12c54f6301b55c089bdc31927c2867b8c5a6f8",
+    "total_cells": 49862,
+    "total_sram_macros": 5
   }
 }

@@ -194,7 +194,7 @@ module qmk_system_minus1_mmio (
                         end
                     end
                     8'h08: begin
-                        rt_surplus_q13_q   <= signed'(bus_wdata_i[15:0]);
+                        rt_surplus_q13_q   <= $signed(bus_wdata_i[15:0]);
                         rt_asymmetry_q15_q <= bus_wdata_i[31:16];
                     end
                     8'h0C: begin
@@ -230,11 +230,11 @@ module qmk_system_minus1_mmio (
                         p0_ready_q           <= bus_wdata_i[16];
                     end
                     8'h0C: begin
-                        cmd_p_minus1_q13_q <= signed'(bus_wdata_i[15:0]);
-                        cmd_p0_q13_q       <= signed'(bus_wdata_i[31:16]);
+                        cmd_p_minus1_q13_q <= $signed(bus_wdata_i[15:0]);
+                        cmd_p0_q13_q       <= $signed(bus_wdata_i[31:16]);
                     end
                     8'h10: begin
-                        cmd_p_plus1_q13_q <= signed'(bus_wdata_i[15:0]);
+                        cmd_p_plus1_q13_q <= $signed(bus_wdata_i[15:0]);
                     end
                     default: begin end
                 endcase
@@ -543,8 +543,8 @@ module qmk_system_minus1_mmio (
                         };
                         8'h08: bus_rdata_o = {8'd0, rbt_wd_cnt_w};
                         8'h0C: bus_rdata_o = {
-                            16'(unsigned'(rbt_left_shank_y_w)),
-                            16'(unsigned'(rbt_right_shank_y_w)) ^ rbt_clamped_ext_w
+                            rbt_left_shank_y_w[15:0],
+                            rbt_right_shank_y_w[15:0] ^ rbt_clamped_ext_w
                         };
                         default: bus_rdata_o = 32'd0;
                     endcase
