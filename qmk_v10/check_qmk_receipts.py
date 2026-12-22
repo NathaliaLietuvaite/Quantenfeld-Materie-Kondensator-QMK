@@ -110,6 +110,7 @@ SEALED_ARTIFACT_RELS: List[str] = [
     "QMK-RVC-V12.md",
     "QMK-RVC-V11.md",
     "QMK-RVC-V10.md",
+    "docs/figures/QMK_EC1_SOVEREIGN_SOC_SG13G2_DIESHOT.png",
     "docs/figures/PQMS-ODOS-MTSC-STAGE6-ETHICAL-BOOTSTRAP-BLUEPRINT.jpg",
     "docs/figures/PQMS-ODOS-MTSC-ACPA-PHYSICS-ORACLE-BLUEPRINT.jpg",
     "docs/figures/PQMS-ODOS-MTSC-V-MAX-12-ROBOT-BLUEPRINT.jpg",
