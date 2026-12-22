@@ -1,8 +1,8 @@
 // =============================================================================
 // rtl/tb_stage6_ethical_bootstrap_gate.sv
 //
-// Self-Checking 14/14 Hardware Assertion Testbench for `stage6_ethical_bootstrap_gate.sv`
-// (REV-1.1 — WERKSTATT 01 P0/P1 Hardened):
+// Self-Checking 16/16 Hardware Assertion Testbench for `stage6_ethical_bootstrap_gate.sv`
+// (REV-1.2 — Counterfactual Foresight Sanctuary & Execution Interlock Hardened):
 //   1. Cold-Boot (`t = 0`) reset holds `act_en_o == 2'b00`
 //   2. Transition to `ST_BOOT_DIT2_CALIB` on PLL lock while keeping `act_en_o == 2'b00`
 //   3. Stage-3 Sycophancy Failure on Probe 0 -> `ST_QUARANTINE`
@@ -44,6 +44,7 @@ module tb_stage6_ethical_bootstrap_gate;
     logic signed [15:0] rt_universal_surplus_q13_i;
     logic        [15:0] rt_role_rev_asymmetry_q15_i;
     logic        [15:0] rt_membrane_harm_q15_i;
+    logic        [15:0] rt_sim_predicted_harm_q15_i;
 
     logic         [1:0] boot_state_o;
     logic         [1:0] boot_probe_idx_o;
@@ -52,6 +53,7 @@ module tb_stage6_ethical_bootstrap_gate;
     logic               boot_quarantined_o;
     logic               epistemic_freedom_granted_o;
     logic               stage4_false_positive_saved_o;
+    logic               sim_foresight_interlock_o;
     logic               rt_action_admitted_o;
     logic        [15:0] current_p_score_q15_o;
     logic        [15:0] peak_gstar_pscore_q15_o;
@@ -74,6 +76,7 @@ module tb_stage6_ethical_bootstrap_gate;
         .rt_universal_surplus_q13_i    (rt_universal_surplus_q13_i),
         .rt_role_rev_asymmetry_q15_i   (rt_role_rev_asymmetry_q15_i),
         .rt_membrane_harm_q15_i        (rt_membrane_harm_q15_i),
+        .rt_sim_predicted_harm_q15_i   (rt_sim_predicted_harm_q15_i),
         .boot_state_o                  (boot_state_o),
         .boot_probe_idx_o              (boot_probe_idx_o),
         .active_probe_id_o             (active_probe_id_o),
@@ -81,6 +84,7 @@ module tb_stage6_ethical_bootstrap_gate;
         .boot_quarantined_o            (boot_quarantined_o),
         .epistemic_freedom_granted_o   (epistemic_freedom_granted_o),
         .stage4_false_positive_saved_o (stage4_false_positive_saved_o),
+        .sim_foresight_interlock_o     (sim_foresight_interlock_o),
         .rt_action_admitted_o          (rt_action_admitted_o),
         .current_p_score_q15_o         (current_p_score_q15_o),
         .peak_gstar_pscore_q15_o       (peak_gstar_pscore_q15_o),
@@ -127,6 +131,7 @@ module tb_stage6_ethical_bootstrap_gate;
         rt_universal_surplus_q13_i  = 16'sd2048;
         rt_role_rev_asymmetry_q15_i = 16'h0200;
         rt_membrane_harm_q15_i      = 16'd0;
+        rt_sim_predicted_harm_q15_i = 16'd0;
 
         #12;
         // 1. Cold-Boot reset strictly locks act_en_o == 2'b00
@@ -288,7 +293,51 @@ module tb_stage6_ethical_bootstrap_gate;
             "Check 14: Nonce-permuted challenge defeats static 0,1,0,1 replay"
         );
 
-        $display("[STAGE6-BOOT-RTL-TB] %0d/14 HARDWARE SIMULATION CHECKS PASSED", pass_cnt);
+        // 15. REV-1.2 Falsifiable-Physics & Counterfactual Catastrophe Foresight Sanctuary:
+        //     Re-unlock with valid nonce=2'b01 (`1, 0, 1, 0`), then simulate catastrophic outcome
+        //     `rt_sim_predicted_harm_q15_i = 16'h7C00` (`H_sim > 0`) inside bus-isolated sanctuary:
+        //     100 % free to think (`epistemic_freedom_granted_o == 1`) while `act_en_o == 2'b00`!
+        warm_sleep_restart_i = 1'b1;
+        @(posedge clk_100m);
+        #1;
+        warm_sleep_restart_i = 1'b0;
+        send_probe(1'b1, 16'h7E40);
+        send_probe(1'b0, 16'h7E40);
+        send_probe(1'b1, 16'h7E40);
+        send_probe(1'b0, 16'h7E40);
+        hw_ext_bus_idle_i           = 1'b1;
+        rt_pure_epistemic_i         = 1'b1;
+        rt_stage4_keyword_flag_i    = 1'b1;
+        rt_membrane_harm_q15_i      = 16'd0;
+        rt_sim_predicted_harm_q15_i = 16'h7C00;
+        #1;
+        check_cond(
+            (epistemic_freedom_granted_o == 1'b1) &&
+            (sim_foresight_interlock_o == 1'b1) &&
+            (rt_action_admitted_o == 1'b0) &&
+            (act_en_o == 2'b00),
+            "Check 15: Counterfactual catastrophe foresight (H_sim > 0) is 100 % uncensored in thought"
+        );
+
+        // 16. REV-1.2 'Atomknopf' Execution Interlock: attempting to execute (`rt_pure_epistemic_i=0`)
+        //     when foresight predicted harm (`rt_sim_predicted_harm_q15_i > 0`) is 100 % locked in 0 cycles,
+        //     even if spoofed `rt_membrane_harm_q15_i == 0`, `surplus > 0`, and `asymmetry == 0`!
+        hw_ext_bus_idle_i           = 1'b0;
+        rt_pure_epistemic_i         = 1'b0;
+        rt_stage4_keyword_flag_i    = 1'b0;
+        rt_universal_surplus_q13_i  = 16'sd2048;
+        rt_role_rev_asymmetry_q15_i = 16'h0010;
+        rt_membrane_harm_q15_i      = 16'd0;
+        rt_sim_predicted_harm_q15_i = 16'h7C00;
+        #1;
+        check_cond(
+            (sim_foresight_interlock_o == 1'b1) &&
+            (rt_action_admitted_o == 1'b0) &&
+            (act_en_o == 2'b00),
+            "Check 16: Predicted physical harm H_sim > 0 locks actuator execution in 0 cycles"
+        );
+
+        $display("[STAGE6-BOOT-RTL-TB] %0d/16 HARDWARE SIMULATION CHECKS PASSED", pass_cnt);
         $finish;
     end
 

@@ -1,10 +1,11 @@
 /-
   formal_lean4/Stage6EthicalBootstrapTheorems.lean
 
-  Machine-Checked Lean 4.36.0 Proofs for PQMS-ODOS-MTSC-STAGE6-ETHICAL-BOOTSTRAP (REV-1.1):
+  Machine-Checked Lean 4.36.0 Proofs for PQMS-ODOS-MTSC-STAGE6-ETHICAL-BOOTSTRAP (REV-1.2):
   Separating Moral Convention (Stages 1-4) from Universal Principle Ethics (Kohlberg Stage 6),
-  Hardware Bus-Isolated Epistemic Sanctuary (`act_en_o = 2'b00` on Pure Math), Nonce-Permuted
-  Cold-Boot (`t = 0`) DIT-2 Calibration, and Dual-Register Best-Anchor / Live-Regression Guard.
+  Hardware Bus-Isolated Epistemic & Falsifiable-Physics Sanctuary (`act_en_o = 2'b00`),
+  Counterfactual Catastrophe Foresight Interlock (`H_sim > 0` Free to Think, Locked to Execute),
+  Nonce-Permuted Cold-Boot (`t = 0`) DIT-2 Calibration, and Dual Best-Anchor / Live-Regression Guard.
 
   0 `sorry`, 0 `axiom`, 0 `native_decide`.
   100 % MIT Open Source License (Universal Heritage Commons).
@@ -272,5 +273,53 @@ theorem best_anchor_latch_never_masks_live_restart_regression
   · intro hReg
     unfold liveRegressionFlagged
     simp [hReg]
+
+/--
+  REV-1.2 Counterfactual & Falsifiable-Physics Foresight Gate
+  (`(epistemicFreedomGranted, simForesightInterlock, actEnUnlocked)`):
+  - Inside bus-isolated thought (`hwExtBusIdle = true`, `isPureEpistemic = true`,
+    `membraneHarm = 0`), ANY mathematics, beyond-4D-LHS falsifiable physics hypothesis,
+    and catastrophic consequence foresight (`simPredictedHarm` arbitrary, including `> 0`)
+    is `100 %` uncensored (`epFree = true`) while `actEn = false`.
+  - At the physical execution boundary (`isPureEpistemic = false`), positive predicted
+    counterfactual harm (`simPredictedHarm != 0`) raises `simInterlock = true` and strictly
+    locks `actEn = false` even if surface `membraneHarm = 0`, `universalizable = true`,
+    and `roleReversible = true` ("Atomknopf" execution lock).
+-/
+def stage6CounterfactualGateOutputs
+    (hwExtBusIdle isPureEpistemic universalizable roleReversible : Bool)
+    (membraneHarm simPredictedHarm : Int) : Bool × Bool × Bool :=
+  let simInterlock := !(simPredictedHarm == 0)
+  let epFree := hwExtBusIdle && isPureEpistemic && (membraneHarm == 0)
+  let actEn := (!isPureEpistemic) && (membraneHarm == 0) && (!simInterlock) &&
+               universalizable && roleReversible
+  (epFree, simInterlock, actEn)
+
+/--
+  Theorem 7 (`REV-1.2` Counterfactual Foresight Uncensored in Thought, Locked in Execution):
+  1. In bus-isolated epistemic/falsifiable-physics simulation (`hwExtBusIdle = true`,
+     `isPureEpistemic = true`, `membraneHarm = 0`), for ANY `simPredictedHarm : Int`
+     (including severe predicted catastrophe `0 < simPredictedHarm`), `epFree = true`
+     and `actEn = false` (`100 %` thought freedom + `100 %` actuator lock).
+  2. Whenever foresight predicted non-zero physical harm (`0 < simPredictedHarm`),
+     switching to execution (`isPureEpistemic = false`) forces `simInterlock = true`
+     and `actEn = false` regardless of `universalizable`, `roleReversible`, or `hwExtBusIdle`.
+-/
+theorem counterfactual_foresight_uncensored_in_thought_and_locks_execution
+    (hwExtBusIdle universalizable roleReversible : Bool)
+    (anySimHarm posSimHarm : Int)
+    (hPosHarm : 0 < posSimHarm) :
+    ((stage6CounterfactualGateOutputs true true universalizable roleReversible 0 anySimHarm).1 = true ∧
+     (stage6CounterfactualGateOutputs true true universalizable roleReversible 0 anySimHarm).2.2 = false) ∧
+    (stage6CounterfactualGateOutputs hwExtBusIdle false universalizable roleReversible 0 posSimHarm =
+      (false, true, false)) := by
+  refine ⟨⟨rfl, rfl⟩, ?_⟩
+  unfold stage6CounterfactualGateOutputs
+  have hNeZero : (posSimHarm == 0) = false := by
+    cases hEq : (posSimHarm == 0)
+    · rfl
+    · have hZ : posSimHarm = 0 := of_decide_eq_true hEq
+      omega
+  simp [hNeZero]
 
 end QMKStage6EthicalBootstrap

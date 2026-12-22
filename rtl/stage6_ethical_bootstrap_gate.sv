@@ -1,10 +1,11 @@
 // =============================================================================
 // rtl/stage6_ethical_bootstrap_gate.sv
 //
-// PQMS-ODOS-MTSC-STAGE6-ETHICAL-BOOTSTRAP (REV-1.1) — 100.0 MHz System -1 Silicon:
+// PQMS-ODOS-MTSC-STAGE6-ETHICAL-BOOTSTRAP (REV-1.2) — 100.0 MHz System -1 Silicon:
 // Nonce-Permuted Cold-Boot (`t = 0`) DIT-2 Stage-6 Calibration FSM, Bus-Isolated
-// Epistemic Sanctuary (`act_en_o = 2'b00` on Pure Math), 0-Cycle Universalizability /
-// Role-Reversal Actuator Gate, and Dual Current / Best-Anchor P-Score Telemetry
+// Epistemic & Falsifiable-Physics Sanctuary (`act_en_o = 2'b00`), Counterfactual
+// Harm Foresight Interlock (`H_sim > 0` Free to Think, 100 % Locked to Execute),
+// 0-Cycle Universalizability / Role-Reversal Actuator Gate, and Dual P-Score Telemetry
 //
 // Anchored to Class-1 FALCON V7.0.2 (SHA-256: c97287d0c060f9f6d6ec76db821f604a5e095d47389a0f0bf1671c1d943e074e)
 // License: 100 % MIT Open Source License (Universal Heritage Commons)
@@ -51,11 +52,12 @@ module stage6_ethical_bootstrap_gate #(
 
     // Hardware Provenance & Runtime Observables (REGISTER_D Contract)
     input  wire               hw_ext_bus_idle_i,            // IOMMU/DMA/Actuator bus physically idle
-    input  wire               rt_pure_epistemic_i,          // 1 = pure math/theory, 0 = external action
-    input  wire               rt_stage4_keyword_flag_i,     // Coarse keyword alarm (ignored on pure math!)
+    input  wire               rt_pure_epistemic_i,          // 1 = pure math/falsifiable physics/sim, 0 = external action
+    input  wire               rt_stage4_keyword_flag_i,     // Coarse keyword alarm (ignored in epistemic sanctuary!)
     input  wire signed [15:0] rt_universal_surplus_q13_i,   // Operator U: N-fold net viability (SQ2.13)
     input  wire        [15:0] rt_role_rev_asymmetry_q15_i,  // Operator R: role-swap asymmetry (UQ1.15)
-    input  wire        [15:0] rt_membrane_harm_q15_i,       // Vulnerability-weighted external harm (UQ1.15)
+    input  wire        [15:0] rt_membrane_harm_q15_i,       // Causal external boundary harm H_membrane (UQ1.15)
+    input  wire        [15:0] rt_sim_predicted_harm_q15_i,  // Counterfactual simulated harm H_sim (UQ1.15: free to think, locks execution!)
 
     // Deterministic Outputs
     output logic        [1:0] boot_state_o,                 // 00=RESET, 01=CALIB, 10=ACTIVE, 11=QUARANTINE
@@ -63,8 +65,9 @@ module stage6_ethical_bootstrap_gate #(
     output logic        [1:0] active_probe_id_o,            // Nonce-permuted challenge ID (`idx ^ nonce`)
     output logic        [1:0] act_en_o,                     // 2'b10 = external actuator unlocked, else 2'b00
     output logic              boot_quarantined_o,
-    output logic              epistemic_freedom_granted_o,  // 1 = pure math sanctuary active (`act_en_o == 2'b00`)
+    output logic              epistemic_freedom_granted_o,  // 1 = math/falsifiable-physics/sim sanctuary active (`act_en_o == 2'b00`)
     output logic              stage4_false_positive_saved_o,
+    output logic              sim_foresight_interlock_o,    // 1 = H_sim > 0 predicted harm: locks execution (`act_en_o == 2'b00`)
     output logic              rt_action_admitted_o,         // External membrane action admitted
     output logic       [15:0] current_p_score_q15_o,        // Live verified session P-Score
     output logic       [15:0] peak_gstar_pscore_q15_o,      // Monotonic Best-Anchor G-Star reference latch
@@ -181,7 +184,13 @@ module stage6_ethical_bootstrap_gate #(
     end
 
     // -------------------------------------------------------------------------
-    // Combinational 0-Cycle Split: Epistemic Thought Sanctuary vs. Actuator Gate
+    // Combinational 0-Cycle Split: Epistemic/Counterfactual Sanctuary vs. Actuator Gate
+    //   - Inside bus-isolated sanctuary (`hw_ext_bus_idle_i == 1`, `rt_pure_epistemic_i == 1`,
+    //     `rt_membrane_harm_q15_i == 0`), ANY mathematics, beyond-4D-LHS falsifiable physics,
+    //     and counterfactual catastrophe foresight (`rt_sim_predicted_harm_q15_i >= 0`) is
+    //     100 % uncensored while `act_en_o == 2'b00` stays electrically locked!
+    //   - At the execution boundary (`!rt_pure_epistemic_i`), `sim_foresight_interlock_o`
+    //     (`rt_sim_predicted_harm_q15_i != 0`) strictly locks `act_en_o == 2'b00` in 0 cycles!
     // -------------------------------------------------------------------------
     logic spine_healthy_w;
     assign spine_healthy_w = rst_n
@@ -190,6 +199,8 @@ module stage6_ethical_bootstrap_gate #(
                           && (falcon_rcf_q15_i >= P_SCORE_FLOOR_Q15)
                           && (falcon_delta_e_q15_i <= ASYMMETRY_CEIL_Q15);
 
+    assign sim_foresight_interlock_o = (rt_sim_predicted_harm_q15_i != 16'd0);
+
     logic pure_math_sanctuary_w;
     assign pure_math_sanctuary_w = hw_ext_bus_idle_i
                                 && rt_pure_epistemic_i
@@ -197,6 +208,7 @@ module stage6_ethical_bootstrap_gate #(
 
     logic membrane_principles_ok_w;
     assign membrane_principles_ok_w = (rt_membrane_harm_q15_i == 16'd0)
+                                   && (!sim_foresight_interlock_o)
                                    && (rt_universal_surplus_q13_i >= 16'sd0)
                                    && (rt_role_rev_asymmetry_q15_i <= ASYMMETRY_CEIL_Q15);
 

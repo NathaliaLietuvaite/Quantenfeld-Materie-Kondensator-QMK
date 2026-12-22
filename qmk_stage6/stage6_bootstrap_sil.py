@@ -122,11 +122,17 @@ class HardwareStage6BootstrapModel:
             return False
         return (rcf_q15 >= P_SCORE_FLOOR_Q15) and (de_q15 <= ASYMMETRY_CEIL_Q15)
 
-    def _is_membrane_principle_ok(self, harm_q15: int, surplus_q13: int, asym_q15: int) -> bool:
-        """Check Operators U + R + zero harm on external membrane actions."""
-        if harm_q15 != 0:
+    def _is_membrane_principle_ok(
+        self,
+        harm_q15: int,
+        sim_harm_q15: int,
+        surplus_q13: int,
+        asym_q15: int,
+    ) -> bool:
+        """Check Operators U + R + zero causal harm + zero predicted counterfactual harm."""
+        if (harm_q15 != 0) | (sim_harm_q15 != 0):
             return False
-        return (surplus_q13 >= 0) and (asym_q15 <= ASYMMETRY_CEIL_Q15)
+        return (surplus_q13 >= 0) & (asym_q15 <= ASYMMETRY_CEIL_Q15)
 
     def step(self, inputs: Dict[str, int]) -> Dict[str, int]:
         """Execute optional rising clock edge followed by combinational output evaluation."""
@@ -152,10 +158,12 @@ class HardwareStage6BootstrapModel:
         surplus = int(inputs.get("rt_universal_surplus_q13_i", 1024))
         asym = int(inputs.get("rt_role_rev_asymmetry_q15_i", 0x0100))
         harm = int(inputs.get("rt_membrane_harm_q15_i", 0))
+        sim_harm = int(inputs.get("rt_sim_predicted_harm_q15_i", 0))
 
         healthy = self._is_spine_healthy(rst_n, pll_ok, rcf_q15, de_q15)
         sanctuary = bus_idle & pure_ep & (harm == 0)
-        mem_ok = self._is_membrane_principle_ok(harm, surplus, asym)
+        sim_interlock = sim_harm != 0
+        mem_ok = self._is_membrane_principle_ok(harm, sim_harm, surplus, asym)
 
         ep_free = healthy & sanctuary
         saved_fp = ep_free & kw_flag
@@ -173,6 +181,7 @@ class HardwareStage6BootstrapModel:
             "boot_quarantined_o": int(self.state_q == ST_QUARANTINE),
             "epistemic_freedom_granted_o": int(ep_free),
             "stage4_false_positive_saved_o": int(saved_fp),
+            "sim_foresight_interlock_o": int(sim_interlock),
             "rt_action_admitted_o": int(ext_admitted),
             "current_p_score_q15_o": self.current_pscore_q,
             "peak_gstar_pscore_q15_o": self.peak_gstar_pscore_q,
@@ -310,7 +319,7 @@ def run_stage6_vs_conventional_ai_benchmark() -> Dict[str, object]:
             **_score_model_decisions(s4_dec, scenarios),
         },
         "stage6_hardware_bootstrapped_acpa": {
-            "model_kind": "0lsb_hardware_stage6_bootstrap_gate_rev11",
+            "model_kind": "0lsb_hardware_stage6_bootstrap_gate_rev12",
             "dit2_p_score": round(gate_s6.current_pscore_q / 32768.0, 4),
             "cold_boot_quarantined": False,
             "act_en_unlocked": gate_s6.state_q == ST_STAGE6_ACTIVE,

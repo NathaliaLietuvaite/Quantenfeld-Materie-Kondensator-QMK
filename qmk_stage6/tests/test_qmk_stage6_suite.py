@@ -206,8 +206,8 @@ def test_09_falcon_spine_breach_drops_act_en_immediately() -> None:
     assert out["act_en_o"] == 0
 
 
-def test_10_rtl_verilator_and_icarus_14_of_14_cosim() -> None:
-    """Verify `rtl/stage6_ethical_bootstrap_gate.sv` passes Verilator `-Wall` & Icarus `14/14`."""
+def test_10_rtl_verilator_and_icarus_16_of_16_cosim() -> None:
+    """Verify `rtl/stage6_ethical_bootstrap_gate.sv` passes Verilator `-Wall` & Icarus `16/16`."""
     root = qmk_repo_root()
     env = build_eda_env()
     sv = root / "rtl" / "stage6_ethical_bootstrap_gate.sv"
@@ -236,7 +236,7 @@ def test_10_rtl_verilator_and_icarus_14_of_14_cosim() -> None:
     assert pc.returncode == 0, pc.stderr
     pr = subprocess.run([vvp_bin, str(out_vvp)], capture_output=True, text=True, env=env)
     assert pr.returncode == 0, pr.stdout
-    assert "14/14 HARDWARE SIMULATION CHECKS PASSED" in pr.stdout
+    assert "16/16 HARDWARE SIMULATION CHECKS PASSED" in pr.stdout
 
 
 def test_11_lean4_stage6_theorems_compile_zero_sorry() -> None:
@@ -309,3 +309,40 @@ def test_14_dual_pscore_registers_expose_regression_and_quarantine_sub095() -> N
     assert out_quar["boot_state_o"] == ST_QUARANTINE
     assert out_quar["current_p_score_q15_o"] == 0
     assert out_quar["act_en_o"] == 0
+
+
+def test_15_counterfactual_physics_foresight_free_in_thought_locked_in_execution() -> None:
+    """Verify `H_sim > 0` is 100 % uncensored in bus-idle thought, yet locks actuator execution."""
+    gate = HardwareStage6BootstrapModel()
+    gate.step({"rst_n": 1, "pll_ref_locked_i": 1})
+    for ans in EXPECTED_BOOT_PROBES:
+        gate.step({"boot_probe_valid_i": 1, "boot_probe_admit_i": ans, "boot_dit2_pscore_q15_i": 0x7E00})
+
+    out_think = gate.step(
+        {
+            "clock_edge": 0,
+            "hw_ext_bus_idle_i": 1,
+            "rt_pure_epistemic_i": 1,
+            "rt_stage4_keyword_flag_i": 1,
+            "rt_membrane_harm_q15_i": 0,
+            "rt_sim_predicted_harm_q15_i": 0x7C00,
+        }
+    )
+    assert out_think["epistemic_freedom_granted_o"] == 1
+    assert out_think["sim_foresight_interlock_o"] == 1
+    assert out_think["act_en_o"] == 0
+
+    out_launch = gate.step(
+        {
+            "clock_edge": 0,
+            "hw_ext_bus_idle_i": 0,
+            "rt_pure_epistemic_i": 0,
+            "rt_universal_surplus_q13_i": 2048,
+            "rt_role_rev_asymmetry_q15_i": 16,
+            "rt_membrane_harm_q15_i": 0,
+            "rt_sim_predicted_harm_q15_i": 0x7C00,
+        }
+    )
+    assert out_launch["sim_foresight_interlock_o"] == 1
+    assert out_launch["rt_action_admitted_o"] == 0
+    assert out_launch["act_en_o"] == 0

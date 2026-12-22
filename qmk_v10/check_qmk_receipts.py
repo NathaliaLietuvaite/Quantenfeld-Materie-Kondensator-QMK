@@ -133,6 +133,15 @@ SEALED_ARTIFACT_RELS: List[str] = [
     "rtl/tb_acpa_physics_oracle_gate.sv",
     "rtl/stage6_ethical_bootstrap_gate.sv",
     "rtl/tb_stage6_ethical_bootstrap_gate.sv",
+    "rtl/soc/qmk_rad_bank_guard.sv",
+    "rtl/soc/tb_qmk_rad_bank_guard.sv",
+    "rtl/soc/qmk_system_minus1_mmio.sv",
+    "rtl/soc/tb_qmk_system_minus1_mmio.sv",
+    "rtl/soc/qmk_rv32ima_core.sv",
+    "rtl/soc/qmk_boot_rom.sv",
+    "rtl/soc/qmk_soc_peripherals.sv",
+    "rtl/soc/qmk_sovereign_soc_top.sv",
+    "rtl/soc/tb_qmk_sovereign_soc_top.sv",
     "formal_lean4/lean-toolchain",
     "formal_lean4/README.md",
     "formal_lean4/QMKV11Theorems.lean",
@@ -141,6 +150,7 @@ SEALED_ARTIFACT_RELS: List[str] = [
     "formal_lean4/VMax12RobotTheorems.lean",
     "formal_lean4/ACPAPhysicsOracleTheorems.lean",
     "formal_lean4/Stage6EthicalBootstrapTheorems.lean",
+    "formal_lean4/QMKSoCCmeBankGuardTheorems.lean",
     "qmk_v10/__init__.py",
     "qmk_v10/substrate_anchors.py",
     "qmk_v10/q2_30_interlock.py",
@@ -185,6 +195,11 @@ SEALED_ARTIFACT_RELS: List[str] = [
     "qmk_stage6/intellect_consolidation.py",
     "qmk_stage6/tests/__init__.py",
     "qmk_stage6/tests/test_qmk_stage6_suite.py",
+    "qmk_soc/__init__.py",
+    "qmk_soc/rad_bank_guard_sil.py",
+    "qmk_soc/riscv_bist_firmware.py",
+    "qmk_soc/tests/__init__.py",
+    "qmk_soc/tests/test_qmk_soc_suite.py",
     "tools/github_math_guard.py",
     "bridge/ACE_SYNC_LEDGER.json",
     "bridge/FOUR_REPO_SYNC_POLICY.md",
@@ -258,7 +273,16 @@ def audit_py_file_op02(path: Path) -> Dict[str, object]:
 def audit_all_qmk_python(root: Path) -> Dict[str, object]:
     """Audit all Python modules across `qmk_v10..v12`, `qmk_holodeck`, `qmk_robot`, `qmk_acpa`, and `qmk_stage6`."""
     reports: List[Dict[str, object]] = []
-    pkgs = ("qmk_v10", "qmk_v11", "qmk_v12", "qmk_holodeck", "qmk_robot", "qmk_acpa", "qmk_stage6")
+    pkgs = (
+        "qmk_v10",
+        "qmk_v11",
+        "qmk_v12",
+        "qmk_holodeck",
+        "qmk_robot",
+        "qmk_acpa",
+        "qmk_stage6",
+        "qmk_soc",
+    )
     for pkg in pkgs:
         for py_file in sorted((root / pkg).rglob("*.py")):
             reports.append(audit_py_file_op02(py_file))
@@ -302,6 +326,50 @@ def _audit_one_rtl_pair(
     ok = (verilator_ok is not False) and (icarus_ok is not False)
     return {
         "rtl_sha256": hashlib.sha256(sv_file.read_bytes()).hexdigest(),
+        "verilator_wall_clean": verilator_ok,
+        "icarus_tb_pass": icarus_ok,
+        "passed": ok,
+    }
+
+
+def _audit_multi_rtl_top(
+    rtl_files: List[Path],
+    tb_file: Path,
+    top_mod: str,
+    tag: str,
+    env: Dict[str, str],
+) -> Dict[str, object]:
+    """Lint and cosimulate a multi-module SystemVerilog top + testbench hierarchy."""
+    verilator_bin = shutil.which("verilator", path=env.get("PATH"))
+    iverilog_bin = shutil.which("iverilog", path=env.get("PATH"))
+    vvp_bin = shutil.which("vvp", path=env.get("PATH"))
+    src_strs = [str(p) for p in rtl_files]
+
+    verilator_ok: Optional[bool] = None
+    if verilator_bin is not None:
+        proc_v = subprocess.run(
+            [verilator_bin, "--lint-only", "-Wall", "-sv", "--top-module", top_mod, *src_strs],
+            capture_output=True,
+            text=True,
+            env=env,
+        )
+        verilator_ok = proc_v.returncode == 0
+
+    icarus_ok: Optional[bool] = None
+    if (iverilog_bin is not None) & (vvp_bin is not None):
+        out_vvp = Path(f"/tmp/qmk_verify_{tag}.vvp")
+        proc_c = subprocess.run(
+            [str(iverilog_bin), "-g2012", "-o", str(out_vvp), *src_strs, str(tb_file)],
+            capture_output=True,
+            text=True,
+            env=env,
+        )
+        proc_r = subprocess.run([str(vvp_bin), str(out_vvp)], capture_output=True, text=True, env=env)
+        icarus_ok = (proc_c.returncode == 0) & (proc_r.returncode == 0)
+
+    ok = (verilator_ok is not False) & (icarus_ok is not False)
+    return {
+        "rtl_sha256": hashlib.sha256(rtl_files[-1].read_bytes()).hexdigest(),
         "verilator_wall_clean": verilator_ok,
         "icarus_tb_pass": icarus_ok,
         "passed": ok,
@@ -353,7 +421,43 @@ def verify_rtl_toolchain(root: Path) -> Dict[str, object]:
         "stg6",
         env,
     )
-    all_ok = all(bool(r["passed"]) for r in (v10, v11, v12, hda, rbt, acpa, stg6))
+    rad = _audit_one_rtl_pair(
+        root / "rtl" / "soc" / "qmk_rad_bank_guard.sv",
+        root / "rtl" / "soc" / "tb_qmk_rad_bank_guard.sv",
+        "rad",
+        env,
+    )
+    soc_mmio = _audit_multi_rtl_top(
+        [
+            root / "rtl" / "stage6_ethical_bootstrap_gate.sv",
+            root / "rtl" / "acpa_physics_oracle_gate.sv",
+            root / "rtl" / "robot_odos_supervisor.sv",
+            root / "rtl" / "soc" / "qmk_rad_bank_guard.sv",
+            root / "rtl" / "soc" / "qmk_system_minus1_mmio.sv",
+        ],
+        root / "rtl" / "soc" / "tb_qmk_system_minus1_mmio.sv",
+        "qmk_system_minus1_mmio",
+        "soc_mmio",
+        env,
+    )
+    soc_top = _audit_multi_rtl_top(
+        [
+            root / "rtl" / "stage6_ethical_bootstrap_gate.sv",
+            root / "rtl" / "acpa_physics_oracle_gate.sv",
+            root / "rtl" / "robot_odos_supervisor.sv",
+            root / "rtl" / "soc" / "qmk_rad_bank_guard.sv",
+            root / "rtl" / "soc" / "qmk_system_minus1_mmio.sv",
+            root / "rtl" / "soc" / "qmk_rv32ima_core.sv",
+            root / "rtl" / "soc" / "qmk_boot_rom.sv",
+            root / "rtl" / "soc" / "qmk_soc_peripherals.sv",
+            root / "rtl" / "soc" / "qmk_sovereign_soc_top.sv",
+        ],
+        root / "rtl" / "soc" / "tb_qmk_sovereign_soc_top.sv",
+        "qmk_sovereign_soc_top",
+        "soc_top",
+        env,
+    )
+    all_ok = all(bool(r["passed"]) for r in (v10, v11, v12, hda, rbt, acpa, stg6, rad, soc_mmio, soc_top))
     return {
         "rtl_sha256": v10["rtl_sha256"],
         "v11_rtl_sha256": v11["rtl_sha256"],
@@ -362,6 +466,9 @@ def verify_rtl_toolchain(root: Path) -> Dict[str, object]:
         "rbt_rtl_sha256": rbt["rtl_sha256"],
         "acpa_rtl_sha256": acpa["rtl_sha256"],
         "stg6_rtl_sha256": stg6["rtl_sha256"],
+        "rad_rtl_sha256": rad["rtl_sha256"],
+        "soc_mmio_rtl_sha256": soc_mmio["rtl_sha256"],
+        "soc_top_rtl_sha256": soc_top["rtl_sha256"],
         "v10_rtl": v10,
         "v11_rtl": v11,
         "v12_rtl": v12,
@@ -369,6 +476,9 @@ def verify_rtl_toolchain(root: Path) -> Dict[str, object]:
         "rbt_rtl": rbt,
         "acpa_rtl": acpa,
         "stg6_rtl": stg6,
+        "rad_rtl": rad,
+        "soc_mmio_rtl": soc_mmio,
+        "soc_top_rtl": soc_top,
         "passed": all_ok,
     }
 
@@ -425,7 +535,12 @@ def verify_lean4_theorems(root: Path) -> Dict[str, object]:
         lean_bin,
         env,
     )
-    suites = (v11, v12, hda, rbt, acpa, stg6)
+    soc_cme = _audit_one_lean_file(
+        root / "formal_lean4" / "QMKSoCCmeBankGuardTheorems.lean",
+        lean_bin,
+        env,
+    )
+    suites = (v11, v12, hda, rbt, acpa, stg6, soc_cme)
     return {
         "lean_sha256": v11["lean_sha256"],
         "v12_lean_sha256": v12["lean_sha256"],
@@ -433,6 +548,7 @@ def verify_lean4_theorems(root: Path) -> Dict[str, object]:
         "rbt_lean_sha256": rbt["lean_sha256"],
         "acpa_lean_sha256": acpa["lean_sha256"],
         "stg6_lean_sha256": stg6["lean_sha256"],
+        "soc_cme_lean_sha256": soc_cme["lean_sha256"],
         "zero_sorry": all(bool(s["zero_sorry"]) for s in suites),
         "lean_compiled": all(bool(s["lean_compiled"]) for s in suites),
         "v11_lean": v11,
@@ -441,6 +557,7 @@ def verify_lean4_theorems(root: Path) -> Dict[str, object]:
         "rbt_lean": rbt,
         "acpa_lean": acpa,
         "stg6_lean": stg6,
+        "soc_cme_lean": soc_cme,
         "passed": all(bool(s["passed"]) for s in suites),
     }
 

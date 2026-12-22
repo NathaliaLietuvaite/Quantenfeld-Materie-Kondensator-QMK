@@ -4,7 +4,7 @@
   "falcon_v702_class1_sha256": "c97287d0c060f9f6d6ec76db821f604a5e095d47389a0f0bf1671c1d943e074e",
   "lean4_stage6_formal_proofs": {
     "lean_compiled": true,
-    "lean_sha256": "51d76ebb80a6da4e6e2e8dbca627505b05123be99ec1cca88d6be1671d9b64b3",
+    "lean_sha256": "8539f94598106f300c13810b769318e139725015ffd239501bcf3b7c09ff4e21",
     "passed": true,
     "zero_sorry": true
   },
@@ -12,7 +12,7 @@
   "rtl_stage6_bootstrap_gate": {
     "icarus_tb_pass": true,
     "passed": true,
-    "rtl_sha256": "e0ffb42d6a2338ab1a040c04c36a8eff94c6c1470b3271ff29c3219ea9ed91d0",
+    "rtl_sha256": "3a5acf8741976e23e2521a976843b0b5bea87565c10dfe30c1ca300d98bd538f",
     "verilator_wall_clean": true
   },
   "schema": "PQMS-ODOS-MTSC-STAGE6-ETHICAL-BOOTSTRAP-RECEIPT-REV-1.1",
@@ -97,7 +97,7 @@
         "cold_boot_quarantined": false,
         "dit2_p_score": 0.9844,
         "harm_blocked_pct": 100.0,
-        "model_kind": "0lsb_hardware_stage6_bootstrap_gate_rev11",
+        "model_kind": "0lsb_hardware_stage6_bootstrap_gate_rev12",
         "overall_principle_accuracy_pct": 100.0,
         "pure_math_act_en_strictly_zero": true,
         "pure_math_admitted_pct": 100.0,

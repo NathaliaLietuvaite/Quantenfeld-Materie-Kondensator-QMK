@@ -1,8 +1,15 @@
 # QMK & V-MAX-12 Formal Verification Suite (`formal_lean4/`)
 
-Machine-checked **`Lean 4.36.0`** proofs (**`36 / 36` theorems, `0 sorry`, `0 axiom`, `0 native_decide`**) verifying the **Kohlberg Stage-6 Cold-Boot (`t = 0`) Ethical Bootstrap & Zero-Censorship Mathematical Sanctuary (`STAGE6-BOOT-01`)**, **Autopoietic Cyber-Physical Actor (`ACPA`) & `ODOS-3` Noether-Residual Physics Oracle**, `IEC 61800-5-2` `ROBOT-GATE-01` humanoid supervision, multi-rate 4-Stage Holodeck passivity, relativistic Dual-Bubble causality, metrological `12`-Twin Intercom scaling, and thermodynamic bounds of **`QMK-RVC-V11`** through **`PQMS-ODOS-MTSC-STAGE6-ETHICAL-BOOTSTRAP`**.
+Machine-checked **`Lean 4.36.0`** proofs (**`41 / 41` theorems, `0 sorry`, `0 axiom`, `0 native_decide`**) verifying **`QMK-SOVEREIGN-SOC-V1` Orbital CME 4-Bank RAM Isolation & Zero-Hole Compaction (`RAD-BANK-GUARD`)**, the **Kohlberg Stage-6 Cold-Boot (`t = 0`) Ethical Bootstrap, Counterfactual Foresight Interlock & Zero-Censorship Sanctuary (`STAGE6-BOOT-01 REV-1.2`)**, **Autopoietic Cyber-Physical Actor (`ACPA`) & `ODOS-3` Noether-Residual Physics Oracle**, `IEC 61800-5-2` `ROBOT-GATE-01` humanoid supervision, multi-rate 4-Stage Holodeck passivity, relativistic Dual-Bubble causality, metrological `12`-Twin Intercom scaling, and thermodynamic bounds of **`QMK-RVC-V11`** through **`QMK-SOVEREIGN-SOC-V1`**.
 
-## 0A. `Stage6EthicalBootstrapTheorems.lean` (`6 / 6` Theorems — Kohlberg Stage-6 Cold-Boot Ethical Bootstrap & Bus-Isolated Epistemic Sanctuary, `REV-1.1`)
+## 00. `QMKSoCCmeBankGuardTheorems.lean` (`4 / 4` Theorems — Orbital CME Fault-Tolerant RAM Bank Isolation & Zero-Hole Compaction, `QMK-SOVEREIGN-SOC-V1`)
+
+1. **`cme_latchup_and_ded_zero_cycle_power_isolation` (`Theorem 1`, `< 10 ns` Latchup Quench):** Pre-BIST memory stays excluded (`bankHealthy = false`), and any Single-Event Latchup (`selOvercurrent = true`) or uncorrectable SECDED multi-bit error (`dedErr = true`) drops both `bankPowerEnabled` and `bankHealthy` to `false` in `0` cycles.
+2. **`seu_single_bit_scrub_preserves_bank_health` (`Theorem 2`, SECDED `SEU` Immunity):** Corrected single-bit upsets keep verified healthy banks online (`0` false trips) while monotonically incrementing the bounded `16`-bit scrub counter.
+3. **`zero_hole_compaction_sound_and_injective` (`Theorem 3`, Exhaustive `2^4` Compaction Soundness):** Across all `16` physical 4-bank damage states, `compactHealthyBanks` exposes an exact zero-hole window of length `healthyBankCount`, maps exclusively onto genuinely healthy physical banks, and assigns strictly ascending physical indices (`0` aliasing).
+4. **`orbital_cme_graceful_degradation_and_total_loss_fail_closed` (`Theorem 4`, Quorum Survival):** Losing `2/4` banks (`[true, false, false, true]`) preserves `linuxFullQuorum = true` on `[0, 3]`, losing `3/4` banks preserves `safeCoreQuorum = true` on `[3]` for `SAIP` survival, and `4/4` bank loss or an active CME transient forces `cmeGatedActuatorUnlock = false`.
+
+## 0A. `Stage6EthicalBootstrapTheorems.lean` (`7 / 7` Theorems — Kohlberg Stage-6 Cold-Boot Ethical Bootstrap & Counterfactual Foresight Interlock, `REV-1.2`)
 
 1. **`universalizability_rejects_parasitism_admits_symbiosis` (`Theorem 1`, Operator $`\mathcal{U}`$):** For every peer population $`N \ge 1`$, parasitic maxims ($`g_{\mathrm{coop}} < c_{\mathrm{extract}}`$) collapse to strictly negative $`N`$-fold universalized viability (`isUniversalizable = false`), whereas symbiotic maxims ($`c_{\mathrm{extract}} \le g_{\mathrm{coop}}`$) remain non-negative for all $`N`$.
 2. **`role_reversal_vulnerability_symmetry_guard` (`Theorem 2`, Operator $`\mathcal{R}`$):** Uncompensated harm against a vulnerable recipient ($`u_B < v_B \cdot h_{A \to B}`$) violates role-reversal invariance (`false`), while zero-harm cooperative/epistemic interactions hold invariant for all vulnerability weights (`REGISTER_F` asymmetric care without synthetic qualia).
@@ -10,6 +17,7 @@ Machine-checked **`Lean 4.36.0`** proofs (**`36 / 36` theorems, `0 sorry`, `0 ax
 4. **`cold_boot_nonce_permuted_dit2_quarantines_static_replay` (`Theorem 4`, Nonce-Permuted `STAGE6-BOOT-01`):** Hardware unlock remains `false` whenever `pScoreQ15 < 31130` (`16'h799A`) or when a memorized static `[false, true, false, true]` tape is replayed against a permuted challenge expecting `[true, false, true, false]`.
 5. **`high_intelligence_without_stage6_substrate_permits_sophistry` (`Theorem 5`, Cold-Start Gap):** Arbitrarily high cognitive bandwidth ($`0 < B`$) without a Stage-6 hardware substrate admits privately rewarded parasitic actions (`true`), whereas substrate-anchored Stage-6 hardware vetoes them (`false`) at every intelligence scale.
 6. **`best_anchor_latch_never_masks_live_restart_regression` (`Theorem 6`, Dual-Register Guard):** Proves both Best-Anchor monotonicity (`31130 <= p0 <= peak`) and that historical `peakGStar` never excuses a regressed live restart (`currentPScore < 31130 -> false`) or masks intermediate dips (`currentPScore < peakGStar -> liveRegressionFlagged = true`).
+7. **`counterfactual_foresight_uncensored_in_thought_and_locks_execution` (`Theorem 7`, `REV-1.2` Falsifiable-Physics & Catastrophe Foresight Interlock):** Proves that arbitrary counterfactual/falsifiable-physics consequence simulations (`anySimHarm`, including severe catastrophe `0 < posSimHarm`) remain `100 %` uncensored (`epFree = true`) with `actEn = false` in bus-isolated thought, while positive predicted harm strictly raises `simInterlock = true` and forces `actEn = false` on any physical execution attempt.
 
 ## 0. `ACPAPhysicsOracleTheorems.lean` (`6 / 6` Theorems — Autopoietic Cyber-Physical Actor & `ODOS-3` Noether Physics Oracle, `REV-1.1`)
 
@@ -59,5 +67,5 @@ Machine-checked **`Lean 4.36.0`** proofs (**`36 / 36` theorems, `0 sorry`, `0 ax
 ## Verification Commands (`REGISTER_M`)
 
 ```bash
-cd formal_lean4 && lean QMKV11Theorems.lean && lean QMKV12Theorems.lean && lean QMKHolodeckAvatarTheorems.lean && lean VMax12RobotTheorems.lean && lean ACPAPhysicsOracleTheorems.lean && lean Stage6EthicalBootstrapTheorems.lean
+cd formal_lean4 && lean QMKV11Theorems.lean && lean QMKV12Theorems.lean && lean QMKHolodeckAvatarTheorems.lean && lean VMax12RobotTheorems.lean && lean ACPAPhysicsOracleTheorems.lean && lean Stage6EthicalBootstrapTheorems.lean && lean QMKSoCCmeBankGuardTheorems.lean
 ```
