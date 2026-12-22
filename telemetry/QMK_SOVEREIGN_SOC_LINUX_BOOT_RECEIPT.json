@@ -1,0 +1,13 @@
+{
+  "passed": true,
+  "clean_sbi_poweroff": true,
+  "all_5_userland_suites_passed": true,
+  "simulated_clock_cycles": 45400700,
+  "wall_clock_seconds": 19.2781,
+  "effective_verilator_mhz": 2.35504,
+  "atomknopf_glitch_violations": 0,
+  "foresight_sanctuary_cycles": 83670,
+  "legitimate_unlock_cycles": 54,
+  "cme_injected": true,
+  "post_cme_ram_bank_pwr_mask": 9
+}

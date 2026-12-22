@@ -91,12 +91,18 @@ module qmk_rv32ima_core #(
     logic        lr_valid_q;
     logic [29:0] lr_addr_q;
 
-    // Latched Memory / PTW Working Registers
+    // Latched Memory / PTW Working Registers (including 2-word cross-boundary Zicclsm unaligned engine)
     logic [31:0] vaddr_q;
     logic [31:0] paddr_q;
     logic [31:0] pte_addr_q;
     logic [31:0] store_data_q;
     logic  [3:0] store_strb_q;
+    logic [31:0] store_data2_q;
+    logic  [3:0] store_strb2_q;
+    logic [31:8] split_low_q;
+    logic  [1:0] split_off_q;
+    logic        split_cross_q;
+    logic        split_phase2_q;
     logic [31:0] amo_old_q;
     logic        ls_is_write_q;
     logic        ls_is_amo_q;
@@ -207,9 +213,10 @@ module qmk_rv32ima_core #(
     wire mxr_bit_w   = ((mstatus_q & MSTATUS_MXR_BIT) != 32'd0);
     wire [1:0] ls_acc_type_w = ls_is_write_q ? 2'd2 : 2'd1;
 
-    wire [31:0] load_vaddr_w  = rs1_val_w + imm_i_w;
-    wire [31:0] store_vaddr_w = rs1_val_w + imm_s_w;
-    wire [31:0] amo_vaddr_w   = rs1_val_w;
+    wire [31:0] load_vaddr_w      = rs1_val_w + imm_i_w;
+    wire [31:0] store_vaddr_w     = rs1_val_w + imm_s_w;
+    wire [31:0] amo_vaddr_w       = rs1_val_w;
+    wire [31:0] next_word_vaddr_w = {vaddr_q[31:2], 2'b00} + 32'd4;
 
     // Check Sv32 leaf PTE permissions (`pte_flags = {D, A, U, X, W, R, V}`):
     // acc_type: 2'd0 = IFETCH, 2'd1 = LOAD, 2'd2 = STORE/AMO
@@ -244,6 +251,8 @@ module qmk_rv32ima_core #(
     wire [31:0] alu_b_w = (opcode_w == 7'b0110011) ? rs2_val_w : imm_i_w;
     wire        is_sub_sra_w = (opcode_w == 7'b0110011) && instr_q[30];
     wire        is_srai_w    = (opcode_w == 7'b0010011) && instr_q[30] && (funct3_w == 3'b101);
+    // Dedicated signed wire prevents IEEE-1800 ternary unsigned context demotion on `>>>`!
+    wire signed [31:0] sra_res_w = $signed(rs1_val_w) >>> alu_b_w[4:0];
 
     logic [31:0] alu_out_w;
     always_comb begin
@@ -254,7 +263,7 @@ module qmk_rv32ima_core #(
             3'b011:  alu_out_w = (rs1_val_w < alu_b_w) ? 32'd1 : 32'd0;
             3'b100:  alu_out_w = rs1_val_w ^ alu_b_w;
             3'b101:  alu_out_w = (is_sub_sra_w || is_srai_w)
-                               ? ($signed(rs1_val_w) >>> alu_b_w[4:0])
+                               ? 32'(sra_res_w)
                                : (rs1_val_w >> alu_b_w[4:0]);
             3'b110:  alu_out_w = rs1_val_w | alu_b_w;
             default: alu_out_w = rs1_val_w & alu_b_w;
@@ -272,6 +281,8 @@ module qmk_rv32ima_core #(
     wire        div_ovf_w  = (rs1_val_w == 32'h8000_0000) && (rs2_val_w == 32'hFFFF_FFFF);
     wire [31:0] safe_div_u_w = div_zero_w ? 32'd1 : rs2_val_w;
     wire signed [31:0] safe_div_s_w = (div_zero_w || div_ovf_w) ? 32'sd1 : $signed(rs2_val_w);
+    wire signed [31:0] sdiv_res_w   = $signed(rs1_val_w) / safe_div_s_w;
+    wire signed [31:0] srem_res_w   = $signed(rs1_val_w) % safe_div_s_w;
 
     logic [31:0] m_ext_out_w;
     always_comb begin
@@ -281,10 +292,10 @@ module qmk_rv32ima_core #(
             3'b010,
             3'b011:  m_ext_out_w = mul_prod_w[63:32];
             3'b100:  m_ext_out_w = div_zero_w ? 32'hFFFF_FFFF
-                                 : (div_ovf_w ? 32'h8000_0000 : 32'($signed(rs1_val_w) / safe_div_s_w));
+                                 : (div_ovf_w ? 32'h8000_0000 : 32'(sdiv_res_w));
             3'b101:  m_ext_out_w = div_zero_w ? 32'hFFFF_FFFF : (rs1_val_w / safe_div_u_w);
             3'b110:  m_ext_out_w = div_zero_w ? rs1_val_w
-                                 : (div_ovf_w ? 32'd0 : 32'($signed(rs1_val_w) % safe_div_s_w));
+                                 : (div_ovf_w ? 32'd0 : 32'(srem_res_w));
             default: m_ext_out_w = div_zero_w ? rs1_val_w : (rs1_val_w % safe_div_u_w);
         endcase
     end
@@ -318,6 +329,7 @@ module qmk_rv32ima_core #(
             12'h104: csr_rdata_w = mie_q & mideleg_q;
             12'h105: csr_rdata_w = stvec_q;
             12'h106: csr_rdata_w = scounteren_q;
+            12'h10A: csr_rdata_w = 32'd0;         // senvcfg
             12'h140: csr_rdata_w = sscratch_q;
             12'h141: csr_rdata_w = sepc_q;
             12'h142: csr_rdata_w = scause_q;
@@ -332,7 +344,9 @@ module qmk_rv32ima_core #(
             12'h304: csr_rdata_w = mie_q;
             12'h305: csr_rdata_w = mtvec_q;
             12'h306: csr_rdata_w = mcounteren_q;
+            12'h30A: csr_rdata_w = 32'd0;         // menvcfg
             12'h310: csr_rdata_w = 32'd0;         // mstatush (RV32)
+            12'h31A: csr_rdata_w = 32'd0;         // menvcfgh (RV32)
             12'h340: csr_rdata_w = mscratch_q;
             12'h341: csr_rdata_w = mepc_q;
             12'h342: csr_rdata_w = mcause_q;
@@ -360,11 +374,21 @@ module qmk_rv32ima_core #(
     wire        csr_we_w  = (funct3_w[1:0] == 2'b01) || (rs1_w != 5'd0);
 
     logic [31:0] csr_wval_w;
+    logic [31:0] mip_sw_next_w;
     always_comb begin
         case (funct3_w[1:0])
-            2'b01:   csr_wval_w = csr_src_w;
-            2'b10:   csr_wval_w = csr_rdata_w | csr_src_w;
-            default: csr_wval_w = csr_rdata_w & (~csr_src_w);
+            2'b01: begin
+                csr_wval_w    = csr_src_w;
+                mip_sw_next_w = csr_src_w;
+            end
+            2'b10: begin
+                csr_wval_w    = csr_rdata_w | csr_src_w;
+                mip_sw_next_w = mip_sw_q | csr_src_w;
+            end
+            default: begin
+                csr_wval_w    = csr_rdata_w & (~csr_src_w);
+                mip_sw_next_w = mip_sw_q & (~csr_src_w);
+            end
         endcase
     end
 
@@ -484,7 +508,8 @@ module qmk_rv32ima_core #(
                           ? (vec_base + ({25'd0, code, 2'b00}))
                           : vec_base;
             end
-            state_q <= ST_CHECK_IRQ;
+            lr_valid_q <= 1'b0;
+            state_q    <= ST_CHECK_IRQ;
         end
     endtask
 
@@ -509,6 +534,12 @@ module qmk_rv32ima_core #(
             pte_addr_q    <= 32'd0;
             store_data_q  <= 32'd0;
             store_strb_q  <= 4'd0;
+            store_data2_q <= 32'd0;
+            store_strb2_q <= 4'd0;
+            split_low_q   <= 24'd0;
+            split_off_q   <= 2'd0;
+            split_cross_q <= 1'b0;
+            split_phase2_q <= 1'b0;
             amo_old_q     <= 32'd0;
             ls_is_write_q <= 1'b0;
             ls_is_amo_q   <= 1'b0;
@@ -701,17 +732,18 @@ module qmk_rv32ima_core #(
                             state_q    <= ST_CHECK_IRQ;
                         end
 
-                        // LOAD
+                        // LOAD (with hardware Zicclsm unaligned support, including 4 KB page-boundary walk!)
                         7'b0000011: begin
                             if ((funct3_w == 3'b011) || (funct3_w == 3'b110) || (funct3_w == 3'b111)) begin
                                 enter_trap(1'b0, 5'd2, instr_q);
-                            end else if (((funct3_w[1:0] == 2'b01) && load_vaddr_w[0]) ||
-                                         ((funct3_w[1:0] == 2'b10) && (load_vaddr_w[1:0] != 2'b00))) begin
-                                enter_trap(1'b0, 5'd4, load_vaddr_w); // Load misaligned
                             end else begin
-                                vaddr_q       <= load_vaddr_w;
-                                ls_is_write_q <= 1'b0;
-                                ls_is_amo_q   <= 1'b0;
+                                vaddr_q        <= load_vaddr_w;
+                                ls_is_write_q  <= 1'b0;
+                                ls_is_amo_q    <= 1'b0;
+                                split_off_q    <= load_vaddr_w[1:0];
+                                split_phase2_q <= 1'b0;
+                                split_cross_q  <= ((funct3_w[1:0] == 2'b01) && (load_vaddr_w[1:0] == 2'b11))
+                                               || ((funct3_w[1:0] == 2'b10) && (load_vaddr_w[1:0] != 2'b00));
                                 if (ls_mmu_en_w) begin
                                     pte_addr_q <= {satp_q[19:0], load_vaddr_w[31:22], 2'b00};
                                     state_q    <= ST_LS_PTW1;
@@ -722,29 +754,79 @@ module qmk_rv32ima_core #(
                             end
                         end
 
-                        // STORE
+                        // STORE (with hardware Zicclsm unaligned support, including 4 KB page-boundary walk!)
                         7'b0100011: begin
                             if (funct3_w[2] || (funct3_w[1:0] == 2'b11)) begin
                                 enter_trap(1'b0, 5'd2, instr_q);
-                            end else if (((funct3_w[1:0] == 2'b01) && store_vaddr_w[0]) ||
-                                         ((funct3_w[1:0] == 2'b10) && (store_vaddr_w[1:0] != 2'b00))) begin
-                                enter_trap(1'b0, 5'd6, store_vaddr_w); // Store misaligned
                             end else begin
-                                vaddr_q       <= store_vaddr_w;
-                                ls_is_write_q <= 1'b1;
-                                ls_is_amo_q   <= 1'b0;
+                                vaddr_q        <= store_vaddr_w;
+                                ls_is_write_q  <= 1'b1;
+                                ls_is_amo_q    <= 1'b0;
+                                split_off_q    <= store_vaddr_w[1:0];
+                                split_phase2_q <= 1'b0;
+                                store_strb2_q  <= 4'b0000;
+                                store_data2_q  <= 32'd0;
                                 case (funct3_w[1:0])
                                     2'b00: begin
-                                        store_strb_q <= (4'b0001 << store_vaddr_w[1:0]);
-                                        store_data_q <= {4{rs2_val_w[7:0]}};
+                                        split_cross_q <= 1'b0;
+                                        store_strb_q  <= (4'b0001 << store_vaddr_w[1:0]);
+                                        store_data_q  <= {4{rs2_val_w[7:0]}};
                                     end
                                     2'b01: begin
-                                        store_strb_q <= store_vaddr_w[1] ? 4'b1100 : 4'b0011;
-                                        store_data_q <= {2{rs2_val_w[15:0]}};
+                                        case (store_vaddr_w[1:0])
+                                            2'b00: begin
+                                                split_cross_q <= 1'b0;
+                                                store_strb_q  <= 4'b0011;
+                                                store_data_q  <= {16'd0, rs2_val_w[15:0]};
+                                            end
+                                            2'b01: begin
+                                                split_cross_q <= 1'b0;
+                                                store_strb_q  <= 4'b0110;
+                                                store_data_q  <= {8'd0, rs2_val_w[15:0], 8'd0};
+                                            end
+                                            2'b10: begin
+                                                split_cross_q <= 1'b0;
+                                                store_strb_q  <= 4'b1100;
+                                                store_data_q  <= {rs2_val_w[15:0], 16'd0};
+                                            end
+                                            default: begin
+                                                split_cross_q <= 1'b1;
+                                                store_strb_q  <= 4'b1000;
+                                                store_data_q  <= {rs2_val_w[7:0], 24'd0};
+                                                store_strb2_q <= 4'b0001;
+                                                store_data2_q <= {24'd0, rs2_val_w[15:8]};
+                                            end
+                                        endcase
                                     end
                                     default: begin
-                                        store_strb_q <= 4'b1111;
-                                        store_data_q <= rs2_val_w;
+                                        case (store_vaddr_w[1:0])
+                                            2'b00: begin
+                                                split_cross_q <= 1'b0;
+                                                store_strb_q  <= 4'b1111;
+                                                store_data_q  <= rs2_val_w;
+                                            end
+                                            2'b01: begin
+                                                split_cross_q <= 1'b1;
+                                                store_strb_q  <= 4'b1110;
+                                                store_data_q  <= {rs2_val_w[23:0], 8'd0};
+                                                store_strb2_q <= 4'b0001;
+                                                store_data2_q <= {24'd0, rs2_val_w[31:24]};
+                                            end
+                                            2'b10: begin
+                                                split_cross_q <= 1'b1;
+                                                store_strb_q  <= 4'b1100;
+                                                store_data_q  <= {rs2_val_w[15:0], 16'd0};
+                                                store_strb2_q <= 4'b0011;
+                                                store_data2_q <= {16'd0, rs2_val_w[31:16]};
+                                            end
+                                            default: begin
+                                                split_cross_q <= 1'b1;
+                                                store_strb_q  <= 4'b1000;
+                                                store_data_q  <= {rs2_val_w[7:0], 24'd0};
+                                                store_strb2_q <= 4'b0111;
+                                                store_data2_q <= {8'd0, rs2_val_w[31:8]};
+                                            end
+                                        endcase
                                     end
                                 endcase
                                 if (ls_mmu_en_w) begin
@@ -764,10 +846,12 @@ module qmk_rv32ima_core #(
                             end else if (amo_vaddr_w[1:0] != 2'b00) begin
                                 enter_trap(1'b0, (amo_op_w == 5'b00010) ? 5'd4 : 5'd6, amo_vaddr_w);
                             end else begin
-                                vaddr_q       <= amo_vaddr_w;
-                                ls_is_write_q <= (amo_op_w != 5'b00010);
-                                ls_is_amo_q   <= 1'b1;
-                                store_strb_q  <= 4'b1111;
+                                vaddr_q        <= amo_vaddr_w;
+                                ls_is_write_q  <= (amo_op_w != 5'b00010);
+                                ls_is_amo_q    <= 1'b1;
+                                split_cross_q  <= 1'b0;
+                                split_phase2_q <= 1'b0;
+                                store_strb_q   <= 4'b1111;
                                 store_data_q  <= rs2_val_w;
                                 if (ls_mmu_en_w) begin
                                     pte_addr_q <= {satp_q[19:0], amo_vaddr_w[31:22], 2'b00};
@@ -853,7 +937,7 @@ module qmk_rv32ima_core #(
                                         12'h141: sepc_q       <= {csr_wval_w[31:2], 2'b00};
                                         12'h142: scause_q     <= csr_wval_w;
                                         12'h143: stval_q      <= csr_wval_w;
-                                        12'h144: mip_sw_q     <= (mip_sw_q & ~32'h0000_0002) | (csr_wval_w & 32'h0000_0002);
+                                        12'h144: mip_sw_q     <= (mip_sw_q & ~32'h0000_0002) | (mip_sw_next_w & 32'h0000_0002);
                                         12'h180: satp_q       <= csr_wval_w;
                                         12'h300: mstatus_q    <= csr_wval_w & MSTATUS_WMASK;
                                         12'h302: medeleg_q    <= csr_wval_w & 32'h0000_B3FF;
@@ -865,7 +949,7 @@ module qmk_rv32ima_core #(
                                         12'h341: mepc_q       <= {csr_wval_w[31:2], 2'b00};
                                         12'h342: mcause_q     <= csr_wval_w;
                                         12'h343: mtval_q      <= csr_wval_w;
-                                        12'h344: mip_sw_q     <= csr_wval_w & 32'h0000_0222;
+                                        12'h344: mip_sw_q     <= mip_sw_next_w & 32'h0000_0222;
                                         default: begin end
                                     endcase
                                 end
@@ -963,9 +1047,33 @@ module qmk_rv32ima_core #(
                                 amo_old_q <= bus_rdata_i;
                                 state_q   <= ST_AMO_WR;
                             end
+                        end else if (split_cross_q && (!split_phase2_q)) begin
+                            // Phase 1 of cross-word unaligned load complete -> walk/read upper word!
+                            split_low_q    <= bus_rdata_i[31:8];
+                            split_phase2_q <= 1'b1;
+                            vaddr_q        <= next_word_vaddr_w;
+                            if (ls_mmu_en_w) begin
+                                pte_addr_q <= {satp_q[19:0], next_word_vaddr_w[31:22], 2'b00};
+                                state_q    <= ST_LS_PTW1;
+                            end else begin
+                                paddr_q <= {paddr_q[31:2], 2'b00} + 32'd4;
+                                state_q <= ST_MEM_RD;
+                            end
                         end else begin
                             if (rd_w != 5'd0) begin
-                                regs_q[rd_w] <= extract_load_data(bus_rdata_i, paddr_q[1:0], funct3_w);
+                                if (split_cross_q) begin
+                                    case (split_off_q)
+                                        2'b01:   regs_q[rd_w] <= {bus_rdata_i[7:0], split_low_q[31:8]};
+                                        2'b10:   regs_q[rd_w] <= {bus_rdata_i[15:0], split_low_q[31:16]};
+                                        default: regs_q[rd_w] <= (funct3_w[1:0] == 2'b10)
+                                            ? {bus_rdata_i[23:0], split_low_q[31:24]}
+                                            : (funct3_w[2]
+                                                ? {16'd0, bus_rdata_i[7:0], split_low_q[31:24]}
+                                                : {{16{bus_rdata_i[7]}}, bus_rdata_i[7:0], split_low_q[31:24]});
+                                    endcase
+                                end else begin
+                                    regs_q[rd_w] <= extract_load_data(bus_rdata_i, paddr_q[1:0], funct3_w);
+                                end
                             end
                             pc_q       <= pc_q + 32'd4;
                             minstret_q <= minstret_q + 64'd1;
@@ -978,6 +1086,22 @@ module qmk_rv32ima_core #(
                     if (bus_ready_i) begin
                         if (bus_err_i) begin
                             enter_trap(1'b0, 5'd7, vaddr_q);
+                        end else if (split_cross_q && (!split_phase2_q)) begin
+                            // Phase 1 of cross-word unaligned store complete -> walk/write upper word!
+                            if (lr_valid_q && (lr_addr_q == paddr_q[31:2])) begin
+                                lr_valid_q <= 1'b0;
+                            end
+                            split_phase2_q <= 1'b1;
+                            store_strb_q   <= store_strb2_q;
+                            store_data_q   <= store_data2_q;
+                            vaddr_q        <= next_word_vaddr_w;
+                            if (ls_mmu_en_w) begin
+                                pte_addr_q <= {satp_q[19:0], next_word_vaddr_w[31:22], 2'b00};
+                                state_q    <= ST_LS_PTW1;
+                            end else begin
+                                paddr_q <= {paddr_q[31:2], 2'b00} + 32'd4;
+                                state_q <= ST_MEM_WR;
+                            end
                         end else begin
                             if (lr_valid_q && (lr_addr_q == paddr_q[31:2])) begin
                                 lr_valid_q <= 1'b0;

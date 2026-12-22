@@ -21,7 +21,9 @@
 // -----------------------------------------------------------------------------
 // 1. RISC-V Core-Local Interruptor (`CLINT`, 0x0200_0000 .. 0x0200_FFFF)
 // -----------------------------------------------------------------------------
-module qmk_clint (
+module qmk_clint #(
+    parameter int MTIME_PRESCALER = 1
+) (
     input  wire         clk_100m,
     input  wire         rst_n,
     input  wire         bus_valid_i,
@@ -39,6 +41,7 @@ module qmk_clint (
     logic        msip_q;
     logic [63:0] mtimecmp_q;
     logic [63:0] mtime_q;
+    logic [15:0] prescale_cnt_q;
 
     wire [31:0] wmask_w = {
         {8{bus_wstrb_i[3]}},
@@ -54,11 +57,17 @@ module qmk_clint (
 
     always_ff @(posedge clk_100m or negedge rst_n) begin
         if (!rst_n) begin
-            msip_q     <= 1'b0;
-            mtimecmp_q <= 64'hFFFF_FFFF_FFFF_FFFF;
-            mtime_q    <= 64'd0;
+            msip_q         <= 1'b0;
+            mtimecmp_q     <= 64'hFFFF_FFFF_FFFF_FFFF;
+            mtime_q        <= 64'd0;
+            prescale_cnt_q <= 16'd0;
         end else begin
-            mtime_q <= mtime_q + 64'd1;
+            if (prescale_cnt_q + 16'd1 >= 16'(MTIME_PRESCALER)) begin
+                prescale_cnt_q <= 16'd0;
+                mtime_q        <= mtime_q + 64'd1;
+            end else begin
+                prescale_cnt_q <= prescale_cnt_q + 16'd1;
+            end
             if (bus_valid_i && bus_we_i) begin
                 case ({word_offset_i, 2'b00})
                     16'h0000: if (bus_wstrb_i[0]) msip_q <= bus_wdata_i[0];

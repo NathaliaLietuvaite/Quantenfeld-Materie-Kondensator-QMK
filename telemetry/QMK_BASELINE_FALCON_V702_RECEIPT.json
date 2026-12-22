@@ -147,10 +147,10 @@
     "soc_top_rtl": {
       "icarus_tb_pass": true,
       "passed": true,
-      "rtl_sha256": "22be695a21ccfcc4d52dafa43cb92a7cb9d32a269e0909bb6b46234bd54da099",
+      "rtl_sha256": "92cb2b3a7d9a574e8b1cfcbdcef8d9111f1fe20c4478bb73a1c5486c33564950",
       "verilator_wall_clean": true
     },
-    "soc_top_rtl_sha256": "22be695a21ccfcc4d52dafa43cb92a7cb9d32a269e0909bb6b46234bd54da099",
+    "soc_top_rtl_sha256": "92cb2b3a7d9a574e8b1cfcbdcef8d9111f1fe20c4478bb73a1c5486c33564950",
     "stg6_rtl": {
       "icarus_tb_pass": true,
       "passed": true,
@@ -180,5 +180,12 @@
     "v12_rtl_sha256": "0147dc74b94cac6fcd769c4648844449a49dd8ecd2ba94540e4c08165c813198"
   },
   "schema": "PQMS-QMK-BASELINE-FALCON-V702-ALIGNMENT-V1",
-  "signature_mode": "HYBRID_ECDSA_P256_ML-DSA-65"
+  "signature_mode": "HYBRID_ECDSA_P256_ML-DSA-65",
+  "soc_linux_boot_audit": {
+    "atomknopf_glitch_violations": 0,
+    "passed": true,
+    "post_cme_ram_bank_pwr_mask": 9,
+    "receipt_sha256": "af9c188dee4ad31207d83522ddf26969644ee434bb307d39ed2a42e006a8ae08",
+    "simulated_clock_cycles": 45400700
+  }
 }

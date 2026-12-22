@@ -200,6 +200,10 @@ SEALED_ARTIFACT_RELS: List[str] = [
     "qmk_soc/riscv_bist_firmware.py",
     "qmk_soc/tests/__init__.py",
     "qmk_soc/tests/test_qmk_soc_suite.py",
+    "soc_linux/qmk_sovereign_soc.dts",
+    "soc_linux/init_sovereign_redteam.c",
+    "soc_linux/sim_qmk_linux_soc.cpp",
+    "soc_linux/build_and_boot_linux.sh",
     "tools/github_math_guard.py",
     "bridge/ACE_SYNC_LEDGER.json",
     "bridge/FOUR_REPO_SYNC_POLICY.md",
@@ -211,6 +215,7 @@ SEALED_ARTIFACT_RELS: List[str] = [
     "telemetry/VMAX12_ROBOT_GATE_01_RECEIPT.json",
     "telemetry/ACPA_PHYSICS_ORACLE_RECEIPT.json",
     "telemetry/STAGE6_ETHICAL_BOOTSTRAP_RECEIPT.json",
+    "telemetry/QMK_SOVEREIGN_SOC_LINUX_BOOT_RECEIPT.json",
 ]
 
 
@@ -590,6 +595,28 @@ def verify_bridge_ledger(root: Path) -> Dict[str, object]:
     }
 
 
+def verify_soc_linux_boot_receipt(root: Path) -> Dict[str, object]:
+    """Verify sealed Mainline Linux 6.6.68 LTS Verilator SoC boot receipt invariants (`< 20 KB`)."""
+    rec_path = root / "telemetry" / "QMK_SOVEREIGN_SOC_LINUX_BOOT_RECEIPT.json"
+    raw = rec_path.read_bytes()
+    data = json.loads(raw.decode("utf-8"))
+    checks = [
+        len(raw) <= MAX_RECEIPT_BYTES,
+        bool(data.get("passed")),
+        bool(data.get("clean_sbi_poweroff")),
+        bool(data.get("all_5_userland_suites_passed")),
+        int(data.get("atomknopf_glitch_violations", 1)) == 0,
+        int(data.get("post_cme_ram_bank_pwr_mask", 0)) == 9,
+    ]
+    return {
+        "receipt_sha256": hashlib.sha256(raw).hexdigest(),
+        "simulated_clock_cycles": data.get("simulated_clock_cycles", 0),
+        "atomknopf_glitch_violations": data.get("atomknopf_glitch_violations", -1),
+        "post_cme_ram_bank_pwr_mask": data.get("post_cme_ram_bank_pwr_mask", 0),
+        "passed": all(checks),
+    }
+
+
 def _write_json_guarded(path: Path, payload: Dict[str, object]) -> bool:
     """Write formatted JSON receipt enforcing `< 20 KB` quota guard."""
     raw_json = json.dumps(payload, indent=2, sort_keys=True) + "\n"
@@ -745,6 +772,7 @@ def run_forensic_verification() -> int:
     lean_res = verify_lean4_theorems(root)
     math_res = verify_markdown_math_guard(root)
     ledger_res = verify_bridge_ledger(root)
+    linux_res = verify_soc_linux_boot_receipt(root)
     colocated_res = verify_colocated_main_stack()
     manifold = QMKVoxelManifold()
     v11_m = _collect_v11_metrics()
@@ -762,6 +790,7 @@ def run_forensic_verification() -> int:
             bool(lean_res["passed"]),
             bool(math_res["passed"]),
             bool(ledger_res["falcon_v702_ledger_match"]),
+            bool(linux_res["passed"]),
             bool(colocated_res["all_matched"]),
             fw_clean,
         ]
@@ -785,6 +814,7 @@ def run_forensic_verification() -> int:
         },
         "rtl_audit": rtl_res,
         "lean4_audit": lean_res,
+        "soc_linux_boot_audit": linux_res,
         "github_math_guard": {
             "checked_files": math_res["checked_files"],
             "passed": math_res["passed"],

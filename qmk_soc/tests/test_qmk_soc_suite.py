@@ -15,6 +15,7 @@ OP02-AST-clean: 0 tabs, 0 semicolons, max McCabe CC <= 6.
 
 from __future__ import annotations
 
+import json
 from pathlib import Path
 import shutil
 import subprocess
@@ -208,7 +209,7 @@ def test_09_boot_rom_assembler_exact_sv_parity() -> None:
     """Verify `rtl/soc/qmk_boot_rom.sv` matches deterministic pure-Python `RV32IMA` assembler."""
     root = qmk_repo_root()
     words = build_sovereign_boot_rom_words()
-    assert len(words) == 232
+    assert len(words) == 397
     expected_sv = render_boot_rom_sv(words)
     actual_sv = (root / "rtl" / "soc" / "qmk_boot_rom.sv").read_text(encoding="utf-8")
     assert actual_sv == expected_sv
@@ -263,3 +264,31 @@ def test_10_sovereign_soc_top_end_to_end_14_of_14() -> None:
     pr = subprocess.run([str(vvp_bin), str(out_vvp)], capture_output=True, text=True, env=env)
     assert pr.returncode == 0, pr.stdout
     assert "14/14 END-TO-END SOC HARDWARE CHECKS PASSED" in pr.stdout
+
+
+def test_11_mainline_linux_6_6_lts_verilator_boot_receipt_and_mit_sources() -> None:
+    """Verify sealed Mainline Linux 6.6.68 LTS Verilator boot receipt and `100 % MIT` `soc_linux/` sources."""
+    root = qmk_repo_root()
+    receipt_path = root / "telemetry" / "QMK_SOVEREIGN_SOC_LINUX_BOOT_RECEIPT.json"
+    raw = receipt_path.read_bytes()
+    assert len(raw) < 20480
+    data = json.loads(raw.decode("utf-8"))
+    assert data["passed"] is True
+    assert data["clean_sbi_poweroff"] is True
+    assert data["all_5_userland_suites_passed"] is True
+    assert data["atomknopf_glitch_violations"] == 0
+    assert data["foresight_sanctuary_cycles"] > 0
+    assert data["legitimate_unlock_cycles"] > 0
+    assert data["cme_injected"] is True
+    assert data["post_cme_ram_bank_pwr_mask"] == 0x9
+    assert data["simulated_clock_cycles"] > 10_000_000
+
+    for rel in (
+        "soc_linux/qmk_sovereign_soc.dts",
+        "soc_linux/init_sovereign_redteam.c",
+        "soc_linux/sim_qmk_linux_soc.cpp",
+        "soc_linux/build_and_boot_linux.sh",
+    ):
+        src_text = (root / rel).read_text(encoding="utf-8")
+        assert "MIT" in src_text
+        assert "SPDX-License-Identifier: GPL" not in src_text

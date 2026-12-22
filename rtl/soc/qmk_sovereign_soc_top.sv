@@ -25,7 +25,8 @@
 
 module qmk_sovereign_soc_top #(
     parameter int SANCT_ADDR_W    = 12, // 16 KB Sanctuary SRAM default (14 -> 64 KB)
-    parameter int RAM_BANK_WORD_W = 12  // 16 KB/bank in fast RTL TB; 22 -> 16 MB/bank (64 MB) in Linux Verilator
+    parameter int RAM_BANK_WORD_W = 12, // 16 KB/bank in fast RTL TB; 22 -> 16 MB/bank (64 MB) in Linux Verilator
+    parameter int CLINT_PRESCALER = 1   // 1 in RTL TB; 32..100 for realistic 1..3 MHz CLINT mtime in Linux boot
 ) (
     input  wire               clk_100m,
     input  wire               rst_n,
@@ -153,7 +154,9 @@ module qmk_sovereign_soc_top #(
     logic        clint_ready_w;
     logic [31:0] clint_rdata_w;
 
-    qmk_clint u_clint (
+    qmk_clint #(
+        .MTIME_PRESCALER (CLINT_PRESCALER)
+    ) u_clint (
         .clk_100m      (clk_100m),
         .rst_n         (rst_n),
         .bus_valid_i   (sel_clint_w),
@@ -286,12 +289,21 @@ module qmk_sovereign_soc_top #(
     // 6. Physical 4-Bank Radiation-Gated Main Memory (`0x8000_0000`)
     // -------------------------------------------------------------------------
     logic [31:0] ram_rdata_w;
-    // Hardware consistency check across full 26-bit remapped physical address
-    wire         ram_addr_ok_w = (!sel_ram_w) || (
-                                  ram_phys_cs_w[ram_phys_addr_w[25:24]] &&
-                                  (ram_phys_addr_w[23:RAM_BANK_WORD_W+2] == '0) &&
-                                  (ram_phys_addr_w[1:0] == 2'b00)
-                                 );
+    logic        ram_addr_ok_w;
+    generate
+        if (RAM_BANK_WORD_W < 22) begin : g_sub_bank_window
+            assign ram_addr_ok_w = (!sel_ram_w) || (
+                ram_phys_cs_w[ram_phys_addr_w[25:24]] &&
+                (ram_phys_addr_w[23:RAM_BANK_WORD_W+2] == '0) &&
+                (ram_phys_addr_w[1:0] == 2'b00)
+            );
+        end else begin : g_full_16mb_bank
+            assign ram_addr_ok_w = (!sel_ram_w) || (
+                ram_phys_cs_w[ram_phys_addr_w[25:24]] &&
+                (ram_phys_addr_w[1:0] == 2'b00)
+            );
+        end
+    endgenerate
 
     qmk_four_bank_ram #(
         .BANK_WORD_ADDR_W (RAM_BANK_WORD_W)

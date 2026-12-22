@@ -258,6 +258,146 @@ def _emit_boot_bist_and_uart(a: Rv32Asm) -> None:
     a.emit(enc_r(0x00, 5, 10, 2, 6, 0x2F))  # AMOADD.W t1, 8, (a0) -> mem = 50
 
 
+def _emit_sbi_base_dispatch(a: Rv32Asm) -> None:
+    """Emit SBI v0.2 Base Extension (`a7 == 0x10`) handler."""
+    a.label("sbi_chk_base")
+    a.li32(6, 0x10)
+    a.br(1, 17, 6, "sbi_chk_rfnc")
+
+    # fid (a6 == x16) == 3 -> probe_extension(a0)
+    a.li32(6, 3)
+    a.br(0, 16, 6, "sbi_base_probe")
+    a.li32(11, 2)  # Default spec_version v0.2 (0x0000_0002) for fid == 0
+    a.br(0, 16, 0, "sbi_ok_keep_a1")
+    a.li32(6, 4)
+    a.li32(11, 0x514D4B31)  # mvendorid
+    a.br(0, 16, 6, "sbi_ok_keep_a1")
+    a.li32(11, 1)  # impl_id / marchid / mimpid non-zero
+    a.jal(0, "sbi_ok_keep_a1")
+
+    a.label("sbi_base_probe")
+    a.li32(11, 1)
+    for ext_id in (0x10, 0x54494D45, 0x52464E43, 0x00735049, 0x53525354, 0x01, 0x02, 0x00, 0x08):
+        a.li32(6, ext_id)
+        a.br(0, 10, 6, "sbi_ok_keep_a1")
+    a.li32(11, 0)
+    a.jal(0, "sbi_ok_keep_a1")
+
+
+def _emit_mmode_sbi_trap_handler(a: Rv32Asm) -> None:
+    """Emit M-Mode SBI v0.2 + Legacy Trap Handler (`mtvec`) preserving all S-Mode registers."""
+    a.label("m_sbi_trap")
+    a.emit(enc_i(0x340, 5, 1, 5, 0x73))  # CSRRW x5, mscratch, x5 (x5 = 0x2000_3FC0)
+    a.emit(enc_s(0, 6, 5))
+    a.emit(enc_s(4, 7, 5))
+    a.emit(enc_s(8, 28, 5))
+    a.emit(enc_i(0x342, 0, 2, 6, 0x73))  # CSRR x6, mcause
+    a.br(4, 6, 0, "sbi_irq")  # BLT mcause, 0 -> asynchronous interrupt
+
+    # Must be ECALL from S-Mode (mcause == 9)
+    a.li32(7, 9)
+    a.br(1, 6, 7, "sbi_unexpected")
+    a.emit(enc_i(0x341, 0, 2, 6, 0x73))  # CSRR x6, mepc
+    a.emit(enc_i(4, 6, 0, 6, 0x13))  # ADDI x6, x6, 4
+    a.emit(enc_i(0x341, 6, 1, 0, 0x73))  # CSRW mepc, x6
+
+    # 1. Legacy sbi_console_putchar (a7 == 1)
+    a.li32(6, 1)
+    a.br(1, 17, 6, "sbi_chk_getchar")
+    a.li32(6, 0x10000000)
+    a.emit(enc_i(0xFF, 10, 7, 7, 0x13))
+    a.emit(enc_s(0, 7, 6))
+    a.li32(10, 0)
+    a.jal(0, "sbi_restore")
+
+    # 2. Legacy sbi_console_getchar (a7 == 2)
+    a.label("sbi_chk_getchar")
+    a.li32(6, 2)
+    a.br(1, 17, 6, "sbi_chk_timer")
+    a.li32(6, 0x10000000)
+    a.emit(enc_i(0x14, 6, 2, 7, 0x03))  # LW LSR
+    a.emit(enc_i(1, 7, 7, 7, 0x13))
+    a.br(1, 7, 0, "sbi_read_rx")
+    a.emit(enc_i(-1, 0, 0, 10, 0x13))
+    a.jal(0, "sbi_restore")
+    a.label("sbi_read_rx")
+    a.emit(enc_i(0, 6, 2, 10, 0x03))
+    a.emit(enc_i(0xFF, 10, 7, 10, 0x13))
+    a.jal(0, "sbi_restore")
+
+    # 3. Legacy sbi_set_timer (a7 == 0) & SBI TIME (a7 == 0x54494D45)
+    a.label("sbi_chk_timer")
+    a.br(0, 17, 0, "sbi_do_timer")
+    a.li32(6, 0x54494D45)
+    a.br(0, 17, 6, "sbi_do_timer")
+    a.jal(0, "sbi_chk_base")
+
+    a.label("sbi_do_timer")
+    a.li32(6, 0x02004000)
+    a.emit(enc_i(-1, 0, 0, 7, 0x13))
+    a.emit(enc_s(4, 7, 6))
+    a.emit(enc_s(0, 10, 6))
+    a.emit(enc_s(4, 11, 6))
+    a.li32(7, 0x20)
+    a.emit(enc_i(0x344, 7, 3, 0, 0x73))  # CSRC mip, STIP
+    a.li32(7, 0x80)
+    a.emit(enc_i(0x304, 7, 2, 0, 0x73))  # CSRS mie, MTIE
+    a.li32(10, 0)
+    a.li32(11, 0)
+    a.jal(0, "sbi_restore")
+
+    _emit_sbi_base_dispatch(a)
+
+    # 5. RFNC (0x52464E43) & sPI (0x00735049 / 0x04) & SRST / Shutdown (0x53525354 / 0x08)
+    a.label("sbi_chk_rfnc")
+    a.li32(6, 0x52464E43)
+    a.br(0, 17, 6, "sbi_ok_zero_a1")
+    a.li32(6, 0x00735049)
+    a.br(0, 17, 6, "sbi_do_ipi")
+    a.li32(6, 4)
+    a.br(0, 17, 6, "sbi_do_ipi")
+    a.li32(6, 8)
+    a.br(0, 17, 6, "sbi_do_shutdown")
+    a.li32(6, 0x53525354)
+    a.br(0, 17, 6, "sbi_do_shutdown")
+    a.emit(enc_i(-2, 0, 0, 10, 0x13))  # SBI_ERR_NOT_SUPPORTED = -2
+    a.li32(11, 0)
+    a.jal(0, "sbi_restore")
+
+    a.label("sbi_do_ipi")
+    a.li32(7, 2)
+    a.emit(enc_i(0x344, 7, 2, 0, 0x73))  # CSRS mip, SSIP
+    a.label("sbi_ok_zero_a1")
+    a.li32(11, 0)
+    a.label("sbi_ok_keep_a1")
+    a.li32(10, 0)
+    a.jal(0, "sbi_restore")
+
+    a.label("sbi_do_shutdown")
+    a.li32(6, 0x10000000)
+    a.li32(7, 0x5A)
+    a.emit(enc_s(0x1C, 7, 6))  # Write clean shutdown sentinel 0x5A to UART0 SCR!
+    a.label("sbi_unexpected")
+    a.emit(0x10500073)  # WFI
+    a.jal(0, "sbi_unexpected")
+
+    # Asynchronous M-Timer IRQ (mcause == 0x8000_0007) -> mask MTIE & assert mip.STIP
+    a.label("sbi_irq")
+    a.li32(7, 0x80000007)
+    a.br(1, 6, 7, "sbi_restore")
+    a.li32(7, 0x80)
+    a.emit(enc_i(0x304, 7, 3, 0, 0x73))  # CSRC mie, MTIE
+    a.li32(7, 0x20)
+    a.emit(enc_i(0x344, 7, 2, 0, 0x73))  # CSRS mip, STIP
+
+    a.label("sbi_restore")
+    a.emit(enc_i(8, 5, 2, 28, 0x03))
+    a.emit(enc_i(4, 5, 2, 7, 0x03))
+    a.emit(enc_i(0, 5, 2, 6, 0x03))
+    a.emit(enc_i(0x340, 5, 1, 5, 0x73))  # CSRRW x5, mscratch, x5
+    a.emit(0x30200073)  # MRET
+
+
 def _emit_stage6_and_sv32_smode(a: Rv32Asm) -> None:
     """Emit dynamic Nonce-DIT-2 handshake, Linux handover check, Sv32 setup, and S-Mode tests."""
     # Dynamic 4-probe Nonce-Permuted DIT-2 Calibration at 0x4000_1000
@@ -280,10 +420,28 @@ def _emit_stage6_and_sv32_smode(a: Rv32Asm) -> None:
     a.emit(enc_i(0, 10, 2, 5, 0x03))
     a.li32(6, 0x4C494E58)
     a.br(1, 5, 6, "setup_sv32")
+
+    # Configure M-Mode SBI v0.2 Trap Vector, Trap Delegation & S-Mode Handover!
+    a.la_rom(5, "m_sbi_trap")
+    a.emit(enc_i(0x305, 5, 1, 0, 0x73))  # CSRW mtvec, m_sbi_trap
+    a.li32(5, 0x20003FC0)
+    a.emit(enc_i(0x340, 5, 1, 0, 0x73))  # CSRW mscratch, 0x2000_3FC0
+    a.li32(5, 0x0000B1FF)
+    a.emit(enc_i(0x302, 5, 1, 0, 0x73))  # CSRW medeleg (delegate all except S/M ECALL)
+    a.li32(5, 0x00000222)
+    a.emit(enc_i(0x303, 5, 1, 0, 0x73))  # CSRW mideleg (SSIP, STIP, SEIP -> S-Mode)
+    a.li32(5, 0x000002A2)
+    a.emit(enc_i(0x304, 5, 1, 0, 0x73))  # CSRW mie (SEIE, MTIE, STIE, SSIE)
+    a.li32(5, 7)
+    a.emit(enc_i(0x306, 5, 1, 0, 0x73))  # CSRW mcounteren, 7
+    a.emit(enc_i(0x106, 5, 1, 0, 0x73))  # CSRW scounteren, 7
+    a.li32(5, 0x00000880)  # mstatus: MPP = PRIV_S (2'b01), MPIE = 1
+    a.emit(enc_i(0x300, 5, 1, 0, 0x73))  # CSRW mstatus
+    a.li32(5, 0x80002004)
+    a.emit(enc_i(0x341, 5, 1, 0, 0x73))  # CSRW mepc, 0x8000_2004
     a.li32(10, 0)  # a0 = hartid 0
     a.li32(11, 0x80001800)  # a1 = DTB physical address
-    a.li32(5, 0x80002004)
-    a.emit(enc_i(0, 5, 0, 0, 0x67))  # JALR x0, t0, 0 -> Boot Linux payload!
+    a.emit(0x30200073)  # MRET -> Drop cleanly into S-Mode Linux Payload!
 
     # Build Sv32 Root Page Table at 0x8000_1000 (PPN = 0x80001, 4 MB megapages flags = 0xEF)
     a.label("setup_sv32")
@@ -370,6 +528,7 @@ def build_sovereign_boot_rom_words() -> List[int]:
     a = Rv32Asm()
     a.jal(0, "boot_main")
     _emit_march_c_subroutine(a)
+    _emit_mmode_sbi_trap_handler(a)
     a.label("boot_main")
     _emit_boot_bist_and_uart(a)
     _emit_stage6_and_sv32_smode(a)

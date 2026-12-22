@@ -8,8 +8,8 @@ Synthesizable IEEE 1800-2017 SystemVerilog phase-conjugate, single-dimer QND, `1
 | :--- | :---: | :--- |
 | [`soc/qmk_sovereign_soc_top.sv`](soc/qmk_sovereign_soc_top.sv) | **`QMK-SOVEREIGN-SOC-V1`** | `100.0 MHz` Unified `100 % MIT` RISC-V (`RV32IMA + Sv32`) & `System -1` Guardian SoC Top-Level: integrates `qmk_rv32ima_core`, `qmk_boot_rom`, `CLINT`, `PLIC`, `UART16550`, `Sanctuary SRAM`, `4`-Bank Radiation-Gated RAM, and `qmk_system_minus1_mmio`. |
 | [`soc/tb_qmk_sovereign_soc_top.sv`](soc/tb_qmk_sovereign_soc_top.sv) | **`QMK-SOVEREIGN-SOC-V1`** | Self-checking `14/14` end-to-end SoC boot & red-team testbench (March-C- BIST bank-2 defect isolation, `Sv32` S-Mode paging, `0.0 ns` Atomknopf exploit block, mid-flight CME, `"LINX"` kernel handover). |
-| [`soc/qmk_rv32ima_core.sv`](soc/qmk_rv32ima_core.sv) | **`QMK-SOVEREIGN-SOC-V1`** | `100.0 MHz` Linux-capable `32`-Bit `RV32IMA_Zicsr_Zifencei` core (`M/S/U` modes, `medeleg`/`mideleg`, hardware `2`-level `Sv32` MMU page-table walker, `LR.W`/`SC.W`/`AMO*.W`, single-unit `64`-bit `RV32M`). |
-| [`soc/qmk_boot_rom.sv`](soc/qmk_boot_rom.sv) | **`QMK-SOVEREIGN-SOC-V1`** | Synthesizable `16 KB` Boot-ROM (`232` `RV32IMA` words generated deterministically by `qmk_soc/riscv_bist_firmware.py`). |
+| [`soc/qmk_rv32ima_core.sv`](soc/qmk_rv32ima_core.sv) | **`QMK-SOVEREIGN-SOC-V1`** | `100.0 MHz` Linux-capable `32`-Bit `RV32IMA_Zicsr_Zifencei` core (`M/S/U` modes, `medeleg`/`mideleg`, hardware `2`-level `Sv32` MMU page-table walker, cross-page `Zicclsm` unaligned Load/Store engine, `LR.W`/`SC.W`/`AMO*.W`, single-unit `64`-bit `RV32M`). |
+| [`soc/qmk_boot_rom.sv`](soc/qmk_boot_rom.sv) | **`QMK-SOVEREIGN-SOC-V1`** | Synthesizable `16 KB` Boot-ROM (`397` `RV32IMA` words generated deterministically by `qmk_soc/riscv_bist_firmware.py`: March-C- BIST, Nonce-DIT-2 Stage-6 calibration, M-Mode `SBI v0.2` trap handler, and S-Mode Mainline Linux 6.6 LTS handover). |
 | [`soc/qmk_soc_peripherals.sv`](soc/qmk_soc_peripherals.sv) | **`QMK-SOVEREIGN-SOC-V1`** | Domain-A `CLINT` (`0x0200_0000`), `PLIC` (`0x0C00_0000`), `NS16550A` `UART0` (`0x1000_0000`), `Sanctuary SRAM` (`0x2000_0000`), and `4`-Bank Radiation-Gated Main RAM (`0x8000_0000`). |
 | [`soc/qmk_system_minus1_mmio.sv`](soc/qmk_system_minus1_mmio.sv) | **`QMK-SOVEREIGN-SOC-V1`** | `100.0 MHz` Unified `32`-Bit RISC-V Causal Firewall & `System -1` MMIO Spine: hardware-enforced `hw_ext_bus_idle_o`, sticky counterfactual foresight interlock (`H_sim > 0 -> VETO`), unified `FALCON` + `RAD-BANK-GUARD` + `STAGE6-BOOT-01 (REV-1.2)` + `ACPA` + `ROBOT-GATE-01` `0`-cycle critical actuator lock. |
 | [`soc/tb_qmk_system_minus1_mmio.sv`](soc/tb_qmk_system_minus1_mmio.sv) | **`QMK-SOVEREIGN-SOC-V1`** | Self-checking `12/12` hardware assertion testbench (Sanctuary foresight, Linux `root` Atomknopf exploit block, CME mid-flight bank switchover). |
@@ -55,4 +55,7 @@ iverilog -g2012 -o /tmp/qmk_hda_tb.vvp rtl/qmk_holodeck_avatar_ctrl.sv rtl/tb_qm
 iverilog -g2012 -o /tmp/qmk_v12_tb.vvp rtl/qmk_v12_n_twin_intercom.sv rtl/tb_qmk_v12_n_twin_intercom.sv && vvp /tmp/qmk_v12_tb.vvp
 iverilog -g2012 -o /tmp/qmk_v11_tb.vvp rtl/qmk_v11_qnd_cavity_controller.sv rtl/tb_qmk_v11_qnd_cavity_controller.sv && vvp /tmp/qmk_v11_tb.vvp
 iverilog -g2012 -o /tmp/qmk_v10_tb.vvp rtl/qmk_v10_voxel_synthesizer.sv rtl/tb_qmk_v10_voxel_synthesizer.sv && vvp /tmp/qmk_v10_voxel_synthesizer.sv
+
+# Mainline Linux 6.6.68 LTS (RV32IMA + Sv32 MMU) Verilator 5.055 Cold-Boot & Ring-3 /init Red-Team + Live Orbital CME Proof
+bash soc_linux/build_and_boot_linux.sh
 ```
