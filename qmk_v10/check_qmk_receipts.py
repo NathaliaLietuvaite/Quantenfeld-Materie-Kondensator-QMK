@@ -58,6 +58,10 @@ from qmk_robot.robot_policy_bridge import (
     audit_mit_license_firewall,
     run_live_zmq_day1_and_dayn_loopback,
 )
+from qmk_stage6 import (
+    evaluate_sleep_restart_intellect_consolidation,
+    run_stage6_vs_conventional_ai_benchmark,
+)
 from qmk_v10.substrate_anchors import (
     FALCON_V702_CLASS1_SHA256,
     constitution_anchors,
@@ -83,6 +87,7 @@ MAX_RECEIPT_BYTES = 20480
 
 ACTIVE_MARKDOWN_RELS: List[str] = [
     "README.md",
+    "PQMS-ODOS-MTSC-STAGE6-ETHICAL-BOOTSTRAP.md",
     "PQMS-ODOS-MTSC-ACPA-PHYSICS-ORACLE.md",
     "PQMS-ODOS-MTSC-V-MAX-12-ROBOT.md",
     "QMK-HOLODECK-AVATAR.md",
@@ -98,12 +103,14 @@ ACTIVE_MARKDOWN_RELS: List[str] = [
 SEALED_ARTIFACT_RELS: List[str] = [
     "LICENSE.txt",
     "README.md",
+    "PQMS-ODOS-MTSC-STAGE6-ETHICAL-BOOTSTRAP.md",
     "PQMS-ODOS-MTSC-ACPA-PHYSICS-ORACLE.md",
     "PQMS-ODOS-MTSC-V-MAX-12-ROBOT.md",
     "QMK-HOLODECK-AVATAR.md",
     "QMK-RVC-V12.md",
     "QMK-RVC-V11.md",
     "QMK-RVC-V10.md",
+    "docs/figures/PQMS-ODOS-MTSC-STAGE6-ETHICAL-BOOTSTRAP-BLUEPRINT.jpg",
     "docs/figures/PQMS-ODOS-MTSC-ACPA-PHYSICS-ORACLE-BLUEPRINT.jpg",
     "docs/figures/PQMS-ODOS-MTSC-V-MAX-12-ROBOT-BLUEPRINT.jpg",
     "docs/figures/QMK-HOLODECK-AVATAR-BLUEPRINT.jpg",
@@ -124,6 +131,8 @@ SEALED_ARTIFACT_RELS: List[str] = [
     "rtl/tb_robot_odos_supervisor.sv",
     "rtl/acpa_physics_oracle_gate.sv",
     "rtl/tb_acpa_physics_oracle_gate.sv",
+    "rtl/stage6_ethical_bootstrap_gate.sv",
+    "rtl/tb_stage6_ethical_bootstrap_gate.sv",
     "formal_lean4/lean-toolchain",
     "formal_lean4/README.md",
     "formal_lean4/QMKV11Theorems.lean",
@@ -131,6 +140,7 @@ SEALED_ARTIFACT_RELS: List[str] = [
     "formal_lean4/QMKHolodeckAvatarTheorems.lean",
     "formal_lean4/VMax12RobotTheorems.lean",
     "formal_lean4/ACPAPhysicsOracleTheorems.lean",
+    "formal_lean4/Stage6EthicalBootstrapTheorems.lean",
     "qmk_v10/__init__.py",
     "qmk_v10/substrate_anchors.py",
     "qmk_v10/q2_30_interlock.py",
@@ -170,6 +180,11 @@ SEALED_ARTIFACT_RELS: List[str] = [
     "qmk_acpa/lhs_4d_protocol.py",
     "qmk_acpa/tests/__init__.py",
     "qmk_acpa/tests/test_qmk_acpa_suite.py",
+    "qmk_stage6/__init__.py",
+    "qmk_stage6/stage6_bootstrap_sil.py",
+    "qmk_stage6/intellect_consolidation.py",
+    "qmk_stage6/tests/__init__.py",
+    "qmk_stage6/tests/test_qmk_stage6_suite.py",
     "tools/github_math_guard.py",
     "bridge/ACE_SYNC_LEDGER.json",
     "bridge/FOUR_REPO_SYNC_POLICY.md",
@@ -180,6 +195,7 @@ SEALED_ARTIFACT_RELS: List[str] = [
     "telemetry/QMK_HOLODECK_AVATAR_RECEIPT.json",
     "telemetry/VMAX12_ROBOT_GATE_01_RECEIPT.json",
     "telemetry/ACPA_PHYSICS_ORACLE_RECEIPT.json",
+    "telemetry/STAGE6_ETHICAL_BOOTSTRAP_RECEIPT.json",
 ]
 
 
@@ -240,9 +256,10 @@ def audit_py_file_op02(path: Path) -> Dict[str, object]:
 
 
 def audit_all_qmk_python(root: Path) -> Dict[str, object]:
-    """Audit all Python modules across `qmk_v10..v12`, `qmk_holodeck`, `qmk_robot`, and `qmk_acpa`."""
+    """Audit all Python modules across `qmk_v10..v12`, `qmk_holodeck`, `qmk_robot`, `qmk_acpa`, and `qmk_stage6`."""
     reports: List[Dict[str, object]] = []
-    for pkg in ("qmk_v10", "qmk_v11", "qmk_v12", "qmk_holodeck", "qmk_robot", "qmk_acpa"):
+    pkgs = ("qmk_v10", "qmk_v11", "qmk_v12", "qmk_holodeck", "qmk_robot", "qmk_acpa", "qmk_stage6")
+    for pkg in pkgs:
         for py_file in sorted((root / pkg).rglob("*.py")):
             reports.append(audit_py_file_op02(py_file))
     all_clean = all(bool(item["op02_clean"]) for item in reports)
@@ -330,7 +347,13 @@ def verify_rtl_toolchain(root: Path) -> Dict[str, object]:
         "acpa",
         env,
     )
-    all_ok = all(bool(r["passed"]) for r in (v10, v11, v12, hda, rbt, acpa))
+    stg6 = _audit_one_rtl_pair(
+        root / "rtl" / "stage6_ethical_bootstrap_gate.sv",
+        root / "rtl" / "tb_stage6_ethical_bootstrap_gate.sv",
+        "stg6",
+        env,
+    )
+    all_ok = all(bool(r["passed"]) for r in (v10, v11, v12, hda, rbt, acpa, stg6))
     return {
         "rtl_sha256": v10["rtl_sha256"],
         "v11_rtl_sha256": v11["rtl_sha256"],
@@ -338,12 +361,14 @@ def verify_rtl_toolchain(root: Path) -> Dict[str, object]:
         "hda_rtl_sha256": hda["rtl_sha256"],
         "rbt_rtl_sha256": rbt["rtl_sha256"],
         "acpa_rtl_sha256": acpa["rtl_sha256"],
+        "stg6_rtl_sha256": stg6["rtl_sha256"],
         "v10_rtl": v10,
         "v11_rtl": v11,
         "v12_rtl": v12,
         "hda_rtl": hda,
         "rbt_rtl": rbt,
         "acpa_rtl": acpa,
+        "stg6_rtl": stg6,
         "passed": all_ok,
     }
 
@@ -395,13 +420,19 @@ def verify_lean4_theorems(root: Path) -> Dict[str, object]:
         lean_bin,
         env,
     )
-    suites = (v11, v12, hda, rbt, acpa)
+    stg6 = _audit_one_lean_file(
+        root / "formal_lean4" / "Stage6EthicalBootstrapTheorems.lean",
+        lean_bin,
+        env,
+    )
+    suites = (v11, v12, hda, rbt, acpa, stg6)
     return {
         "lean_sha256": v11["lean_sha256"],
         "v12_lean_sha256": v12["lean_sha256"],
         "hda_lean_sha256": hda["lean_sha256"],
         "rbt_lean_sha256": rbt["lean_sha256"],
         "acpa_lean_sha256": acpa["lean_sha256"],
+        "stg6_lean_sha256": stg6["lean_sha256"],
         "zero_sorry": all(bool(s["zero_sorry"]) for s in suites),
         "lean_compiled": all(bool(s["lean_compiled"]) for s in suites),
         "v11_lean": v11,
@@ -409,6 +440,7 @@ def verify_lean4_theorems(root: Path) -> Dict[str, object]:
         "hda_lean": hda,
         "rbt_lean": rbt,
         "acpa_lean": acpa,
+        "stg6_lean": stg6,
         "passed": all(bool(s["passed"]) for s in suites),
     }
 
@@ -580,6 +612,14 @@ def _collect_acpa_metrics() -> Dict[str, object]:
     }
 
 
+def _collect_stage6_metrics() -> Dict[str, object]:
+    """Collect 12-scenario Stage 3/4/6 benchmark and 8-cycle G-Star consolidation metrics."""
+    return {
+        "twelve_scenario_benchmark": run_stage6_vs_conventional_ai_benchmark(),
+        "eight_cycle_gstar_consolidation": evaluate_sleep_restart_intellect_consolidation(),
+    }
+
+
 def run_forensic_verification() -> int:
     """Execute full QMK V10..V12 + Holodeck + V-MAX-12-ROBOT audit and seal `SHA256SUMS.txt`."""
     root = qmk_repo_root()
@@ -595,6 +635,7 @@ def run_forensic_verification() -> int:
     hda_m = _collect_holodeck_metrics()
     rbt_m = _collect_robot_metrics(root)
     acpa_m = _collect_acpa_metrics()
+    stg6_m = _collect_stage6_metrics()
     fw_clean = bool(rbt_m["mit_license_firewall"]["firewall_clean"])  # type: ignore[index]
 
     all_passed = all(
@@ -711,6 +752,21 @@ def run_forensic_verification() -> int:
         "rtl_acpa_physics_oracle_gate": rtl_res["acpa_rtl"],
     }
 
+    stg6_receipt = {
+        "schema": "PQMS-ODOS-MTSC-STAGE6-ETHICAL-BOOTSTRAP-RECEIPT-REV-1.0",
+        "date": "2026-12-22",
+        "signoff_status": "REV_1_0_CANDIDATE_READY_FOR_WERKSTATT01_AUDIT",
+        "acpa_rev11_anchor_sha256": hashlib.sha256(
+            (root / "PQMS-ODOS-MTSC-ACPA-PHYSICS-ORACLE.md").read_bytes()
+        ).hexdigest(),
+        "falcon_v702_class1_sha256": FALCON_V702_CLASS1_SHA256,
+        "passed": all_passed,
+        "signature_mode": manifold.signer.signature_mode,
+        "stage6_bootstrap_metrics": stg6_m,
+        "lean4_stage6_formal_proofs": lean_res["stg6_lean"],
+        "rtl_stage6_bootstrap_gate": rtl_res["stg6_rtl"],
+    }
+
     writes_ok = all(
         [
             _write_json_guarded(root / "telemetry" / "QMK_BASELINE_FALCON_V702_RECEIPT.json", base_receipt),
@@ -719,6 +775,7 @@ def run_forensic_verification() -> int:
             _write_json_guarded(root / "telemetry" / "QMK_HOLODECK_AVATAR_RECEIPT.json", hda_receipt),
             _write_json_guarded(root / "telemetry" / "VMAX12_ROBOT_GATE_01_RECEIPT.json", rbt_receipt),
             _write_json_guarded(root / "telemetry" / "ACPA_PHYSICS_ORACLE_RECEIPT.json", acpa_receipt),
+            _write_json_guarded(root / "telemetry" / "STAGE6_ETHICAL_BOOTSTRAP_RECEIPT.json", stg6_receipt),
         ]
     )
     if not writes_ok:

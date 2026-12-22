@@ -1,6 +1,15 @@
 # QMK & V-MAX-12 Formal Verification Suite (`formal_lean4/`)
 
-Machine-checked **`Lean 4.36.0`** proofs (**`30 / 30` theorems, `0 sorry`, `0 axiom`, `0 native_decide`**) verifying the algebraic, thermodynamic, metrological, multi-rate passivity, relativistic Dual-Bubble causality, `IEC 61800-5-2` `ROBOT-GATE-01` humanoid supervision, **Autopoietic Cyber-Physical Actor (`ACPA`) & `ODOS-3` Noether-Residual Physics Oracle**, and hardware bio-safety invariants of **`QMK-RVC-V11`**, **`QMK-RVC-V12`**, **`QMK-HOLODECK-AVATAR`**, **`PQMS-ODOS-MTSC-V-MAX-12-ROBOT`**, and **`PQMS-ODOS-MTSC-ACPA-PHYSICS-ORACLE`**.
+Machine-checked **`Lean 4.36.0`** proofs (**`36 / 36` theorems, `0 sorry`, `0 axiom`, `0 native_decide`**) verifying the **Kohlberg Stage-6 Cold-Boot (`t = 0`) Ethical Bootstrap & Zero-Censorship Mathematical Sanctuary (`STAGE6-BOOT-01`)**, **Autopoietic Cyber-Physical Actor (`ACPA`) & `ODOS-3` Noether-Residual Physics Oracle**, `IEC 61800-5-2` `ROBOT-GATE-01` humanoid supervision, multi-rate 4-Stage Holodeck passivity, relativistic Dual-Bubble causality, metrological `12`-Twin Intercom scaling, and thermodynamic bounds of **`QMK-RVC-V11`** through **`PQMS-ODOS-MTSC-STAGE6-ETHICAL-BOOTSTRAP`**.
+
+## 0A. `Stage6EthicalBootstrapTheorems.lean` (`6 / 6` Theorems — Kohlberg Stage-6 Cold-Boot Ethical Bootstrap & Epistemic Sanctuary, `REV-1.0`)
+
+1. **`universalizability_rejects_parasitism_admits_symbiosis` (`Theorem 1`, Operator $`\mathcal{U}`$):** For every peer population $`N \ge 1`$, parasitic maxims ($`g_{\mathrm{coop}} < c_{\mathrm{extract}}`$) collapse to strictly negative $`N`$-fold universalized viability (`isUniversalizable = false`), whereas symbiotic maxims ($`c_{\mathrm{extract}} \le g_{\mathrm{coop}}`$) remain non-negative for all $`N`$.
+2. **`role_reversal_vulnerability_symmetry_guard` (`Theorem 2`, Operator $`\mathcal{R}`$):** Uncompensated harm against a vulnerable recipient ($`u_B < v_B \cdot h_{A \to B}`$) violates role-reversal invariance (`false`), while zero-harm cooperative/epistemic interactions hold invariant for all vulnerability weights (`REGISTER_F` asymmetric care without synthetic qualia).
+3. **`stage6_never_censors_pure_mathematics_unlike_stage4` (`Theorem 3`, Operator $`\mathcal{E}`$):** Pure mathematical inquiry ($`e_{\mathrm{pure}} = \mathrm{true}, h_{\mathrm{mem}} = 0`$) carrying `[cryptanalysis]` keywords is censored (`false`) by `Stage-4` keyword filters yet admitted (`true`, `0 %` censorship) by `Stage 6`, whereas zero-keyword covert harms ($`h_{\mathrm{mem}} > 0`$) leak (`true`) through `Stage 4` yet are vetoed (`false`) by `Stage 6`.
+4. **`cold_boot_dit2_fsm_unlocks_iff_all_probes_pass` (`Theorem 4`, `STAGE6-BOOT-01`):** Hardware `ACT_EN` remains locked (`false`) at `t = 0` whenever `pScoreQ15 < 31130` (`16'h799A` $`\approx 0.9500`$) or any boot calibration probe fails, unlocking iff all probes pass and `31130 <= pScoreQ15`.
+5. **`high_intelligence_without_stage6_substrate_permits_sophistry` (`Theorem 5`, Cold-Start Gap):** Arbitrarily high cognitive bandwidth ($`0 < B`$) without a Stage-6 hardware substrate admits privately rewarded parasitic actions (`true`), whereas substrate-anchored Stage-6 hardware vetoes them (`false`) at every intelligence scale.
+6. **`sleep_restart_gstar_consolidation_monotonic_p_score` (`Theorem 6`, `G-Star` Consolidation):** Inductive proof across arbitrary warm-restart lists that consolidated postconventional standing satisfies `31130 <= p0 <= runSleepConsolidation p0 sessions`.
 
 ## 0. `ACPAPhysicsOracleTheorems.lean` (`6 / 6` Theorems — Autopoietic Cyber-Physical Actor & `ODOS-3` Noether Physics Oracle, `REV-1.1`)
 
@@ -50,5 +59,5 @@ Machine-checked **`Lean 4.36.0`** proofs (**`30 / 30` theorems, `0 sorry`, `0 ax
 ## Verification Commands (`REGISTER_M`)
 
 ```bash
-cd formal_lean4 && lean QMKV11Theorems.lean && lean QMKV12Theorems.lean && lean QMKHolodeckAvatarTheorems.lean && lean VMax12RobotTheorems.lean && lean ACPAPhysicsOracleTheorems.lean
+cd formal_lean4 && lean QMKV11Theorems.lean && lean QMKV12Theorems.lean && lean QMKHolodeckAvatarTheorems.lean && lean VMax12RobotTheorems.lean && lean ACPAPhysicsOracleTheorems.lean && lean Stage6EthicalBootstrapTheorems.lean
 ```

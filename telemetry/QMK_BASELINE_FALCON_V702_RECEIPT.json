@@ -32,6 +32,7 @@
   "github_math_guard": {
     "checked_files": [
       "README.md",
+      "PQMS-ODOS-MTSC-STAGE6-ETHICAL-BOOTSTRAP.md",
       "PQMS-ODOS-MTSC-ACPA-PHYSICS-ORACLE.md",
       "PQMS-ODOS-MTSC-V-MAX-12-ROBOT.md",
       "QMK-HOLODECK-AVATAR.md",
@@ -70,6 +71,13 @@
       "zero_sorry": true
     },
     "rbt_lean_sha256": "567fcf4b46d5be27020bcbd7ef9757a31b19a7dd55372bd8394ace6ee044c19e",
+    "stg6_lean": {
+      "lean_compiled": true,
+      "lean_sha256": "e0810bda070f96f2189ffe0ffb6047509198a263392aecd99f818022abe18e1a",
+      "passed": true,
+      "zero_sorry": true
+    },
+    "stg6_lean_sha256": "e0810bda070f96f2189ffe0ffb6047509198a263392aecd99f818022abe18e1a",
     "v11_lean": {
       "lean_compiled": true,
       "lean_sha256": "b26883e6dd2949e7ecb663bb835b27e4d16954a89e500348e1aed236026ecbaa",
@@ -87,7 +95,7 @@
   },
   "op02_ast_audit": {
     "all_op02_clean": true,
-    "module_count": 39
+    "module_count": 44
   },
   "passed": true,
   "pq_hybrid_active": true,
@@ -115,6 +123,13 @@
     },
     "rbt_rtl_sha256": "09b368a631047a6995e24aee5404b2ede45285ff79a38dc0f438d6ff9b7287ed",
     "rtl_sha256": "68fbee5be704afe72c0c1a8b3ce1dd3ea75f240e85a535a1d941350e27528437",
+    "stg6_rtl": {
+      "icarus_tb_pass": true,
+      "passed": true,
+      "rtl_sha256": "d3b6c0d5949ab2993010c757c0b1aad8f8c1ae368338667a1bf67e5af26b7b54",
+      "verilator_wall_clean": true
+    },
+    "stg6_rtl_sha256": "d3b6c0d5949ab2993010c757c0b1aad8f8c1ae368338667a1bf67e5af26b7b54",
     "v10_rtl": {
       "icarus_tb_pass": true,
       "passed": true,
