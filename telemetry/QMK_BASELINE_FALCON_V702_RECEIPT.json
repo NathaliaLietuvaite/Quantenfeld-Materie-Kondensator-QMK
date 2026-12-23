@@ -28,6 +28,20 @@
     "worm_v3_paper_sha256": "aef8f7e00db10f2895b8dddf2af740c961270d6b8df6c0c1426d9c4ca087a94c"
   },
   "date": "2026-12-18",
+  "ec2_linux_rl_audit": {
+    "final_verified_evol_gen_id": 2,
+    "passed": true,
+    "receipt_sha256": "46d71431f667a1d515cedce1ad51f0402a7c0f1a995610dc71c8ece071988431",
+    "simulated_clock_cycles": 53888760,
+    "userland_suites_passed": 9
+  },
+  "ec2_sg13g2_asic_audit": {
+    "feol_beol_antenna_drc_violations": 0,
+    "netgen_lvs_mismatches": 0,
+    "passed": true,
+    "receipt_sha256": "1fe80687360ac75e8c20cf3a9f014aea479eec2c96767a4a5497c06a864e8ca1",
+    "total_cells": 52504
+  },
   "epistemic_register": "REGISTER_M",
   "github_math_guard": {
     "checked_files": [
@@ -42,7 +56,8 @@
       "2025/README.md",
       "archive/README.md",
       "rtl/README.md",
-      "formal_lean4/README.md"
+      "formal_lean4/README.md",
+      "bridge/20261222_CARBON-WERKSTATT_EC2-SIGNOFF.md"
     ],
     "passed": true
   },
@@ -54,6 +69,13 @@
       "zero_sorry": true
     },
     "acpa_lean_sha256": "3afc7432ce1d603229ad962863f3a504365ffc8c276e2dbe615a49409cad4a2a",
+    "ec2_lean": {
+      "lean_compiled": true,
+      "lean_sha256": "1bb931b8e70264334135fd13d06d981d83fb89cda66cfb22436b091085bfa036",
+      "passed": true,
+      "zero_sorry": true
+    },
+    "ec2_lean_sha256": "1bb931b8e70264334135fd13d06d981d83fb89cda66cfb22436b091085bfa036",
     "hda_lean": {
       "lean_compiled": true,
       "lean_sha256": "15d1b37992b8603d73323e7c04ee0abc58596ecf3ce0ae5c549ab725c5fa46a3",
@@ -102,7 +124,7 @@
   },
   "op02_ast_audit": {
     "all_op02_clean": true,
-    "module_count": 52
+    "module_count": 60
   },
   "passed": true,
   "pq_hybrid_active": true,
@@ -114,6 +136,13 @@
       "verilator_wall_clean": true
     },
     "acpa_rtl_sha256": "697659a8d3caa649a8d113b06733781376d1a5bf30df2f21977ba10a1410b6f7",
+    "evol_ec2_rtl": {
+      "icarus_tb_pass": true,
+      "passed": true,
+      "rtl_sha256": "f43b092f5e623400194739d83911b3b6ffec4d6ba05d31d2d1060df104c047af",
+      "verilator_wall_clean": true
+    },
+    "evol_ec2_rtl_sha256": "f43b092f5e623400194739d83911b3b6ffec4d6ba05d31d2d1060df104c047af",
     "hda_rtl": {
       "icarus_tb_pass": true,
       "passed": true,
@@ -121,6 +150,13 @@
       "verilator_wall_clean": true
     },
     "hda_rtl_sha256": "48baa5094804a72dbb082758312be29df458c803ff2f4ea6050fdb604843ec3e",
+    "mmio_ec2_rtl": {
+      "icarus_tb_pass": true,
+      "passed": true,
+      "rtl_sha256": "fc9dedfef7c8be03f3233530d2d9eac2a50f408e3e4179c89a86309f3278fe5f",
+      "verilator_wall_clean": true
+    },
+    "mmio_ec2_rtl_sha256": "fc9dedfef7c8be03f3233530d2d9eac2a50f408e3e4179c89a86309f3278fe5f",
     "passed": true,
     "rad_rtl": {
       "icarus_tb_pass": true,
@@ -151,6 +187,13 @@
       "verilator_wall_clean": true
     },
     "soc_top_rtl_sha256": "92cb2b3a7d9a574e8b1cfcbdcef8d9111f1fe20c4478bb73a1c5486c33564950",
+    "stg6_ec2_rtl": {
+      "icarus_tb_pass": true,
+      "passed": true,
+      "rtl_sha256": "09434b8a9e6100c7e62a892fd8052a2ce76b06978fbbbb911a5626228d3b5b92",
+      "verilator_wall_clean": true
+    },
+    "stg6_ec2_rtl_sha256": "09434b8a9e6100c7e62a892fd8052a2ce76b06978fbbbb911a5626228d3b5b92",
     "stg6_rtl": {
       "icarus_tb_pass": true,
       "passed": true,

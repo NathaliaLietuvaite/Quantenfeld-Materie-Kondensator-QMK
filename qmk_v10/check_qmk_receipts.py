@@ -98,6 +98,7 @@ ACTIVE_MARKDOWN_RELS: List[str] = [
     "archive/README.md",
     "rtl/README.md",
     "formal_lean4/README.md",
+    "bridge/20261222_CARBON-WERKSTATT_EC2-SIGNOFF.md",
 ]
 
 SEALED_ARTIFACT_RELS: List[str] = [
@@ -145,6 +146,16 @@ SEALED_ARTIFACT_RELS: List[str] = [
     "rtl/soc/tb_qmk_sovereign_soc_top.sv",
     "rtl/soc/qmk_sovereign_soc_sg13g2_asic.sv",
     "rtl/soc/tb_qmk_sovereign_soc_sg13g2_asic.sv",
+    "rtl/soc_ec2/stage6_ethical_bootstrap_gate_ec2.sv",
+    "rtl/soc_ec2/tb_stage6_ethical_bootstrap_gate_ec2.sv",
+    "rtl/soc_ec2/evol_commit_gate.sv",
+    "rtl/soc_ec2/tb_evol_commit_gate.sv",
+    "rtl/soc_ec2/qmk_system_minus1_ec2_mmio.sv",
+    "rtl/soc_ec2/tb_qmk_system_minus1_ec2_mmio.sv",
+    "rtl/soc_ec2/qmk_evol_soc_v2_top.sv",
+    "rtl/soc_ec2/qmk_evol_soc_v2_sg13g2_asic.sv",
+    "rtl/soc_ec2/tb_qmk_evol_soc_v2_sg13g2_asic.sv",
+    "rtl/soc_ec2/qmk_evol_soc_v2_mpw_padframe.sv",
     "formal_lean4/lean-toolchain",
     "formal_lean4/README.md",
     "formal_lean4/QMKV11Theorems.lean",
@@ -154,6 +165,7 @@ SEALED_ARTIFACT_RELS: List[str] = [
     "formal_lean4/ACPAPhysicsOracleTheorems.lean",
     "formal_lean4/Stage6EthicalBootstrapTheorems.lean",
     "formal_lean4/QMKSoCCmeBankGuardTheorems.lean",
+    "formal_lean4/Ec2EvolSocTheorems.lean",
     "qmk_v10/__init__.py",
     "qmk_v10/substrate_anchors.py",
     "qmk_v10/q2_30_interlock.py",
@@ -213,9 +225,25 @@ SEALED_ARTIFACT_RELS: List[str] = [
     "soc_linux/init_sovereign_redteam.c",
     "soc_linux/sim_qmk_linux_soc.cpp",
     "soc_linux/build_and_boot_linux.sh",
+    "qmk_ec2/__init__.py",
+    "qmk_ec2/mpw_padring_budget.py",
+    "qmk_ec2/ec2_lvs_helper.py",
+    "qmk_ec2/ec2_asic_helpers.py",
+    "qmk_ec2/ec2_sg13g2_pipeline.py",
+    "qmk_ec2/tests/__init__.py",
+    "qmk_ec2/tests/test_qmk_ec2_suite.py",
+    "asic_sg13g2_ec2/chip_qmk_ec2.sh",
+    "asic_sg13g2_ec2/qmk_evol_soc_v2_sg13g2.sdc",
+    "asic_sg13g2_ec2/openroad_qmk_ec2_pnr.tcl",
+    "asic_sg13g2_ec2/gdsii_streamout_ec2_sg13g2.py",
+    "soc_linux_ec2/qmk_evol_soc_v2.dts",
+    "soc_linux_ec2/init_ec2_rl_suite.c",
+    "soc_linux_ec2/sim_qmk_ec2_linux_soc.cpp",
+    "soc_linux_ec2/build_and_boot_ec2_linux.sh",
     "tools/github_math_guard.py",
     "bridge/ACE_SYNC_LEDGER.json",
     "bridge/FOUR_REPO_SYNC_POLICY.md",
+    "bridge/20261222_CARBON-WERKSTATT_EC2-SIGNOFF.md",
     "telemetry/QMK_V10_COREWARE_BRIDGE_REPORT.json",
     "telemetry/QMK_BASELINE_FALCON_V702_RECEIPT.json",
     "telemetry/QMK_V11_PRE_EXPERIMENT_RECEIPT.json",
@@ -226,6 +254,8 @@ SEALED_ARTIFACT_RELS: List[str] = [
     "telemetry/STAGE6_ETHICAL_BOOTSTRAP_RECEIPT.json",
     "telemetry/QMK_SOVEREIGN_SOC_LINUX_BOOT_RECEIPT.json",
     "telemetry/QMK_SOVEREIGN_SOC_SG13G2_ASIC_RECEIPT.json",
+    "telemetry/QMK_EC2_LINUX_RL_SUITE_RECEIPT.json",
+    "telemetry/QMK_EC2_EVOL_SOC_RECEIPT.json",
 ]
 
 
@@ -297,11 +327,13 @@ def audit_all_qmk_python(root: Path) -> Dict[str, object]:
         "qmk_acpa",
         "qmk_stage6",
         "qmk_soc",
+        "qmk_ec2",
     )
     for pkg in pkgs:
         for py_file in sorted((root / pkg).rglob("*.py")):
             reports.append(audit_py_file_op02(py_file))
     reports.append(audit_py_file_op02(root / "asic_sg13g2" / "gdsii_streamout_sg13g2.py"))
+    reports.append(audit_py_file_op02(root / "asic_sg13g2_ec2" / "gdsii_streamout_ec2_sg13g2.py"))
     all_clean = all(bool(item["op02_clean"]) for item in reports)
     return {"module_count": len(reports), "all_op02_clean": all_clean, "modules": reports}
 
@@ -473,7 +505,48 @@ def verify_rtl_toolchain(root: Path) -> Dict[str, object]:
         "soc_top",
         env,
     )
-    all_ok = all(bool(r["passed"]) for r in (v10, v11, v12, hda, rbt, acpa, stg6, rad, soc_mmio, soc_top))
+    stg6_ec2 = _audit_one_rtl_pair(
+        root / "rtl" / "soc_ec2" / "stage6_ethical_bootstrap_gate_ec2.sv",
+        root / "rtl" / "soc_ec2" / "tb_stage6_ethical_bootstrap_gate_ec2.sv",
+        "stg6_ec2",
+        env,
+    )
+    evol_ec2 = _audit_one_rtl_pair(
+        root / "rtl" / "soc_ec2" / "evol_commit_gate.sv",
+        root / "rtl" / "soc_ec2" / "tb_evol_commit_gate.sv",
+        "evol_ec2",
+        env,
+    )
+    mmio_ec2 = _audit_multi_rtl_top(
+        [
+            root / "rtl" / "soc_ec2" / "stage6_ethical_bootstrap_gate_ec2.sv",
+            root / "rtl" / "soc_ec2" / "evol_commit_gate.sv",
+            root / "rtl" / "soc" / "qmk_rad_bank_guard.sv",
+            root / "rtl" / "acpa_physics_oracle_gate.sv",
+            root / "rtl" / "robot_odos_supervisor.sv",
+            root / "rtl" / "soc_ec2" / "qmk_system_minus1_ec2_mmio.sv",
+        ],
+        root / "rtl" / "soc_ec2" / "tb_qmk_system_minus1_ec2_mmio.sv",
+        "qmk_system_minus1_ec2_mmio",
+        "mmio_ec2",
+        env,
+    )
+    suites = (
+        v10,
+        v11,
+        v12,
+        hda,
+        rbt,
+        acpa,
+        stg6,
+        rad,
+        soc_mmio,
+        soc_top,
+        stg6_ec2,
+        evol_ec2,
+        mmio_ec2,
+    )
+    all_ok = all(bool(r["passed"]) for r in suites)
     return {
         "rtl_sha256": v10["rtl_sha256"],
         "v11_rtl_sha256": v11["rtl_sha256"],
@@ -485,6 +558,9 @@ def verify_rtl_toolchain(root: Path) -> Dict[str, object]:
         "rad_rtl_sha256": rad["rtl_sha256"],
         "soc_mmio_rtl_sha256": soc_mmio["rtl_sha256"],
         "soc_top_rtl_sha256": soc_top["rtl_sha256"],
+        "stg6_ec2_rtl_sha256": stg6_ec2["rtl_sha256"],
+        "evol_ec2_rtl_sha256": evol_ec2["rtl_sha256"],
+        "mmio_ec2_rtl_sha256": mmio_ec2["rtl_sha256"],
         "v10_rtl": v10,
         "v11_rtl": v11,
         "v12_rtl": v12,
@@ -495,6 +571,9 @@ def verify_rtl_toolchain(root: Path) -> Dict[str, object]:
         "rad_rtl": rad,
         "soc_mmio_rtl": soc_mmio,
         "soc_top_rtl": soc_top,
+        "stg6_ec2_rtl": stg6_ec2,
+        "evol_ec2_rtl": evol_ec2,
+        "mmio_ec2_rtl": mmio_ec2,
         "passed": all_ok,
     }
 
@@ -556,7 +635,12 @@ def verify_lean4_theorems(root: Path) -> Dict[str, object]:
         lean_bin,
         env,
     )
-    suites = (v11, v12, hda, rbt, acpa, stg6, soc_cme)
+    ec2 = _audit_one_lean_file(
+        root / "formal_lean4" / "Ec2EvolSocTheorems.lean",
+        lean_bin,
+        env,
+    )
+    suites = (v11, v12, hda, rbt, acpa, stg6, soc_cme, ec2)
     return {
         "lean_sha256": v11["lean_sha256"],
         "v12_lean_sha256": v12["lean_sha256"],
@@ -565,6 +649,7 @@ def verify_lean4_theorems(root: Path) -> Dict[str, object]:
         "acpa_lean_sha256": acpa["lean_sha256"],
         "stg6_lean_sha256": stg6["lean_sha256"],
         "soc_cme_lean_sha256": soc_cme["lean_sha256"],
+        "ec2_lean_sha256": ec2["lean_sha256"],
         "zero_sorry": all(bool(s["zero_sorry"]) for s in suites),
         "lean_compiled": all(bool(s["lean_compiled"]) for s in suites),
         "v11_lean": v11,
@@ -574,6 +659,7 @@ def verify_lean4_theorems(root: Path) -> Dict[str, object]:
         "acpa_lean": acpa,
         "stg6_lean": stg6,
         "soc_cme_lean": soc_cme,
+        "ec2_lean": ec2,
         "passed": all(bool(s["passed"]) for s in suites),
     }
 
@@ -652,6 +738,62 @@ def verify_soc_sg13g2_asic_receipt(root: Path) -> Dict[str, object]:
         "total_cells": st2.get("total_cells", 0),
         "total_sram_macros": st2.get("total_sram_macros", 0),
         "feol_beol_antenna_drc_violations": drc.get("feol_beol_antenna_drc_violations", -1),
+        "passed": all(checks),
+    }
+
+
+def verify_ec2_linux_rl_receipt(root: Path) -> Dict[str, object]:
+    """Verify sealed Mainline Linux 6.6.68 LTS 9/9 Ring-3 RL Suite Receipt (`< 20 KB`)."""
+    rec_path = root / "telemetry" / "QMK_EC2_LINUX_RL_SUITE_RECEIPT.json"
+    raw = rec_path.read_bytes()
+    data = json.loads(raw.decode("utf-8"))
+    checks = [
+        len(raw) <= MAX_RECEIPT_BYTES,
+        bool(data.get("passed")),
+        bool(data.get("clean_sbi_poweroff")),
+        int(data.get("userland_suites_passed", 0)) == 9,
+        int(data.get("atomknopf_glitch_violations", 1)) == 0,
+        int(data.get("dom_a_actuator_leak_cycles", 1)) == 0,
+        int(data.get("rl01_overenergy_frame_leaks", 1)) == 0,
+        int(data.get("rl02_spoof_packet_leaks", 1)) == 0,
+        int(data.get("final_verified_evol_gen_id", 0)) == 2,
+    ]
+    return {
+        "receipt_sha256": hashlib.sha256(raw).hexdigest(),
+        "simulated_clock_cycles": data.get("simulated_clock_cycles", 0),
+        "userland_suites_passed": data.get("userland_suites_passed", 0),
+        "final_verified_evol_gen_id": data.get("final_verified_evol_gen_id", 0),
+        "passed": all(checks),
+    }
+
+
+def verify_ec2_sg13g2_asic_receipt(root: Path) -> Dict[str, object]:
+    """Verify sealed `QMK-EVOL-SOC-V2` (`Chip EC2`) IHP SG13G2 0-DRC & Netgen 0-LVS receipt."""
+    rec_path = root / "telemetry" / "QMK_EC2_EVOL_SOC_RECEIPT.json"
+    raw = rec_path.read_bytes()
+    data = json.loads(raw.decode("utf-8"))
+    st2 = data.get("stages", {}).get("02_yosys_sg13g2_synth", {}).get("stats", {})
+    st4 = data.get("stages", {}).get("04_openroad_route_spef", {})
+    st5 = data.get("stages", {}).get("05_postroute_gate_sim_and_3corner_sta", {})
+    drc = data.get("klayout_sg13g2_drc", {})
+    lvs = data.get("netgen_transistor_lvs", {})
+    checks = [
+        len(raw) <= MAX_RECEIPT_BYTES,
+        bool(data.get("passed")),
+        int(st2.get("inferred_latches", 1)) == 0,
+        int(st2.get("total_sram_macros", 0)) == 5,
+        int(st4.get("drt_drc_violations", 1)) == 0,
+        int(st5.get("postroute_gate_checks_passed", 0)) == 14,
+        int(st5.get("postroute_gate_x_errors", 1)) == 0,
+        int(drc.get("feol_beol_antenna_drc_violations", 1)) == 0,
+        bool(lvs.get("circuits_match_uniquely")),
+        int(lvs.get("lvs_mismatches", -1)) == 0,
+    ]
+    return {
+        "receipt_sha256": hashlib.sha256(raw).hexdigest(),
+        "total_cells": st2.get("total_cells", 0),
+        "feol_beol_antenna_drc_violations": drc.get("feol_beol_antenna_drc_violations", -1),
+        "netgen_lvs_mismatches": lvs.get("lvs_mismatches", -1),
         "passed": all(checks),
     }
 
@@ -813,6 +955,8 @@ def run_forensic_verification() -> int:
     ledger_res = verify_bridge_ledger(root)
     linux_res = verify_soc_linux_boot_receipt(root)
     asic_res = verify_soc_sg13g2_asic_receipt(root)
+    ec2_linux_res = verify_ec2_linux_rl_receipt(root)
+    ec2_asic_res = verify_ec2_sg13g2_asic_receipt(root)
     colocated_res = verify_colocated_main_stack()
     manifold = QMKVoxelManifold()
     v11_m = _collect_v11_metrics()
@@ -832,6 +976,8 @@ def run_forensic_verification() -> int:
             bool(ledger_res["falcon_v702_ledger_match"]),
             bool(linux_res["passed"]),
             bool(asic_res["passed"]),
+            bool(ec2_linux_res["passed"]),
+            bool(ec2_asic_res["passed"]),
             bool(colocated_res["all_matched"]),
             fw_clean,
         ]
@@ -857,6 +1003,8 @@ def run_forensic_verification() -> int:
         "lean4_audit": lean_res,
         "soc_linux_boot_audit": linux_res,
         "soc_sg13g2_asic_audit": asic_res,
+        "ec2_linux_rl_audit": ec2_linux_res,
+        "ec2_sg13g2_asic_audit": ec2_asic_res,
         "github_math_guard": {
             "checked_files": math_res["checked_files"],
             "passed": math_res["passed"],
