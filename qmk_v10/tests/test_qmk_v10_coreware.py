@@ -2,7 +2,7 @@
 qmk_v10/tests/test_qmk_v10_coreware.py
 
 Executable verification suite for QMK-RVC-V10 Coreware Bridge anchored to
-frozen Class-1 `FALCON V7.0.2` (`c97287d0...`), `WORM-V3` (`aef8f7e0...`),
+frozen Class-1 `FALCON V7.0.2` (`2796ab48...`), `WORM-V3` (`aef8f7e0...`),
 and `Node Alpha V2 Rev. V2.3.1` (`a16c08fb...`).
 
 OP02-AST-clean: 0 semicolons, 0 tabs, flat functions (max McCabe CC <= 5).

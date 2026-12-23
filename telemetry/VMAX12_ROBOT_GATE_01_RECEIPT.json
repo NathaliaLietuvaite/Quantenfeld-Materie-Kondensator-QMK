@@ -1,6 +1,6 @@
 {
   "date": "2026-12-18",
-  "falcon_v702_class1_sha256": "c97287d0c060f9f6d6ec76db821f604a5e095d47389a0f0bf1671c1d943e074e",
+  "falcon_v702_class1_sha256": "2796ab481da18cc804bcc6af96fa6a22291e8b5dc0c673d8b4e1fa2d34254b40",
   "holodeck_rev11_anchor_sha256": "8b5fb42d20d7beacdada817271622f48ff4c8e9001d88d26e8d7effd36cb0f3a",
   "lean4_robot_formal_proofs": {
     "lean_compiled": true,

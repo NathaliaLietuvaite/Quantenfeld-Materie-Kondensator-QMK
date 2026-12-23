@@ -2,7 +2,7 @@
 qmk_v10/__init__.py
 
 QMK-RVC-V10 Executable Coreware Bridge anchored to frozen Class-1 `FALCON V7.0.2`
-(`c97287d0...`), `WORM-V3` (`aef8f7e0...`), and `Node Alpha V2 Rev. V2.3.1` (`a16c08fb...`).
+(`2796ab48...`), `WORM-V3` (`aef8f7e0...`), and `Node Alpha V2 Rev. V2.3.1` (`a16c08fb...`).
 
 OP02-AST-clean: 0 semicolons, 0 tabs.
 """

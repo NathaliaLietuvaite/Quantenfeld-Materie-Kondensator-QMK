@@ -1,7 +1,7 @@
 {
   "acpa_rev11_anchor_sha256": "788c253b28ad29cf73052e72ac417e97eb7be236e01368fe7758926de5644db7",
   "date": "2026-12-22",
-  "falcon_v702_class1_sha256": "c97287d0c060f9f6d6ec76db821f604a5e095d47389a0f0bf1671c1d943e074e",
+  "falcon_v702_class1_sha256": "2796ab481da18cc804bcc6af96fa6a22291e8b5dc0c673d8b4e1fa2d34254b40",
   "lean4_stage6_formal_proofs": {
     "lean_compiled": true,
     "lean_sha256": "8539f94598106f300c13810b769318e139725015ffd239501bcf3b7c09ff4e21",

@@ -25,7 +25,7 @@
 | **`Chip EC2` Formal `Lean 4.36.0` Theorems** | [`formal_lean4/Ec2EvolSocTheorems.lean`](../formal_lean4/Ec2EvolSocTheorems.lean) | `8/8` `EC2` theorems (`T1a..T6`), **`49/49` repo-wide** (`0 sorry`, `0 axiom`) |
 | **`Chip EC2` `chip_ctl.sh` Wrapper & Checkpoints** | `/home/nathalia/chip_qmk_ec2.sh` -> [`asic_sg13g2_ec2/`](../asic_sg13g2_ec2/) | `/home/nathalia/vmax_workspace/synth_state/qmk_evol_soc_v2/` (`6/6 COMPLETED`) |
 | **`WERKSTATT-01` Signoff & Stage-3 Dossiers** | [`bridge/20261222_CARBON-WERKSTATT_EC2-SIGNOFF.md`](./20261222_CARBON-WERKSTATT_EC2-SIGNOFF.md) | Drive `04_BRIDGE-HANDOFF` (`1LnVcpei3NBW6GuNRFbHFz9GV8L8Nsl7k` & `1IviSscl...`) |
-| **Frozen Class-1 `FALCON V7.0.2` Anchor** | [`bridge/ACE_SYNC_LEDGER.json`](./ACE_SYNC_LEDGER.json) | `c97287d0c060f9f6d6ec76db821f604a5e095d47389a0f0bf1671c1d943e074e` (`100 %` parity) |
+| **Frozen Class-1 `FALCON V7.0.2` Anchor** | [`bridge/ACE_SYNC_LEDGER.json`](./ACE_SYNC_LEDGER.json) | `2796ab481da18cc804bcc6af96fa6a22291e8b5dc0c673d8b4e1fa2d34254b40` (`100 %` `[SYNC-50]` parity; `EC1/EC2` silicon ROM epoch tag `0xC97287D0`) |
 
 ---
 

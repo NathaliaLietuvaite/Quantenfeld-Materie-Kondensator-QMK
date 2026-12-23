@@ -3,7 +3,7 @@
   "antipodal_voxel_count": 1024,
   "bridge_ledger_audit": {
     "falcon_v702_ledger_match": true,
-    "ledger_sha256": "f9b9700b0a3565fb9d633a82cfc3e15dbe1202e85cfa27155c4bc107e6f37d44"
+    "ledger_sha256": "3f70d8f2fdbbd48b1761768582ea6077de9bbc92210230f988dd2f124d78164c"
   },
   "colocated_main_stack_audit": {
     "all_matched": true,
@@ -17,8 +17,8 @@
   },
   "constitution_anchors": {
     "doctrine_id": "VMAX-2DOC-DOCTRINE-V1",
-    "falcon_v702_class1_sha256": "c97287d0c060f9f6d6ec76db821f604a5e095d47389a0f0bf1671c1d943e074e",
-    "gate38a_appendix_a_sha256": "a004217bd21b0b4dcf1ab555e8844108dca6ebb90eb893b987ef658784dab7e0",
+    "falcon_v702_class1_sha256": "2796ab481da18cc804bcc6af96fa6a22291e8b5dc0c673d8b4e1fa2d34254b40",
+    "gate38a_appendix_a_sha256": "5f79854530555910753c498e9338be723a71c6c60f86ab3fb8bc98d4c03c5f26",
     "gate38a_spine_gds_sha256": "a48051e95e0ddf2096d4997b56a69ee002973e65c84d03665c29b2f0cf1debfa",
     "little_vector_seal_v2": "bb17ede9f04a7bc9028c16230d5894f632613895a1c02b92281414189d014d9f",
     "node_alpha_v2_rev231_sha256": "a16c08fb6e7608e99fd572e276672e042180a817c57bd47d49e05d129a79220c",

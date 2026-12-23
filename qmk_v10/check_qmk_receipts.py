@@ -6,7 +6,7 @@ Independent Forensic Verifier for `Quantenfeld-Materie-Kondensator-QMK`
 (V10 + V11 + V12 + QMK-HOLODECK-AVATAR + PQMS-ODOS-MTSC-V-MAX-12-ROBOT):
 1. Verifies `OP02` AST quality (`0` semicolons, `0` tabs, `max McCabe CC <= 6`) across
    all 33 modules in `qmk_v10/`, `qmk_v11/`, `qmk_v12/`, `qmk_holodeck/`, and `qmk_robot/`.
-2. Verifies `bridge/ACE_SYNC_LEDGER.json` Class-1 `FALCON V7.0.2` (`c97287d0...`) parity,
+2. Verifies `bridge/ACE_SYNC_LEDGER.json` Class-1 `FALCON V7.0.2` (`2796ab48...`) parity,
    MIT clean-room license firewall (`0` copied external weights, `torch_imported = False`),
    and colocated sibling repository cryptographic hashes (`WORM-V3`, `Node Alpha V2`).
 3. Executes `Verilator --lint-only -Wall` (`0` warnings) and `Icarus Verilog -g2012` (`42/42` TB)
