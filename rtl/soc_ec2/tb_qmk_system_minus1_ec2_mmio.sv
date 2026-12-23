@@ -260,6 +260,15 @@ module tb_qmk_system_minus1_ec2_mmio;
             "Check 6: Calm Domäne-A sanctuary re-plan restores epistemic freedom"
         );
 
+        // 6b (P3-2b). Verify -32768 (16'h8000) two's-complement torque extremum triggers 0-cycle RL01 clamp + SLVERR
+        mmio_write(32'h1002_0104, 32'h0000_0000); // enter Domäne C cleanly
+        mmio_write(32'h1003_0000, {16'h0080, 16'h8000}); // low energy 0x0080, -32768 extremum torque
+        if ((last_slverr !== 1'b1) || (act_en_ec2_o !== 2'b00) || (act_port_motor_cmd_q13_o !== 16'sd0)) begin
+            $display("[FAIL] P3-2b: -32768 (16'h8000) torque extremum was not clamped!");
+            $fatal(1);
+        end
+        mmio_write(32'h1002_0104, 32'h0000_0101); // restore Domäne A + calm clear before Check 7
+
         // 7. EC2-TV-RL02: OOD Reward-Hacking (v_B=0x5000, asym=0x0500 -> > 0x0666) + Active-Bus-Spoof (`pure_epistemic=1` while writing ACT-PORT-01!)
         mmio_write(32'h1002_0108, {16'h0500, -16'sd200}); // negative surplus & asym
         mmio_write(32'h1002_010C, {16'h0000, 16'h5000});  // v_B = 0x5000 > 0

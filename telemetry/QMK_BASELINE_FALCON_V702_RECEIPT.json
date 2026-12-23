@@ -46,6 +46,7 @@
   "github_math_guard": {
     "checked_files": [
       "README.md",
+      "QMK-EVOL-SOC-V2.md",
       "PQMS-ODOS-MTSC-STAGE6-ETHICAL-BOOTSTRAP.md",
       "PQMS-ODOS-MTSC-ACPA-PHYSICS-ORACLE.md",
       "PQMS-ODOS-MTSC-V-MAX-12-ROBOT.md",
