@@ -3,7 +3,7 @@
   "antipodal_voxel_count": 1024,
   "bridge_ledger_audit": {
     "falcon_v702_ledger_match": true,
-    "ledger_sha256": "3f70d8f2fdbbd48b1761768582ea6077de9bbc92210230f988dd2f124d78164c"
+    "ledger_sha256": "2a99414f986948d9dac4d22d4676be4a18632b85161fd8fd575c8ff9feb4aa1a"
   },
   "colocated_main_stack_audit": {
     "all_matched": true,
@@ -59,7 +59,13 @@
       "rtl/README.md",
       "formal_lean4/README.md",
       "bridge/20261222_CARBON-WERKSTATT_EC2-SIGNOFF.md",
-      "bridge/20261223_QMK-NAVIGATOR-BRIDGE-SYNC_EC1-EC2-TELEMETRY-AND-ECONOMICS.md"
+      "bridge/20261223_QMK-NAVIGATOR-BRIDGE-SYNC_EC1-EC2-TELEMETRY-AND-ECONOMICS.md",
+      "rtl/bridge_ec2_falcon/ec2_falcon_coproc_bridge.sv",
+      "rtl/bridge_ec2_falcon/tb_ec2_falcon_coproc_bridge.sv",
+      "formal_lean4/Ec2FalconCityBrainTheorems.lean",
+      "qmk_ec2/falcon_qfn64_pin_contract.py",
+      "bridge/20261223_CARBON-WERKSTATT_PFAD-B_EC2-FALCON-CITYBRAIN-SIGNOFF.md",
+      "bridge/20261223_CARBON-WERKSTATT_PFAD-B_EC2-FALCON-CITYBRAIN-SIGNOFF.md"
     ],
     "passed": true
   },
@@ -126,7 +132,7 @@
   },
   "op02_ast_audit": {
     "all_op02_clean": true,
-    "module_count": 60
+    "module_count": 61
   },
   "passed": true,
   "pq_hybrid_active": true,

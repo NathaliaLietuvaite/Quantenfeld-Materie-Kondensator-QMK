@@ -240,3 +240,27 @@ def test_10_f_ec2_6_op02_ast_hygiene_all_ec2_modules() -> None:
     for py_f in targets:
         rep = audit_py_file_op02(py_f)
         assert rep["op02_clean"] is True, str(rep)
+
+
+def test_11_pfad_b_ec2_falcon_bridge_and_qfn64_contract() -> None:
+    """Pfad B (B1/B3): Verify EC2<->FALCON Dual-SoC Bridge RTL, 8/8 Lean 4, and QFN-64 Contract."""
+    from qmk_ec2.falcon_qfn64_pin_contract import audit_ec2_falcon_qfn64_pin_contract
+
+    root = qmk_repo_root()
+    sv = root / "rtl/bridge_ec2_falcon/ec2_falcon_coproc_bridge.sv"
+    tb = root / "rtl/bridge_ec2_falcon/tb_ec2_falcon_coproc_bridge.sv"
+    _run_verilator_lint("ec2_falcon_coproc_bridge", [sv])
+    _run_iverilog_tb("pfad_b_bridge", [sv, tb], "18/18 HARDWARE CHECKS PASSED")
+
+    lean_dir = root / "formal_lean4"
+    lean_f = lean_dir / "Ec2FalconCityBrainTheorems.lean"
+    env = build_eda_env()
+    lbin = shutil.which("lean", path=env.get("PATH"))
+    assert lbin is not None
+    pl = subprocess.run([lbin, str(lean_f)], cwd=str(lean_dir), capture_output=True, text=True, env=env)
+    assert pl.returncode == 0, pl.stderr + pl.stdout
+
+    rep = audit_ec2_falcon_qfn64_pin_contract(root)
+    assert rep["passed"] is True
+    assert rep["falcon_qfn64"]["total_pins"] == 64
+    assert rep["ec2_qfn64"]["total_pins"] == 64

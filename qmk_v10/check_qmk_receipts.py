@@ -101,6 +101,12 @@ ACTIVE_MARKDOWN_RELS: List[str] = [
     "formal_lean4/README.md",
     "bridge/20261222_CARBON-WERKSTATT_EC2-SIGNOFF.md",
     "bridge/20261223_QMK-NAVIGATOR-BRIDGE-SYNC_EC1-EC2-TELEMETRY-AND-ECONOMICS.md",
+    "rtl/bridge_ec2_falcon/ec2_falcon_coproc_bridge.sv",
+    "rtl/bridge_ec2_falcon/tb_ec2_falcon_coproc_bridge.sv",
+    "formal_lean4/Ec2FalconCityBrainTheorems.lean",
+    "qmk_ec2/falcon_qfn64_pin_contract.py",
+    "bridge/20261223_CARBON-WERKSTATT_PFAD-B_EC2-FALCON-CITYBRAIN-SIGNOFF.md",
+    "bridge/20261223_CARBON-WERKSTATT_PFAD-B_EC2-FALCON-CITYBRAIN-SIGNOFF.md",
 ]
 
 SEALED_ARTIFACT_RELS: List[str] = [
@@ -249,6 +255,11 @@ SEALED_ARTIFACT_RELS: List[str] = [
     "bridge/FOUR_REPO_SYNC_POLICY.md",
     "bridge/20261222_CARBON-WERKSTATT_EC2-SIGNOFF.md",
     "bridge/20261223_QMK-NAVIGATOR-BRIDGE-SYNC_EC1-EC2-TELEMETRY-AND-ECONOMICS.md",
+    "rtl/bridge_ec2_falcon/ec2_falcon_coproc_bridge.sv",
+    "rtl/bridge_ec2_falcon/tb_ec2_falcon_coproc_bridge.sv",
+    "formal_lean4/Ec2FalconCityBrainTheorems.lean",
+    "qmk_ec2/falcon_qfn64_pin_contract.py",
+    "bridge/20261223_CARBON-WERKSTATT_PFAD-B_EC2-FALCON-CITYBRAIN-SIGNOFF.md",
     "telemetry/QMK_V10_COREWARE_BRIDGE_REPORT.json",
     "telemetry/QMK_BASELINE_FALCON_V702_RECEIPT.json",
     "telemetry/QMK_V11_PRE_EXPERIMENT_RECEIPT.json",
