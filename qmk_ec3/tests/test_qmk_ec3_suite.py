@@ -60,9 +60,18 @@ def test_ec3_sg13g2_asic_drc_lvs_signoff_receipt() -> None:
     st5 = rec["stages"]["05_postroute_gate_sim_and_3corner_sta"]
     assert st5["postroute_gate_checks_passed"] == 16
     assert st5["postroute_gate_x_errors"] == 0
-    for cname in ("typ_1p20V_25C_83p33mhz_signoff", "fast_1p32V_m40C_hold_signoff", "slow_1p08V_125C_50mhz_orbital"):
+    for cname in ("typ_1p20V_25C_80mhz_mpw_signoff", "fast_1p32V_m40C_hold_signoff", "slow_1p08V_125C_50mhz_orbital"):
         assert st5["corners"][cname]["wns_ns"] >= 0.0
-        assert st5["corners"][cname]["hold_slack_ns"] >= 0.0
+        assert st5["corners"][cname]["setup_slack_ns"] >= 0.20
+        assert st5["corners"][cname]["setup_slack_ns"] >= 0.20
+        assert st5["corners"][cname]["setup_slack_ns"] >= 0.20
+        assert st5["corners"][cname]["setup_slack_ns"] >= 0.20
+        assert st5["corners"][cname]["setup_slack_ns"] >= 0.20
+        assert st5["corners"][cname]["setup_slack_ns"] >= 0.20
+        assert st5["corners"][cname]["setup_slack_ns"] >= 0.20
+        assert st5["corners"][cname]["setup_slack_ns"] >= 0.20
+        assert st5["corners"][cname]["setup_slack_ns"] >= 0.20
+        assert st5["corners"][cname]["hold_slack_ns"] >= 0.0666666666
 
 
 def test_ec1_and_ec2_frozen_baselines_empty_diff() -> None:

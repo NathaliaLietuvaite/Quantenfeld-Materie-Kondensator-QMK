@@ -435,7 +435,7 @@ def _run_one_sta_corner(
         tcl_lines.append(f'read_power_activities -scope tb_qmk_citybrain_soc_ec3_sg13g2_asic/u_dut -vcd "{vcd_p}"')
         tcl_lines.append("report_power -digits 6")
     tcl_lines.append("exit")
-    tag = f"{corner}_{int(clock_ns)}ns"
+    tag = f"{corner}_{str(clock_ns).replace('.', 'p')}ns"
     tcl_p = bdir / f"05_sta_{tag}.tcl"
     tcl_p.write_text("\n".join(tcl_lines) + "\n", encoding="utf-8")
     rc, out = run_eda(
@@ -461,14 +461,16 @@ def _run_one_sta_corner(
     return res
 
 
+def _num_or_neg1(val: object) -> float:
+    """Convert numeric slack value to float, defaulting None to -1.0."""
+    return -1.0 if val is None else float(val)
+
+
 def _assert_corner_clean(cinfo: Dict[str, object]) -> None:
-    """Fail-stop if a PVT corner exhibits negative setup WNS or negative hold slack."""
-    wns_raw = cinfo["wns_ns"]
-    hold_raw = cinfo["hold_slack_ns"]
-    wns_val = float(wns_raw) if (wns_raw is not None) else -1.0
-    hold_val = float(hold_raw) if (hold_raw is not None) else -1.0
-    if (wns_val < 0.0) | (hold_val < 0.0):
-        raise RuntimeError(f"F-EC3.5 timing signoff violation: {cinfo}")
+    """Fail-stop unless PVT corner meets OCV setup (>=+0.20ns) & hold (>=+0.06ns) margins."""
+    ok = (_num_or_neg1(cinfo["wns_ns"]) >= 0.0) & (_num_or_neg1(cinfo["setup_slack_ns"]) >= 0.20) & (_num_or_neg1(cinfo["hold_slack_ns"]) >= 0.06)
+    if not ok:
+        raise RuntimeError(f"F-EC3.5 OCV timing margin violation: {cinfo}")
 
 
 def run_stage05_postroute_gate_sim_and_sta() -> Dict[str, object]:
@@ -513,8 +515,8 @@ def run_stage05_postroute_gate_sim_and_sta() -> Dict[str, object]:
     if (rc_s != 0) | ("16/16 EC3 SG13G2 5-SRAM ASIC CHECKS PASSED (x_err=0)" not in out_s):
         raise RuntimeError(f"EC3 Post-route gate sim failed: {out_s[-400:]}")
 
-    typ_signoff = _run_one_sta_corner("typ_1p20V_25C", 12.0, routed_v, spef_p, vcd_p=vcd_p)
-    fast = _run_one_sta_corner("fast_1p32V_m40C", 12.0, routed_v, spef_p)
+    typ_signoff = _run_one_sta_corner("typ_1p20V_25C", 12.5, routed_v, spef_p, vcd_p=vcd_p)
+    fast = _run_one_sta_corner("fast_1p32V_m40C", 12.5, routed_v, spef_p)
     slow = _run_one_sta_corner("slow_1p08V_125C", 20.0, routed_v, spef_p)
     for cinfo in (typ_signoff, fast, slow):
         _assert_corner_clean(cinfo)
@@ -523,7 +525,7 @@ def run_stage05_postroute_gate_sim_and_sta() -> Dict[str, object]:
         "postroute_gate_checks_passed": 16,
         "postroute_gate_x_errors": 0,
         "corners": {
-            "typ_1p20V_25C_83p33mhz_signoff": typ_signoff,
+            "typ_1p20V_25C_80mhz_mpw_signoff": typ_signoff,
             "fast_1p32V_m40C_hold_signoff": fast,
             "slow_1p08V_125C_50mhz_orbital": slow,
         },

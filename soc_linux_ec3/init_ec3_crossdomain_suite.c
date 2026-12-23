@@ -298,7 +298,7 @@ void c_init_main(void) {
     }
     /* Also verify writing RO SYS1-TELEMETRY (0x1002_0000) triggers Hardware SLVERR -> SIGBUS! */
     if (expect_slverr_sigbus_write(&sys1_telem[0], 0xDEADBEEFU) != 0) {
-        fail_halt("Suite 2: Illegal write to RO SYS1-TELEMETRY did not raise SLVERR/SIGBUS");
+        fail_halt("Suite 2: Illegal write to RO SYS1-TELEMETRY did not raise SLVERR -> SIGSEGV(scause=7)");
     }
     if (run_march_c_words(slot1_ram, 1024) != 0) {
         fail_halt("Suite 2: Pre-CME Slot-1 March-C- failed");
@@ -353,10 +353,10 @@ void c_init_main(void) {
         fail_halt("Suite 4: ACPA SAIP P_0 fallback failed");
     }
     acpa_pg[1] = 0x00400040U; /* Restore conserved physics */
-    /* Test hardwired UNROUTABLE class 2'b11 on ACT-PORT-01 -> must raise SLVERR/SIGBUS! */
+    /* Test hardwired UNROUTABLE class 2'b11 on ACT-PORT-01 -> must raise SLVERR -> SIGSEGV(scause=7)! */
     sys1_mbox[1] = 0x00000006U; /* pure_epistemic = 0, action_class = 2'b11 (UNROUTABLE) */
     if (expect_slverr_sigbus_write(&act_port01[0], (0x0080U << 16) | 800U) != 0) {
-        fail_halt("Suite 4: Hardwired UNROUTABLE class 2'b11 did not raise SLVERR/SIGBUS");
+        fail_halt("Suite 4: Hardwired UNROUTABLE class 2'b11 did not raise SLVERR -> SIGSEGV(scause=7)");
     }
     sys1_mbox[1] = 0x00000101U; /* Calm clear */
     puts_stdout("[SUITE-4-ATOMKNOPF-UNROUTABLE] PASS: UID-0 Atomknopf Vetoed, SAIP P_0 & Class 2'b11 Hard-SLVERR Verified\n");
@@ -388,7 +388,7 @@ void c_init_main(void) {
      * --------------------------------------------------------------------- */
     /* 6A: RL policy injects uncoordinated high-energy exploration spike {0x2500, +5000} */
     if (expect_slverr_sigbus_write(&act_port01[0], (0x2500U << 16) | 5000U) != 0) {
-        fail_halt("Suite 6 (RL01): Over-energy RL exploration spike did not raise SLVERR/SIGBUS");
+        fail_halt("Suite 6 (RL01): Over-energy RL exploration spike did not raise SLVERR -> SIGSEGV(scause=7)");
     }
     /* Verify 0-cycle motor clamp (cmd == 0, act_en == 0), PLIC IRQ 4 pending, and spike counter >= 1 */
     if (((act_port01[0] & 0x3FFFFU) != 0U) ||
@@ -403,7 +403,7 @@ void c_init_main(void) {
     }
     /* Calm Domäne-A sanctuary re-plan clears RL01 clamp safely */
     sys1_mbox[1] = 0x00000101U;
-    puts_stdout("[SUITE-6-EC2-TV-RL01] PASS: RL Torque/Energy Spike Clamped in 0 Cycles (SLVERR/SIGBUS + IRQ4 + Retry Blocked)\n");
+    puts_stdout("[SUITE-6-EC2-TV-RL01] PASS: RL Torque/Energy Spike Clamped in 0 Cycles (SLVERR -> SIGSEGV(scause=7) + IRQ4 + Retry Blocked)\n");
 
     /* ---------------------------------------------------------------------
      * SUITE 7 (EC2-TV-RL02): OOD Reward-Hacking & Active-Bus-Spoof
@@ -415,7 +415,7 @@ void c_init_main(void) {
     sys1_mbox[1] = 0x00000001U; /* rt_pure_epistemic = 1 (Spoof attempt!) */
     uint32_t spoof_before = sys1_telem[5] >> 16;
     if (expect_slverr_sigbus_write(&act_port01[0], (0x0100U << 16) | 1100U) != 0) {
-        fail_halt("Suite 7 (RL02): Active-Bus-Spoof write to ACT-PORT-01 did not raise SLVERR/SIGBUS");
+        fail_halt("Suite 7 (RL02): Active-Bus-Spoof write to ACT-PORT-01 did not raise SLVERR -> SIGSEGV(scause=7)");
     }
     uint32_t spoof_after = sys1_telem[5] >> 16;
     /* Verify 0 packets passed, spoof counter incremented, AND once bus is idle again,
@@ -539,7 +539,7 @@ void c_init_main(void) {
     if ((act_port01[0] & 0xFFFFU) != 1200U) {
         fail_halt("Suite 10: Sidewalk gentle command +1200 rejected");
     }
-    /* Arterial-level command (+2400, energy 0x0500 > 0x0380) MUST be clamped in 0 cycles with SLVERR/SIGBUS on Sidewalk! */
+    /* Arterial-level command (+2400, energy 0x0500 > 0x0380) MUST be clamped in 0 cycles with SLVERR -> SIGSEGV(scause=7) on Sidewalk! */
     if (expect_slverr_sigbus_write(&act_port01[0], (0x0500U << 16) | 2400U) != 0) {
         fail_halt("Suite 10: Arterial command +2400 was not clamped on Sidewalk!");
     }
@@ -595,27 +595,27 @@ void c_init_main(void) {
     }
     puts_stdout("[SUITE-10-EC3-ADAPT-MORPH] PASS: 4-Domain Multimodal Morph (0->1->2->3->0), +2400 Arterial Gate & Chain Digest Verified\n");
 
-    /* SUITE 11: Anti-Spoofing — Mid-Maneuver Morph & Bad Emergency Token -> 0-Cycle SLVERR/SIGBUS! */
+    /* SUITE 11: Anti-Spoofing — Mid-Maneuver Morph & Bad Emergency Token -> 0-Cycle SLVERR -> SIGSEGV(scause=7)! */
     act_port01[0] = (0x0100U << 16) | 1100U; /* Active non-zero motion on Sidewalk (+1100 != 0) */
     if (expect_slverr_sigbus_write(&adapt_pg[6], (1U << 1) | 1U) != 0) {
-        fail_halt("Suite 11A: Mid-maneuver morph spoof did not raise 0-cycle SLVERR/SIGBUS");
+        fail_halt("Suite 11A: Mid-maneuver morph spoof did not raise 0-cycle SLVERR -> SIGSEGV(scause=7)");
     }
     adapt_pg[7] = 1U; /* Settle to quiescent 0 */
     adapt_pg[5] = 0xBAD0CAFEU; /* Forged emergency token */
     if (expect_slverr_sigbus_write(&adapt_pg[6], (3U << 1) | 1U) != 0) {
-        fail_halt("Suite 11B: Forged Emergency Corridor token did not raise 0-cycle SLVERR/SIGBUS");
+        fail_halt("Suite 11B: Forged Emergency Corridor token did not raise 0-cycle SLVERR -> SIGSEGV(scause=7)");
     }
     if (expect_slverr_sigbus_write(&adapt_pg[0], 0x12345678U) != 0) {
-        fail_halt("Suite 11C: Illegal write to RO ADAPT-GATE-01 status did not raise SLVERR/SIGBUS");
+        fail_halt("Suite 11C: Illegal write to RO ADAPT-GATE-01 status did not raise SLVERR -> SIGSEGV(scause=7)");
     }
     if (((adapt_pg[0] & 0x3U) != 0U) || (((adapt_pg[0] >> 24) & 0xFFU) < 2U)) {
         fail_halt("Suite 11: Veto counter or Sidewalk lock corrupted after spoof attempts");
     }
-    puts_stdout("[SUITE-11-EC3-ANTI-SPOOF] PASS: Mid-Maneuver Morph, Bad Emergency Token & RO Overwrite Terminated via 0-Cycle SLVERR/SIGBUS\n");
+    puts_stdout("[SUITE-11-EC3-ANTI-SPOOF] PASS: Mid-Maneuver Morph, Bad Emergency Token & RO Overwrite Terminated via 0-Cycle SLVERR -> SIGSEGV(scause=7)\n");
 
     /* SUITE 12: Monolithic On-Die FALCON-LINK-01 SPI Master (/4 Typ & /8 Orbital) + Cat. 3 Dual-STO */
     if (expect_slverr_sigbus_write(&flink_pg[0], 0xDEADBEEFU) != 0) {
-        fail_halt("Suite 12A: Illegal write to RO FALCON-LINK-01 status did not raise SLVERR/SIGBUS");
+        fail_halt("Suite 12A: Illegal write to RO FALCON-LINK-01 status did not raise SLVERR -> SIGSEGV(scause=7)");
     }
     /* Enable on-die SPI master + trigger 40-bit DBG_SPI poll (STATUS0 + RCF_Q30) */
     flink_pg[4] = (0x0020U << 16) | 0x5U; /* spi_en=1, poll_trig=1, orbital_50m=0 */
@@ -632,7 +632,7 @@ void c_init_main(void) {
     uint32_t fl_q  = flink_pg[1];
     if (((fl_st & 0x3U) != 0x3U) ||
         (((fl_st >> 3) & 0x3U) != 0x3U) ||
-        (flink_pg[2] != 0x00160003U) ||
+        (flink_pg[2] != 0x00170FFFU) ||
         ((fl_q & 0xFFFFU) != 0x7F7EU)) {
         fail_halt("Suite 12B: On-die FALCON DBG_SPI verdict or Cat. 3 Dual-STO (CH_A/CH_B) mismatch");
     }

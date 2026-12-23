@@ -124,10 +124,17 @@ theorem t7_monolithic_quantizer_never_inflates_rcf
   simp [quantRcfFloorQ15, hge]
   omega
 
+def falconDbgSpiReadCmd (addr7 : Nat) : Nat :=
+  addr7 % 128
+
 theorem t8_monolithic_spi_latency_and_orbital_budget :
-    let typCycles := 2 * 40 * 4 + 8
-    let orbCycles := 2 * 40 * 8 + 16
-    typCycles = 328 ∧ orbCycles = 656 ∧ orbCycles * 20 < 14000 := by
+    let cmdStatus0 := falconDbgSpiReadCmd 0x10
+    let cmdRcfQ30  := falconDbgSpiReadCmd 0x11
+    let typCycles  := 2 * 40 * 4 + 8
+    let orbCycles  := 2 * 40 * 8 + 16
+    cmdStatus0 = 0x10 ∧ cmdRcfQ30 = 0x11 ∧ cmdStatus0 < 128 ∧ cmdRcfQ30 < 128 ∧
+    typCycles = 328 ∧ typCycles * 25 = 8200 ∧
+    orbCycles = 656 ∧ orbCycles * 20 = 13120 ∧ orbCycles * 20 < 14000 := by
   decide
 
 def stoChA (pll extVeto falconP ec3StoRel ec3Act1 freeze disc : Bool) : Bool :=

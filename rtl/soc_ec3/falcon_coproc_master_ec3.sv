@@ -107,13 +107,14 @@ module falcon_coproc_master_ec3 #(
 
     wire stat_ok_w = (!spi_master_en_i) || (
         verdict_valid_o &&
-        latched_status0_o[0] &&
-        latched_status0_o[1] &&
-        (!latched_status0_o[2]) &&
-        (!(|latched_status0_o[6:4])) &&
+        latched_status0_o[16] &&
         latched_status0_o[17] &&
         latched_status0_o[18] &&
-        latched_status0_o[20]
+        latched_status0_o[20] &&
+        (!latched_status0_o[21]) &&
+        (!latched_status0_o[22]) &&
+        (!latched_status0_o[23]) &&
+        (!latched_status0_o[25])
     );
 
     wire falcon_diff_ok_w = act_p_s2_q && (!act_n_s2_q);
@@ -234,7 +235,7 @@ module falcon_coproc_master_ec3 #(
                         slow_spi_q        <= slow_req_w;
                         falcon_dbg_cs_no  <= 1'b0;
                         falcon_dbg_mosi_o <= 1'b0;
-                        tx_sh_q           <= 39'd0;
+                        tx_sh_q           <= {7'h10, 32'd0};
                         rx_sh_q           <= 31'd0;
                         bit_q             <= 6'd0;
                         sub_q             <= 3'd0;
@@ -273,7 +274,7 @@ module falcon_coproc_master_ec3 #(
                     if (gap_q == 4'd0) begin
                         falcon_dbg_cs_no  <= 1'b0;
                         falcon_dbg_mosi_o <= 1'b0;
-                        tx_sh_q           <= {7'b000_0100, 32'd0};
+                        tx_sh_q           <= {7'h11, 32'd0};
                         rx_sh_q           <= 31'd0;
                         bit_q             <= 6'd0;
                         sub_q             <= 3'd0;

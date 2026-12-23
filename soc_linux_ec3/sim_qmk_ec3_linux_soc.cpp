@@ -213,7 +213,7 @@ int main(int argc, char** argv) {
                 if (slv_bit_idx < 8) {
                     slv_cmd = static_cast<uint8_t>((slv_cmd << 1) | (dut->falcon_dbg_mosi_o & 1U));
                     if (slv_bit_idx == 7) {
-                        slv_tx_word = (slv_cmd == 0x04U) ? 0x3FBF0900U : 0x00160003U;
+                        slv_tx_word = (slv_cmd == 0x11U) ? 0x3FBF0900U : ((slv_cmd == 0x10U) ? 0x00170FFFU : 0xDEAD0000U);
                     }
                 }
                 slv_bit_idx++;

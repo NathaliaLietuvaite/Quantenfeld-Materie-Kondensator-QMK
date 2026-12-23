@@ -367,27 +367,71 @@ def _patch_stacked_via_minarea(ly: db.Layout, top: db.Cell, sram_bbs: List[db.Bo
     return stats
 
 
-def _close_layer_notches(top: db.Cell, li: int) -> int:
-    """Close <= 30 nm same-polygon self-notches on a single metal layer."""
+ADJ_VIA_METAL: Dict[int, Tuple[Tuple[int, int], ...]] = {
+    10: ((19, 8), (29, 30)),
+    30: ((29, 10), (49, 50)),
+    50: ((49, 30), (66, 67)),
+    67: ((66, 50),),
+}
+
+
+def _snap_box_5nm(b: db.Box) -> db.Box:
+    """Snap bounding box outward to IHP SG13G2 5 nm (5 DBU) manufacturing grid."""
+    return db.Box((b.left // 5) * 5, (b.bottom // 5) * 5, ((b.right + 4) // 5) * 5, ((b.top + 4) // 5) * 5)
+
+
+def _merged_region(ly: db.Layout, top: db.Cell, lnum: int) -> db.Region:
+    """Return merged region for GDS layer (lnum, 0), or empty region if absent."""
+    li = ly.find_layer(lnum, 0)
+    if li < 0:
+        return db.Region()
+    reg = db.Region(top.begin_shapes_rec(li))
+    reg.merge()
+    return reg
+
+
+def _is_same_net_via_pair(hits: db.Region, adj_regs: List[Tuple[db.Region, db.Region]]) -> bool:
+    """Return True iff two metal islands share a single adjacent-metal net via cuts."""
+    for reg_v, reg_m in adj_regs:
+        v_in = reg_v & hits
+        for mp in reg_m.interacting(v_in).each():
+            if hits.interacting(v_in & db.Region(mp)).count() == 2:
+                return True
+    return False
+
+
+def _can_bridge_gap(u: db.Box, reg: db.Region, adj_regs: List[Tuple[db.Region, db.Region]]) -> bool:
+    """Verify gap box u stays >=210 nm from neighbors and bridges only 1 net."""
+    if (min(u.width(), u.height()) > 210) | (max(u.width(), u.height()) > 400):
+        return False
+    hits = reg.interacting(db.Region(u))
+    hcnt = hits.count()
+    if reg.interacting(db.Region(u.enlarged(209, 209))).count() != hcnt:
+        return False
+    return (hcnt == 1) or ((hcnt == 2) and _is_same_net_via_pair(hits, adj_regs))
+
+
+def _close_layer_notches(ly: db.Layout, top: db.Cell, lnum: int, li: int) -> int:
+    """Close 5 nm-snapped self-notches and proven same-net stacked-via gaps."""
     closed = 0
     reg = db.Region(top.begin_shapes_rec(li))
     reg.merge()
+    adj_regs = [(_merged_region(ly, top, vn), _merged_region(ly, top, mn)) for vn, mn in ADJ_VIA_METAL.get(lnum, ())]
     for pair in reg.space_check(210, False, db.Region.Euclidian).each():
-        u = pair.first.bbox() + pair.second.bbox()
-        if (min(u.width(), u.height()) <= 210) & (max(u.width(), u.height()) <= 400):
-            if reg.interacting(db.Region(u)).count() == 1:
-                top.shapes(li).insert(u)
-                closed += 1
+        u = _snap_box_5nm(pair.first.bbox() + pair.second.bbox())
+        if _can_bridge_gap(u, reg, adj_regs):
+            top.shapes(li).insert(u)
+            closed += 1
     return closed
 
 
 def _close_same_wire_notches(ly: db.Layout, top: db.Cell) -> int:
-    """Close <= 30 nm same-polygon Metal2-Metal5 wire self-notches (0 cross-net)."""
+    """Close 5 nm-snapped same-net notches across Metal2-Metal5 (0 cross-net)."""
     total = 0
     for _, lnum, ldt, _ in LAYER_SPECS:
         li = ly.find_layer(lnum, ldt)
         if li >= 0:
-            total += _close_layer_notches(top, li)
+            total += _close_layer_notches(ly, top, lnum, li)
     return total
 
 
@@ -428,8 +472,9 @@ def build_signoff_gds(def_path: pathlib.Path, out_gds: pathlib.Path, tmp_dir: pa
     tmp_dir.mkdir(parents=True, exist_ok=True)
     ly = _merge_def_real_silicon(def_path)
     top = ly.top_cell()
+    notches_pre = _close_same_wire_notches(ly, top)
     patch_stats = _patch_stacked_via_minarea(ly, top, _find_all_sram_bboxes(ly, top))
-    notches_closed = _close_same_wire_notches(ly, top)
+    notches_closed = notches_pre + _close_same_wire_notches(ly, top)
 
     es_li = ly.layer(39, 0)
     outer_es = db.Region(db.Box(-2000, -2000, DIE_W_DBU + 2000, DIE_H_DBU + 2000))

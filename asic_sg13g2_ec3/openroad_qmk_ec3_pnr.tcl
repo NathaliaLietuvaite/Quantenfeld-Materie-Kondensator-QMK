@@ -124,7 +124,7 @@ if {$pnr_phase eq "PHASE_FLOORPLAN_PLACE_CTS"} {
 
     set_propagated_clock [all_clocks]
     estimate_parasitics -placement
-    repair_timing -setup -hold -setup_margin 0.35 -hold_margin 0.36
+    repair_timing -setup -hold -setup_margin 0.35 -hold_margin 0.50
     detailed_placement
     check_placement -verbose
     global_connect

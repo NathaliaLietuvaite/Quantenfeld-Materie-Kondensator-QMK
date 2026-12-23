@@ -10,26 +10,26 @@
       1728.0,
       1280.0
     ],
-    "cell_count_in_gds": 382,
+    "cell_count_in_gds": 379,
     "gds_path": "/tmp/ec3_build/qmk_citybrain_soc_ec3_sg13g2_asic.gds",
-    "gds_sha256": "7b5c61385204583cdefb359108e4fe64f8a6a52e78b9043a5f25e2e13af91f63",
-    "gds_size_bytes": 78505756,
-    "gds_size_mb": 78.51,
+    "gds_sha256": "b3597d4a03da923c0e2889a1f0f3bf79824b4714a19e4c6f03e7c6a5df877f33",
+    "gds_size_bytes": 77909658,
+    "gds_size_mb": 77.91,
     "macro_resolution_mode": 0,
     "minarea_patch_stats": {
       "Metal2": {
-        "patched": 39007,
-        "small": 39008,
+        "patched": 39675,
+        "small": 39676,
         "unpatched": 1
       },
       "Metal3": {
-        "patched": 10742,
-        "small": 10746,
+        "patched": 10526,
+        "small": 10530,
         "unpatched": 4
       },
       "Metal4": {
-        "patched": 2681,
-        "small": 2681,
+        "patched": 3113,
+        "small": 3113,
         "unpatched": 0
       },
       "Metal5": {
@@ -39,15 +39,15 @@
       }
     },
     "post_fill_metal_density_est_pct": {
-      "Metal1": 32.32,
-      "Metal2": 24.13,
-      "Metal3": 27.8,
-      "Metal4": 27.32,
-      "Metal5": 28.04,
-      "TopMetal1": 32.62,
+      "Metal1": 32.62,
+      "Metal2": 23.61,
+      "Metal3": 28.21,
+      "Metal4": 27.6,
+      "Metal5": 27.14,
+      "TopMetal1": 32.69,
       "TopMetal2": 27.52
     },
-    "same_wire_notches_closed": 9,
+    "same_wire_notches_closed": 7,
     "sram_macro_instances_embedded": 5,
     "top_cell": "qmk_citybrain_soc_ec3_sg13g2_asic"
   },
@@ -56,7 +56,7 @@
     "feol_beol_antenna_drc_violations": 0,
     "feol_beol_antenna_rules": {},
     "log_path": "/tmp/ec3_06_klayout_drc.log",
-    "macro_density_rule_flags": 31,
+    "macro_density_rule_flags": 32,
     "profile": "--run_mode deep --mp 2 --density_thr 8 --disable_extra_rules --antenna",
     "returncode": 1
   },
@@ -114,7 +114,7 @@
     "active_top_ports_verified": 287,
     "circuits_match_uniquely": true,
     "extract_log_path": "/tmp/ec3_06_klayout_lvs_extract.log",
-    "extracted_stdcell_mosfet_definitions": 3689,
+    "extracted_stdcell_mosfet_definitions": 3673,
     "lvs_mismatches": 0,
     "netgen_log_path": "/tmp/ec3_06_netgen_lvs.log",
     "returncode": 0,
@@ -127,7 +127,7 @@
       "RM_IHPSG13_1P_256x32_c2_bm_bist": 187
     },
     "tool": "Netgen 1.5.272 + KLayout 0.30.14 Deep LVS Extractor",
-    "verilog_instances_verified": 63308
+    "verilog_instances_verified": 64680
   },
   "passed": true,
   "pdk": "IHP-Open-PDK ihp-sg13g2 (130 nm BiCMOS)",
@@ -145,30 +145,30 @@
       "log_path": "/tmp/ec3_02_yosys_synth.log",
       "stage": "02_yosys_sg13g2_synth",
       "stats": {
-        "chip_area_mm2": 1.054417,
-        "chip_area_um2": 1054416.75,
-        "combinational_stdcells": 47486,
+        "chip_area_mm2": 1.054676,
+        "chip_area_um2": 1054676.17,
+        "combinational_stdcells": 47509,
         "inferred_latches": 0,
-        "sequential_dff_cells": 3701,
+        "sequential_dff_cells": 3703,
         "sram_2048x32_macros": 1,
         "sram_256x32_macros": 4,
-        "total_cells": 51192,
+        "total_cells": 51217,
         "total_sram_macros": 5
       },
-      "synth_netlist_sha256": "8ce24ca1eddcc66c492fbc073d1f8a0417b8f42627e1cd5be4c37d64a7ab085d"
+      "synth_netlist_sha256": "6546478360065ef5ab4e25485deb003543789a37f2dfd3facec00cfd1760db4e"
     },
     "03_openroad_fp_pdn_cts": {
       "area": {
-        "core_utilization_pct": 63.0,
-        "design_area_mm2": 1.300612,
-        "design_area_um2": 1300612.0
+        "core_utilization_pct": 64.0,
+        "design_area_mm2": 1.324932,
+        "design_area_um2": 1324932.0
       },
-      "cts_odb_sha256": "3f0913f4de553fa0f67e2af1b3f75a071370008e2043697428333fe6f3985d79",
+      "cts_odb_sha256": "a4c872c9ada7eb1187c3ab3e6ba5e8ba1aed1f481cbcdc873d71b8e7ecfe5825",
       "cts_slacks": {
-        "hold_slack_ns": 0.3601,
-        "setup_slack_ns": -0.8931,
-        "tns_ns": -430.5427,
-        "wns_ns": -0.8931
+        "hold_slack_ns": 0.5001,
+        "setup_slack_ns": -1.5911,
+        "tns_ns": -974.5229,
+        "wns_ns": -1.5911
       },
       "die_area_mm2": 2.21184,
       "die_um": [
@@ -181,55 +181,55 @@
     },
     "04_openroad_route_spef": {
       "area": {
-        "core_utilization_pct": 63.0,
-        "design_area_mm2": 1.301537,
-        "design_area_um2": 1301537.0
+        "core_utilization_pct": 64.0,
+        "design_area_mm2": 1.325857,
+        "design_area_um2": 1325857.0
       },
       "drt_drc_violations": 0,
       "input_antenna_diodes_inserted": 170,
       "log_path": "/tmp/ec3_04_openroad_route.log",
-      "lvs_netlist_sha256": "6a91e76e176e51bd76e38c7e306bfc0d30cb7bc79f6fd674a27f3fdaf21e81f8",
+      "lvs_netlist_sha256": "1c04d8bc1f53dce0fa29b1ac2a45dfcc0cb8ee30a4ff717c5195782c9a94a931",
       "parasitics_source": "OPENRCX_DETAILED_SPEF",
-      "routed_def_sha256": "02b5cefdda850e01bdb5cf48a5fccbcaf16bdc95f755c4908141d6049a59c192",
-      "routed_netlist_sha256": "c1bc694e955729dcd339e3d36b5094c51b4b7f434a2f47be5346bd8c8e64ab1e",
-      "spef_sha256": "e3567094cc7a0268f85908990de73a50b39f13a2208a8a25eb37b08ca64ddd5c",
+      "routed_def_sha256": "ab3692562fe34380b44450c83d8933971cdb82703d0861ac61866be17c28b535",
+      "routed_netlist_sha256": "36c69489b771076548477ac55a75f97e42cc3c07e0dc669dea8bdfa956a695c1",
+      "spef_sha256": "615f4df66e977f8e6585d82a2690477dac923fb7bbb8dc3f9ca769b9b22967f7",
       "stage": "04_openroad_route_spef"
     },
     "05_postroute_gate_sim_and_3corner_sta": {
       "corners": {
         "fast_1p32V_m40C_hold_signoff": {
-          "clock_ns": 12.0,
+          "clock_ns": 12.5,
           "corner": "fast_1p32V_m40C",
-          "fmax_mhz": 127.14,
-          "hold_slack_ns": 0.006,
-          "setup_slack_ns": 4.1345,
-          "target_mhz": 83.33,
+          "fmax_mhz": 128.63,
+          "hold_slack_ns": 0.1287,
+          "setup_slack_ns": 4.7255,
+          "target_mhz": 80.0,
           "tns_ns": 0.0,
           "wns_ns": 0.0
         },
         "slow_1p08V_125C_50mhz_orbital": {
           "clock_ns": 20.0,
           "corner": "slow_1p08V_125C",
-          "fmax_mhz": 52.08,
-          "hold_slack_ns": 0.3121,
-          "setup_slack_ns": 0.7978,
+          "fmax_mhz": 55.44,
+          "hold_slack_ns": 0.4667,
+          "setup_slack_ns": 1.9626,
           "target_mhz": 50.0,
           "tns_ns": 0.0,
           "wns_ns": 0.0
         },
-        "typ_1p20V_25C_83p33mhz_signoff": {
-          "clock_ns": 12.0,
+        "typ_1p20V_25C_80mhz_mpw_signoff": {
+          "clock_ns": 12.5,
           "corner": "typ_1p20V_25C",
-          "fmax_mhz": 83.48,
-          "hold_slack_ns": 0.1112,
+          "fmax_mhz": 89.7,
+          "hold_slack_ns": 0.2545,
           "power_vcd": {
-            "internal_power_mw": 25.6056,
-            "leakage_power_uw": 21.0496,
-            "switching_power_mw": 7.9056,
-            "total_power_mw": 33.5322
+            "internal_power_mw": 24.8383,
+            "leakage_power_uw": 21.5131,
+            "switching_power_mw": 7.7528,
+            "total_power_mw": 32.6125
           },
-          "setup_slack_ns": 0.0206,
-          "target_mhz": 83.33,
+          "setup_slack_ns": 1.3513,
+          "target_mhz": 80.0,
           "tns_ns": 0.0,
           "wns_ns": 0.0
         }

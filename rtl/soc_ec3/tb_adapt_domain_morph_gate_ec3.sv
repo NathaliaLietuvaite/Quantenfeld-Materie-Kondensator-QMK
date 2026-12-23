@@ -120,9 +120,8 @@ module tb_adapt_domain_morph_gate_ec3;
             if (slv_bit_q < 6'd8) begin
                 slv_cmd_q <= {slv_cmd_q[6:0], f_mosi_o};
                 if (slv_bit_q == 6'd7) begin
-                    slv_tx_q <= ({slv_cmd_q[6:0], f_mosi_o} == 8'h04)
-                              ? 32'h3FBF_0900
-                              : 32'h0016_0003;
+                    slv_tx_q <= ({slv_cmd_q[6:0], f_mosi_o} == 8'h11) ? 32'h3FBF_0900 :
+                                (({slv_cmd_q[6:0], f_mosi_o} == 8'h10) ? 32'h0017_0FFF : 32'hDEAD_0000);
                 end
             end
             slv_bit_q <= slv_bit_q + 6'd1;
@@ -209,7 +208,7 @@ module tb_adapt_domain_morph_gate_ec3;
 
         poll_trig_i = 1; step(1); poll_trig_i = 0;
         step(360);
-        check((v_valid_o == 1'b1) && (stat0_o == 32'h0016_0003) && (q_rcf_o == 16'h7F7E), "On-Die FALCON SPI Typ /4");
+        check((v_valid_o == 1'b1) && (stat0_o == 32'h0017_0FFF) && (q_rcf_o == 16'h7F7E), "On-Die FALCON SPI Typ /4");
         check((f_healthy_o == 1'b1) && (ch_a_o == 1'b1) && (ch_b_o == 1'b1), "Cat. 3 Dual-STO CH_A & CH_B active");
 
         orb_50m_i = 1;
