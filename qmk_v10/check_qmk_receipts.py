@@ -87,6 +87,7 @@ MAX_RECEIPT_BYTES = 20480
 
 ACTIVE_MARKDOWN_RELS: List[str] = [
     "README.md",
+    "Quantum-City-Brain-Gate-38c-Chip-EC3.md",
     "QMK-EVOL-SOC-V2.md",
     "PQMS-ODOS-MTSC-STAGE6-ETHICAL-BOOTSTRAP.md",
     "PQMS-ODOS-MTSC-ACPA-PHYSICS-ORACLE.md",
@@ -112,6 +113,7 @@ ACTIVE_MARKDOWN_RELS: List[str] = [
 SEALED_ARTIFACT_RELS: List[str] = [
     "LICENSE.txt",
     "README.md",
+    "Quantum-City-Brain-Gate-38c-Chip-EC3.md",
     "QMK-EVOL-SOC-V2.md",
     "PQMS-ODOS-MTSC-STAGE6-ETHICAL-BOOTSTRAP.md",
     "PQMS-ODOS-MTSC-ACPA-PHYSICS-ORACLE.md",
@@ -120,6 +122,8 @@ SEALED_ARTIFACT_RELS: List[str] = [
     "QMK-RVC-V12.md",
     "QMK-RVC-V11.md",
     "QMK-RVC-V10.md",
+    "docs/figures/QMK_EC3_GATE38C_SOC_SG13G2_DIESHOT.png",
+    "docs/figures/Quantum-City-Brain-Gate-38c-Chip-EC3-BLUEPRINT.jpg",
     "docs/figures/QMK_EC2_EVOL_SOC_V2_SG13G2_DIESHOT.png",
     "docs/figures/QMK_EC1_SOVEREIGN_SOC_SG13G2_DIESHOT.png",
     "docs/figures/PQMS-ODOS-MTSC-STAGE6-ETHICAL-BOOTSTRAP-BLUEPRINT.jpg",
@@ -166,6 +170,14 @@ SEALED_ARTIFACT_RELS: List[str] = [
     "rtl/soc_ec2/qmk_evol_soc_v2_sg13g2_asic.sv",
     "rtl/soc_ec2/tb_qmk_evol_soc_v2_sg13g2_asic.sv",
     "rtl/soc_ec2/qmk_evol_soc_v2_mpw_padframe.sv",
+    "rtl/soc_ec3/adapt_domain_morph_gate_ec3.sv",
+    "rtl/soc_ec3/falcon_coproc_master_ec3.sv",
+    "rtl/soc_ec3/tb_adapt_domain_morph_gate_ec3.sv",
+    "rtl/soc_ec3/qmk_system_minus1_ec3_mmio.sv",
+    "rtl/soc_ec3/qmk_citybrain_soc_ec3_top.sv",
+    "rtl/soc_ec3/qmk_citybrain_soc_ec3_sg13g2_asic.sv",
+    "rtl/soc_ec3/qmk_citybrain_soc_ec3_mpw_padframe.sv",
+    "rtl/soc_ec3/tb_qmk_citybrain_soc_ec3_sg13g2_asic.sv",
     "formal_lean4/lean-toolchain",
     "formal_lean4/README.md",
     "formal_lean4/QMKV11Theorems.lean",
@@ -176,6 +188,7 @@ SEALED_ARTIFACT_RELS: List[str] = [
     "formal_lean4/Stage6EthicalBootstrapTheorems.lean",
     "formal_lean4/QMKSoCCmeBankGuardTheorems.lean",
     "formal_lean4/Ec2EvolSocTheorems.lean",
+    "formal_lean4/Ec3Gate38cCityBrainTheorems.lean",
     "qmk_v10/__init__.py",
     "qmk_v10/substrate_anchors.py",
     "qmk_v10/q2_30_interlock.py",
@@ -250,6 +263,22 @@ SEALED_ARTIFACT_RELS: List[str] = [
     "soc_linux_ec2/init_ec2_rl_suite.c",
     "soc_linux_ec2/sim_qmk_ec2_linux_soc.cpp",
     "soc_linux_ec2/build_and_boot_ec2_linux.sh",
+    "qmk_ec3/__init__.py",
+    "qmk_ec3/mpw_padring_budget.py",
+    "qmk_ec3/ec3_lvs_helper.py",
+    "qmk_ec3/ec3_asic_helpers.py",
+    "qmk_ec3/ec3_sg13g2_pipeline.py",
+    "qmk_ec3/render_ec3_dieshot.py",
+    "qmk_ec3/tests/__init__.py",
+    "qmk_ec3/tests/test_qmk_ec3_suite.py",
+    "asic_sg13g2_ec3/chip_qmk_ec3.sh",
+    "asic_sg13g2_ec3/qmk_citybrain_soc_ec3_sg13g2.sdc",
+    "asic_sg13g2_ec3/openroad_qmk_ec3_pnr.tcl",
+    "asic_sg13g2_ec3/gdsii_streamout_ec3_sg13g2.py",
+    "soc_linux_ec3/qmk_citybrain_soc_ec3.dts",
+    "soc_linux_ec3/init_ec3_crossdomain_suite.c",
+    "soc_linux_ec3/sim_qmk_ec3_linux_soc.cpp",
+    "soc_linux_ec3/build_and_boot_ec3_linux.sh",
     "tools/github_math_guard.py",
     "bridge/ACE_SYNC_LEDGER.json",
     "bridge/FOUR_REPO_SYNC_POLICY.md",
@@ -272,6 +301,8 @@ SEALED_ARTIFACT_RELS: List[str] = [
     "telemetry/QMK_SOVEREIGN_SOC_SG13G2_ASIC_RECEIPT.json",
     "telemetry/QMK_EC2_LINUX_RL_SUITE_RECEIPT.json",
     "telemetry/QMK_EC2_EVOL_SOC_RECEIPT.json",
+    "telemetry/QMK_EC3_LINUX_CROSSDOMAIN_RECEIPT.json",
+    "telemetry/QMK_EC3_GATE38C_SOC_RECEIPT.json",
 ]
 
 
@@ -344,12 +375,14 @@ def audit_all_qmk_python(root: Path) -> Dict[str, object]:
         "qmk_stage6",
         "qmk_soc",
         "qmk_ec2",
+        "qmk_ec3",
     )
     for pkg in pkgs:
         for py_file in sorted((root / pkg).rglob("*.py")):
             reports.append(audit_py_file_op02(py_file))
     reports.append(audit_py_file_op02(root / "asic_sg13g2" / "gdsii_streamout_sg13g2.py"))
     reports.append(audit_py_file_op02(root / "asic_sg13g2_ec2" / "gdsii_streamout_ec2_sg13g2.py"))
+    reports.append(audit_py_file_op02(root / "asic_sg13g2_ec3" / "gdsii_streamout_ec3_sg13g2.py"))
     all_clean = all(bool(item["op02_clean"]) for item in reports)
     return {"module_count": len(reports), "all_op02_clean": all_clean, "modules": reports}
 
@@ -656,7 +689,17 @@ def verify_lean4_theorems(root: Path) -> Dict[str, object]:
         lean_bin,
         env,
     )
-    suites = (v11, v12, hda, rbt, acpa, stg6, soc_cme, ec2)
+    pfad_b = _audit_one_lean_file(
+        root / "formal_lean4" / "Ec2FalconCityBrainTheorems.lean",
+        lean_bin,
+        env,
+    )
+    ec3 = _audit_one_lean_file(
+        root / "formal_lean4" / "Ec3Gate38cCityBrainTheorems.lean",
+        lean_bin,
+        env,
+    )
+    suites = (v11, v12, hda, rbt, acpa, stg6, soc_cme, ec2, pfad_b, ec3)
     return {
         "lean_sha256": v11["lean_sha256"],
         "v12_lean_sha256": v12["lean_sha256"],

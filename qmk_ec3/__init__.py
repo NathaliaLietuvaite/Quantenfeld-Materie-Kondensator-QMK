@@ -1,0 +1,1 @@
+"""QMK-CITYBRAIN-ADAPT-SOC-V3 (Chip EC3, Gate 38C) IHP SG13G2 130 nm ASIC Signoff Package."""

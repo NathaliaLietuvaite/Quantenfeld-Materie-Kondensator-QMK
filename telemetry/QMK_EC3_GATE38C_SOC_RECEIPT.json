@@ -1,0 +1,243 @@
+{
+  "chip_id": "QMK-CITYBRAIN-ADAPT-SOC-V3 (Chip EC3, Gate 38C)",
+  "date": "2026-12-23",
+  "epistemic_register": "REGISTER_M",
+  "fabrication_disclosure": "Core-Macro Post-Layout Signoff / Virtual Fabrication on Official IHP-Open-PDK ihp-sg13g2 (130 nm BiCMOS) + Netgen 1.5.272 LVS (0 mismatches) + QFN-64 MPW Padring/Sealring Feasibility Budget (No Physical Foundry Wafer Claimed)",
+  "gdsii_streamout": {
+    "bbox_um": [
+      0.0,
+      0.0,
+      1728.0,
+      1280.0
+    ],
+    "cell_count_in_gds": 382,
+    "gds_path": "/tmp/ec3_build/qmk_citybrain_soc_ec3_sg13g2_asic.gds",
+    "gds_sha256": "7b5c61385204583cdefb359108e4fe64f8a6a52e78b9043a5f25e2e13af91f63",
+    "gds_size_bytes": 78505756,
+    "gds_size_mb": 78.51,
+    "macro_resolution_mode": 0,
+    "minarea_patch_stats": {
+      "Metal2": {
+        "patched": 39007,
+        "small": 39008,
+        "unpatched": 1
+      },
+      "Metal3": {
+        "patched": 10742,
+        "small": 10746,
+        "unpatched": 4
+      },
+      "Metal4": {
+        "patched": 2681,
+        "small": 2681,
+        "unpatched": 0
+      },
+      "Metal5": {
+        "patched": 0,
+        "small": 0,
+        "unpatched": 0
+      }
+    },
+    "post_fill_metal_density_est_pct": {
+      "Metal1": 32.32,
+      "Metal2": 24.13,
+      "Metal3": 27.8,
+      "Metal4": 27.32,
+      "Metal5": 28.04,
+      "TopMetal1": 32.62,
+      "TopMetal2": 27.52
+    },
+    "same_wire_notches_closed": 9,
+    "sram_macro_instances_embedded": 5,
+    "top_cell": "qmk_citybrain_soc_ec3_sg13g2_asic"
+  },
+  "immutable_ec1_base_commit": "c8c58e297756347d6d97758cda45ac39d84ad07c",
+  "klayout_sg13g2_drc": {
+    "feol_beol_antenna_drc_violations": 0,
+    "feol_beol_antenna_rules": {},
+    "log_path": "/tmp/ec3_06_klayout_drc.log",
+    "macro_density_rule_flags": 31,
+    "profile": "--run_mode deep --mp 2 --density_thr 8 --disable_extra_rules --antenna",
+    "returncode": 1
+  },
+  "managed_via": "/home/nathalia/chip_ctl.sh (/home/nathalia/chip_qmk_ec3.sh)",
+  "mpw_qfn64_padring_feasibility": {
+    "active_pad_span_per_side_um": 1520.0,
+    "allocated_mpw_slot_area_mm2": 5.25,
+    "allocated_mpw_slot_um": [
+      2500.0,
+      2100.0
+    ],
+    "available_short_edge_pad_span_um": 1600.0,
+    "board_topology": "2-Chip Direct Monolithic Mating (Chip EC3 QFN-64 <-> FALCON V7.0.2 QFN-64, 0 CPLD)",
+    "bondpad_pitch_um": 95.0,
+    "core_macro_um": [
+      1728.0,
+      1280.0
+    ],
+    "edgeseal_keepout_um": 70.0,
+    "external_bridge_cpld_eliminated": true,
+    "feasible_for_ihp_mpw_tapeout": true,
+    "io_library": "ihp-sg13g2/libs.ref/sg13g2_io (1.2V Core / 3.3V CMOS I/O)",
+    "io_padring_depth_um": 180.0,
+    "margin_x_um": 152.0,
+    "margin_y_um": 200.0,
+    "padframe_rtl_module": "rtl/soc_ec3/qmk_citybrain_soc_ec3_mpw_padframe.sv",
+    "pads_per_side": 16,
+    "power_ground_pads_total": 20,
+    "power_pad_breakdown": {
+      "iovdd_ring_3p3v": 4,
+      "iovss_ring_gnd": 4,
+      "vdd_core_1p2v": 6,
+      "vss_core_gnd": 6
+    },
+    "power_routing_collar_um": 60.0,
+    "required_fullchip_min_um": [
+      2348.0,
+      1900.0
+    ],
+    "signal_pad_breakdown": {
+      "clock_reset_pll_orbital_derate": 4,
+      "diagnostic_motor_and_irq_mux_bus": 4,
+      "hw_trng_3b_and_ext_dma": 4,
+      "monolithic_falcon_dbg_spi_master_and_kelvin": 8,
+      "orbital_cme_faults_and_ext_veto": 5,
+      "plant_sensor_spi_strobes_and_uart0": 8,
+      "unmultiplexed_cat3_dual_sto_domain_and_cme_pwr": 11
+    },
+    "signal_pads_total": 44,
+    "target_package": "QFN-64 (9x9 mm, 0.50 mm lead pitch) / IHP SG13G2 MPW",
+    "total_package_pins": 64,
+    "unmultiplexed_direct_safety_pins": 11
+  },
+  "netgen_transistor_lvs": {
+    "active_top_ports_verified": 287,
+    "circuits_match_uniquely": true,
+    "extract_log_path": "/tmp/ec3_06_klayout_lvs_extract.log",
+    "extracted_stdcell_mosfet_definitions": 3689,
+    "lvs_mismatches": 0,
+    "netgen_log_path": "/tmp/ec3_06_netgen_lvs.log",
+    "returncode": 0,
+    "sram_masters_blackboxed": [
+      "RM_IHPSG13_1P_2048x32_c2_bm_bist",
+      "RM_IHPSG13_1P_256x32_c2_bm_bist"
+    ],
+    "sram_pin_counts_by_master": {
+      "RM_IHPSG13_1P_2048x32_c2_bm_bist": 193,
+      "RM_IHPSG13_1P_256x32_c2_bm_bist": 187
+    },
+    "tool": "Netgen 1.5.272 + KLayout 0.30.14 Deep LVS Extractor",
+    "verilog_instances_verified": 63308
+  },
+  "passed": true,
+  "pdk": "IHP-Open-PDK ihp-sg13g2 (130 nm BiCMOS)",
+  "schema": "PQMS-QMK-EC3-GATE38C-CITYBRAIN-SOC-V3-SG13G2-130NM-SIGNOFF-V1",
+  "stages": {
+    "01_rtl_5sram_cosim": {
+      "asic_top_sha256": "e13b76f593f42f8a335c814c470837d285e5a3755989e1c2195d1ff8fd859403",
+      "log_path": "/tmp/ec3_01_iverilog_run.log",
+      "rtl_5sram_checks_passed": 16,
+      "rtl_5sram_x_errors": 0,
+      "stage": "01_rtl_5sram_cosim",
+      "verilator_wall_warnings": 0
+    },
+    "02_yosys_sg13g2_synth": {
+      "log_path": "/tmp/ec3_02_yosys_synth.log",
+      "stage": "02_yosys_sg13g2_synth",
+      "stats": {
+        "chip_area_mm2": 1.054417,
+        "chip_area_um2": 1054416.75,
+        "combinational_stdcells": 47486,
+        "inferred_latches": 0,
+        "sequential_dff_cells": 3701,
+        "sram_2048x32_macros": 1,
+        "sram_256x32_macros": 4,
+        "total_cells": 51192,
+        "total_sram_macros": 5
+      },
+      "synth_netlist_sha256": "8ce24ca1eddcc66c492fbc073d1f8a0417b8f42627e1cd5be4c37d64a7ab085d"
+    },
+    "03_openroad_fp_pdn_cts": {
+      "area": {
+        "core_utilization_pct": 63.0,
+        "design_area_mm2": 1.300612,
+        "design_area_um2": 1300612.0
+      },
+      "cts_odb_sha256": "3f0913f4de553fa0f67e2af1b3f75a071370008e2043697428333fe6f3985d79",
+      "cts_slacks": {
+        "hold_slack_ns": 0.3601,
+        "setup_slack_ns": -0.8931,
+        "tns_ns": -430.5427,
+        "wns_ns": -0.8931
+      },
+      "die_area_mm2": 2.21184,
+      "die_um": [
+        1728.0,
+        1280.0
+      ],
+      "log_path": "/tmp/ec3_03_openroad_cts.log",
+      "sram_macros_placed": 5,
+      "stage": "03_openroad_fp_pdn_cts"
+    },
+    "04_openroad_route_spef": {
+      "area": {
+        "core_utilization_pct": 63.0,
+        "design_area_mm2": 1.301537,
+        "design_area_um2": 1301537.0
+      },
+      "drt_drc_violations": 0,
+      "input_antenna_diodes_inserted": 170,
+      "log_path": "/tmp/ec3_04_openroad_route.log",
+      "lvs_netlist_sha256": "6a91e76e176e51bd76e38c7e306bfc0d30cb7bc79f6fd674a27f3fdaf21e81f8",
+      "parasitics_source": "OPENRCX_DETAILED_SPEF",
+      "routed_def_sha256": "02b5cefdda850e01bdb5cf48a5fccbcaf16bdc95f755c4908141d6049a59c192",
+      "routed_netlist_sha256": "c1bc694e955729dcd339e3d36b5094c51b4b7f434a2f47be5346bd8c8e64ab1e",
+      "spef_sha256": "e3567094cc7a0268f85908990de73a50b39f13a2208a8a25eb37b08ca64ddd5c",
+      "stage": "04_openroad_route_spef"
+    },
+    "05_postroute_gate_sim_and_3corner_sta": {
+      "corners": {
+        "fast_1p32V_m40C_hold_signoff": {
+          "clock_ns": 12.0,
+          "corner": "fast_1p32V_m40C",
+          "fmax_mhz": 127.14,
+          "hold_slack_ns": 0.006,
+          "setup_slack_ns": 4.1345,
+          "target_mhz": 83.33,
+          "tns_ns": 0.0,
+          "wns_ns": 0.0
+        },
+        "slow_1p08V_125C_50mhz_orbital": {
+          "clock_ns": 20.0,
+          "corner": "slow_1p08V_125C",
+          "fmax_mhz": 52.08,
+          "hold_slack_ns": 0.3121,
+          "setup_slack_ns": 0.7978,
+          "target_mhz": 50.0,
+          "tns_ns": 0.0,
+          "wns_ns": 0.0
+        },
+        "typ_1p20V_25C_83p33mhz_signoff": {
+          "clock_ns": 12.0,
+          "corner": "typ_1p20V_25C",
+          "fmax_mhz": 83.48,
+          "hold_slack_ns": 0.1112,
+          "power_vcd": {
+            "internal_power_mw": 25.6056,
+            "leakage_power_uw": 21.0496,
+            "switching_power_mw": 7.9056,
+            "total_power_mw": 33.5322
+          },
+          "setup_slack_ns": 0.0206,
+          "target_mhz": 83.33,
+          "tns_ns": 0.0,
+          "wns_ns": 0.0
+        }
+      },
+      "log_path": "/tmp/ec3_05_gate_sim_run.log",
+      "postroute_gate_checks_passed": 16,
+      "postroute_gate_x_errors": 0,
+      "stage": "05_postroute_gate_sim_and_3corner_sta"
+    }
+  }
+}

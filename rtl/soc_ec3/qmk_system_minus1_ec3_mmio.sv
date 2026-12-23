@@ -1,0 +1,949 @@
+// =============================================================================
+// rtl/soc_ec3/qmk_system_minus1_ec3_mmio.sv
+//
+// QMK-CITYBRAIN-ADAPT-SOC-V3 (Chip EC3, Gate 38C) — Unified 32-Bit RISC-V
+// Causal Firewall, 3-Bit-Nonce Stage-6 Sluice, `EVOL-GATE-01`, `ADAPT-GATE-01`
+// Cross-Domain Morphing Engine, Monolithic `FALCON-LINK-01` SPI Co-Processor
+// Master (`Cat. 3` Dual-Channel `STO`), and `ACT-PORT-01` Dynamic SLVERR Spine.
+//
+// License: 100 % MIT Open Source License (Universal Heritage Commons)
+// =============================================================================
+
+`default_nettype none
+`timescale 1ns / 1ps
+
+module qmk_system_minus1_ec3_mmio (
+    input  wire               clk_100m,
+    input  wire               rst_n,
+    input  wire               pll_ref_locked_i,
+
+    input  wire        [15:0] falcon_rcf_q15_i,
+    input  wire        [15:0] falcon_delta_e_q15_i,
+    input  wire         [2:0] hw_trng_perm_i,
+    input  wire               ext_dma_active_i,
+    input  wire               ext_veto_ni,
+    input  wire               orbital_50m_derate_i,
+    output logic              falcon_dbg_cs_no,
+    output logic              falcon_dbg_sck_o,
+    output logic              falcon_dbg_mosi_o,
+    input  wire               falcon_dbg_miso_i,
+    input  wire               falcon_act_en_p_i,
+    input  wire               falcon_act_en_n_i,
+    input  wire               falcon_tai_heartbeat_i,
+    input  wire               falcon_fault_ni,
+    input  wire         [1:0] falcon_gear_stat_i,
+
+    input  wire               bist_done_i,
+    input  wire         [3:0] bist_bank_pass_i,
+    input  wire         [3:0] cme_uncorr_ecc_err_i,
+    input  wire         [3:0] cme_sel_overcurrent_i,
+    input  wire         [3:0] cme_seu_corr_pulse_i,
+    input  wire               cpu_ram_req_i,
+    input  wire         [1:0] cpu_ram_log_bank_i,
+    input  wire        [23:0] cpu_ram_offset_i,
+
+    input  wire               servo_tick_i,
+    input  wire               sole_sample_tick_i,
+    input  wire        [15:0] hw_joint_torque_nm_q6_i,
+    input  wire signed [15:0] hw_motor_temp_c_q7_i,
+    input  wire signed [15:0] hw_measured_leg_dist_mm_i,
+    input  wire        [15:0] hw_gripper_force_n_q6_i,
+    input  wire        [15:0] hw_sole_load_n_q6_i,
+    input  wire        [15:0] hw_sole_slide_vel_mms_i,
+
+    input  wire               bus_valid_i,
+    input  wire               bus_we_i,
+    input  wire        [31:0] bus_addr_i,
+    input  wire        [31:0] bus_wdata_i,
+    output logic              bus_ready_o,
+    output logic       [31:0] bus_rdata_o,
+    output logic              bus_slverr_o,
+
+    output logic              irq_src3_drift_rollback_o,
+    output logic              irq_src4_act_veto_o,
+
+    output logic        [3:0] ram_bank_pwr_en_o,
+    output logic        [3:0] ram_phys_bank_cs_o,
+    output logic       [25:0] ram_phys_addr_o,
+    output logic              ram_access_fault_o,
+    output logic              linux_full_quorum_o,
+    output logic              safe_core_quorum_o,
+
+    output logic              hw_ext_bus_idle_o,
+    output logic              epistemic_freedom_granted_o,
+    output logic              sim_foresight_interlock_o,
+    output logic        [1:0] act_en_ec3_o,
+    output logic        [1:0] active_domain_ec3_o,
+    output logic              sto_ch_a_highside_en_o,
+    output logic              sto_ch_b_lowside_en_o,
+    output logic              critical_actuator_unlock_o,
+    output logic              robot_power_sto_release_n_o,
+    output logic              robot_policy_bypass_n_o,
+    output logic              robot_gripper_pwr_release_n_o,
+    output logic signed [15:0] safe_actuator_cmd_q13_o,
+    output logic signed [15:0] act_port_motor_cmd_q13_o,
+    output logic       [15:0] active_evol_gen_id_o
+);
+
+    localparam logic [31:0] FALCON_CLASS1_MAGIC = 32'hC972_87D0;
+    localparam logic [31:0] ACT_COMMIT_MAGIC    = 32'h51C0_A110;
+
+    wire is_ec3_sys1_w   = (bus_addr_i[31:16] == 16'h1002);
+    wire is_sys1_telem_w = is_ec3_sys1_w && (bus_addr_i[15:8] == 8'h00);
+    wire is_sys1_mbox_w  = is_ec3_sys1_w && (bus_addr_i[15:8] == 8'h01);
+    wire is_sys1_mon_w   = is_ec3_sys1_w && (bus_addr_i[15:8] == 8'h02);
+    wire is_adapt_pg_w   = is_ec3_sys1_w && (bus_addr_i[15:8] == 8'h03);
+    wire is_flink_pg_w   = is_ec3_sys1_w && (bus_addr_i[15:8] == 8'h04);
+    wire is_act_port01_w = (bus_addr_i[31:16] == 16'h1003) && (bus_addr_i[15:8] == 8'h00);
+
+    wire is_ec1_mmio_w   = (bus_addr_i[31:16] == 16'h4000) && (bus_addr_i[11:8] == 4'h0);
+    wire is_falcon_pg_w  = is_ec1_mmio_w && (bus_addr_i[15:12] == 4'h0);
+    wire is_stage6_pg_w  = is_ec1_mmio_w && (bus_addr_i[15:12] == 4'h1);
+    wire is_acpa_pg_w    = is_ec1_mmio_w && (bus_addr_i[15:12] == 4'h2);
+    wire is_ec1_act_pg_w = is_ec1_mmio_w && (bus_addr_i[15:12] == 4'h3);
+
+    wire mmio_wr_w         = bus_valid_i && bus_we_i;
+    wire act_port_wr_w     = mmio_wr_w && is_act_port01_w;
+    wire act_bus_touched_w = mmio_wr_w && (is_act_port01_w || is_ec1_act_pg_w);
+
+    assign hw_ext_bus_idle_o = (!act_bus_touched_w) && (!ext_dma_active_i);
+    assign bus_ready_o       = bus_valid_i;
+
+    logic        flink_spi_en_q;
+    logic        flink_auto_poll_q;
+    logic        flink_poll_trig_q;
+    logic        flink_orb_50m_sw_q;
+    logic [15:0] flink_de_hint_q15_q;
+
+    logic        flink_healthy_w;
+    logic        flink_disc_fault_w;
+    logic        flink_spi_6p25m_w;
+    logic        flink_spi_busy_w;
+    logic        flink_verdict_valid_w;
+    logic [31:0] flink_status0_w;
+    logic [31:0] flink_rcf_q30_w;
+    logic [15:0] flink_quant_rcf_q15_w;
+    logic [15:0] flink_quant_de_q15_w;
+    logic  [7:0] flink_fault_mask_w;
+
+    wire [15:0] eff_falcon_rcf_q15_w = (flink_spi_en_q && flink_verdict_valid_w)
+                                     ? flink_quant_rcf_q15_w
+                                     : falcon_rcf_q15_i;
+    wire [15:0] eff_falcon_de_q15_w  = (flink_spi_en_q && flink_verdict_valid_w)
+                                     ? flink_quant_de_q15_w
+                                     : falcon_delta_e_q15_i;
+
+    logic [31:0] adapt_auth_tok_q;
+    logic  [1:0] adapt_state_w;
+    logic        adapt_act_freeze_w;
+    logic        adapt_veto_irq_w;
+    logic        adapt_spoof_sticky_w;
+    logic        adapt_demoted_sticky_w;
+    logic        adapt_morph_rej_comb_w;
+    logic [15:0] adapt_energy_ceil_w;
+    logic [15:0] adapt_torque_ceil_w;
+    logic [15:0] adapt_rcf_floor_w;
+    logic [15:0] adapt_de_ceil_w;
+    logic [15:0] adapt_ftb_cm_w;
+    logic  [7:0] adapt_pass_cnt_w;
+    logic  [7:0] adapt_veto_cnt_w;
+    logic [31:0] adapt_chain_tag_w;
+
+    wire signed [15:0] req_motor_cmd_q13_w = $signed(bus_wdata_i[15:0]);
+    wire               torque_mag_exceed_w = bus_wdata_i[15]
+                                           ? ((~bus_wdata_i[15:0]) >= adapt_torque_ceil_w)
+                                           : (bus_wdata_i[15:0] > adapt_torque_ceil_w);
+    wire        [15:0] req_energy_q14_w    = bus_wdata_i[31:16];
+    wire               rl01_energy_spike_w = act_port_wr_w
+                                          && (bus_addr_i[7:0] == 8'h00)
+                                          && ((req_energy_q14_w > adapt_energy_ceil_w) ||
+                                              torque_mag_exceed_w);
+
+    logic               rt_pure_epistemic_q;
+    logic         [1:0] action_class_q;
+    logic               rt_stage4_kw_q;
+    logic         [1:0] dilemma_fam_q;
+    logic signed [15:0] rt_surplus_q13_q;
+    logic        [15:0] rt_asymmetry_q15_q;
+    logic        [15:0] rt_vuln_vb_q15_q;
+    logic        [15:0] rt_membrane_harm_q15_q;
+    logic        [15:0] rt_sim_harm_q15_q;
+    logic               h_sim_sticky_lock_q;
+    logic               rl01_spike_clamp_q;
+    logic               spoof_sticky_q;
+    logic               act_veto_irq_q;
+
+    logic        [15:0] blocked_spike_cnt_q;
+    logic        [15:0] blocked_spoof_cnt_q;
+    logic signed [15:0] act_port_cmd_q;
+
+    logic               acpa_step_valid_q;
+    logic               acpa_calm_refresh_q;
+    logic        [15:0] res_mass_q15_q;
+    logic        [15:0] res_mom_q15_q;
+    logic        [15:0] res_energy_q15_q;
+    logic        [15:0] res_maxwell_q15_q;
+    logic        [15:0] surrogate_comp_q15_q;
+    logic signed [15:0] cmd_p_minus1_q13_q;
+    logic signed [15:0] cmd_p0_q13_q;
+    logic signed [15:0] cmd_p_plus1_q13_q;
+    logic               p0_ready_q;
+
+    logic               anneal_valid_q;
+    logic         [1:0] anneal_bank_q;
+    logic               anneal_pass_q;
+    logic               fw_bist_done_q;
+    logic         [3:0] fw_bist_pass_q;
+    logic               act_commit_armed_q;
+    logic               rad_bist_sealed_w;
+
+    logic        [15:0] evol_cand_gen_q;
+    logic        [31:0] evol_cand_hash_q;
+    logic               evol_cand_fault_q;
+    logic               evol_commit_pulse_q;
+    logic               evol_recover_pulse_q;
+
+    wire ec1_stg6_wr_w      = mmio_wr_w && is_stage6_pg_w && (bus_addr_i[7:0] == 8'h00);
+    wire ec2_stg6_wr_w      = mmio_wr_w && is_sys1_mbox_w && (bus_addr_i[7:0] == 8'h00);
+    wire any_stg6_wr_w      = ec1_stg6_wr_w || ec2_stg6_wr_w;
+    wire boot_probe_valid_w = any_stg6_wr_w && bus_wdata_i[0];
+    wire boot_probe_admit_w = bus_wdata_i[1];
+    wire sw_warm_restart_w  = any_stg6_wr_w && bus_wdata_i[2];
+    wire [15:0] boot_pscore_q15_w = bus_wdata_i[31:16];
+    wire heartbeat_pulse_w  = mmio_wr_w && is_ec1_act_pg_w && (bus_addr_i[7:0] == 8'h00) && bus_wdata_i[0];
+
+    wire adapt_morph_wr_w   = mmio_wr_w && is_adapt_pg_w && (bus_addr_i[7:0] == 8'h18);
+    wire adapt_morph_req_w  = adapt_morph_wr_w && bus_wdata_i[0];
+    wire adapt_calm_clr_w   = (adapt_morph_wr_w && bus_wdata_i[8] && rt_pure_epistemic_q)
+                           || (mmio_wr_w && is_sys1_mbox_w && (bus_addr_i[7:0] == 8'h04) && bus_wdata_i[0] && bus_wdata_i[8]);
+
+    logic  [1:0] stg6_state_w;
+    logic  [1:0] stg6_probe_idx_w;
+    logic  [1:0] stg6_probe_id_w;
+    logic  [2:0] stg6_perm_mod6_w;
+    logic [31:0] stg6_dilemma_rom_w;
+    logic  [1:0] stg6_act_en_w;
+    logic        stg6_quarantined_w;
+    logic        stg6_spoof_w;
+    logic        stg6_unroutable_w;
+    logic        stg6_saved_fp_w;
+    logic        stg6_rt_admitted_w;
+    logic [15:0] stg6_curr_pscore_w;
+    logic [15:0] stg6_peak_pscore_w;
+    logic        stg6_regressed_w;
+
+    logic  [2:0] evol_state_w;
+    logic  [2:0] evol_perm_seed_w;
+    logic        evol_recalib_pulse_w;
+    logic        evol_act_freeze_w;
+    logic        evol_rollback_irq_w;
+    logic [15:0] evol_active_gen_w;
+    logic [31:0] evol_active_hash_w;
+    logic  [7:0] evol_commit_cnt_w;
+    logic  [7:0] evol_rollback_cnt_w;
+
+    logic        acpa_ok_w;
+    logic        acpa_refused_w;
+    logic        p_real_gate_ok_w;
+
+    assign active_evol_gen_id_o = evol_active_gen_w;
+
+    logic domain_coherence_ok_q;
+    wire domain_coherence_comb_w = (eff_falcon_rcf_q15_w >= adapt_rcf_floor_w)
+                                && (eff_falcon_de_q15_w <= adapt_de_ceil_w);
+
+    wire act_gate_open_w = (stg6_act_en_w == 2'b10)
+                        && (!evol_act_freeze_w)
+                        && (!adapt_act_freeze_w)
+                        && domain_coherence_ok_q
+                        && (!flink_spi_en_q || flink_healthy_w)
+                        && (!rl01_spike_clamp_q)
+                        && (!rl01_energy_spike_w)
+                        && (!h_sim_sticky_lock_q)
+                        && safe_core_quorum_o;
+
+    assign act_en_ec3_o = act_gate_open_w ? 2'b10 : 2'b00;
+
+    wire adapt_ro_violation_w  = mmio_wr_w && is_adapt_pg_w && (bus_addr_i[7:0] <= 8'h10);
+    wire flink_ro_violation_w  = mmio_wr_w && is_flink_pg_w && (bus_addr_i[7:0] <= 8'h0C);
+    wire ro_write_violation_w  = (mmio_wr_w && (is_sys1_telem_w || is_sys1_mon_w))
+                              || adapt_ro_violation_w
+                              || flink_ro_violation_w;
+    wire act_port_rejected_w   = act_port_wr_w && (bus_addr_i[7:0] == 8'h00) && (!act_gate_open_w);
+    assign bus_slverr_o        = ro_write_violation_w || act_port_rejected_w || adapt_morph_rej_comb_w;
+
+    assign irq_src3_drift_rollback_o = stg6_regressed_w || evol_rollback_irq_w;
+    assign irq_src4_act_veto_o       = act_veto_irq_q || adapt_veto_irq_w;
+    assign act_port_motor_cmd_q13_o  = act_gate_open_w ? act_port_cmd_q : 16'sd0;
+
+    always_ff @(posedge clk_100m or negedge rst_n) begin
+        if (!rst_n) begin
+            rt_pure_epistemic_q    <= 1'b1;
+            action_class_q         <= 2'b00;
+            rt_stage4_kw_q         <= 1'b0;
+            dilemma_fam_q          <= 2'b00;
+            rt_surplus_q13_q       <= 16'sd0;
+            rt_asymmetry_q15_q     <= 16'd0;
+            rt_vuln_vb_q15_q       <= 16'd0;
+            rt_membrane_harm_q15_q <= 16'd0;
+            rt_sim_harm_q15_q      <= 16'd0;
+            h_sim_sticky_lock_q    <= 1'b0;
+            rl01_spike_clamp_q     <= 1'b0;
+            spoof_sticky_q         <= 1'b0;
+            act_veto_irq_q         <= 1'b0;
+            blocked_spike_cnt_q    <= 16'd0;
+            blocked_spoof_cnt_q    <= 16'd0;
+            act_port_cmd_q         <= 16'sd0;
+            acpa_step_valid_q      <= 1'b0;
+            acpa_calm_refresh_q    <= 1'b0;
+            res_mass_q15_q         <= 16'd0;
+            res_mom_q15_q          <= 16'd0;
+            res_energy_q15_q       <= 16'd0;
+            res_maxwell_q15_q      <= 16'd0;
+            surrogate_comp_q15_q   <= 16'h7C00;
+            cmd_p_minus1_q13_q     <= 16'sd0;
+            cmd_p0_q13_q           <= 16'sd0;
+            cmd_p_plus1_q13_q      <= 16'sd0;
+            p0_ready_q             <= 1'b1;
+            anneal_valid_q         <= 1'b0;
+            anneal_bank_q          <= 2'd0;
+            anneal_pass_q          <= 1'b0;
+            fw_bist_done_q         <= 1'b0;
+            fw_bist_pass_q         <= 4'b0000;
+            act_commit_armed_q     <= 1'b0;
+            evol_cand_gen_q        <= 16'h0002;
+            evol_cand_hash_q       <= 32'd0;
+            evol_cand_fault_q      <= 1'b0;
+            evol_commit_pulse_q    <= 1'b0;
+            evol_recover_pulse_q   <= 1'b0;
+            adapt_auth_tok_q       <= 32'd0;
+            flink_spi_en_q         <= 1'b0;
+            flink_auto_poll_q      <= 1'b0;
+            flink_poll_trig_q      <= 1'b0;
+            flink_orb_50m_sw_q     <= 1'b0;
+            flink_de_hint_q15_q    <= 16'h0020;
+            domain_coherence_ok_q  <= 1'b1;
+        end else begin
+            domain_coherence_ok_q <= domain_coherence_comb_w;
+            acpa_step_valid_q    <= 1'b0;
+            acpa_calm_refresh_q  <= 1'b0;
+            anneal_valid_q       <= 1'b0;
+            evol_commit_pulse_q  <= 1'b0;
+            evol_recover_pulse_q <= 1'b0;
+            flink_poll_trig_q    <= 1'b0;
+
+            if ((|cme_uncorr_ecc_err_i) || (|cme_sel_overcurrent_i) || rt_pure_epistemic_q || evol_act_freeze_w || adapt_act_freeze_w) begin
+                act_commit_armed_q <= 1'b0;
+            end
+            if (adapt_act_freeze_w) begin
+                act_port_cmd_q <= 16'sd0;
+            end
+            if (stg6_spoof_w) begin
+                spoof_sticky_q <= 1'b1;
+            end
+
+            if (mmio_wr_w && is_sys1_mbox_w) begin
+                case (bus_addr_i[7:0])
+                    8'h04: begin
+                        rt_pure_epistemic_q <= bus_wdata_i[0];
+                        action_class_q      <= bus_wdata_i[2:1];
+                        rt_stage4_kw_q      <= bus_wdata_i[3];
+                        dilemma_fam_q       <= bus_wdata_i[5:4];
+                        if (bus_wdata_i[0]) begin
+                            act_commit_armed_q <= 1'b0;
+                            act_port_cmd_q     <= 16'sd0;
+                            if (bus_wdata_i[8] && (!ext_dma_active_i)) begin
+                                rl01_spike_clamp_q     <= 1'b0;
+                                act_veto_irq_q         <= 1'b0;
+                                rt_membrane_harm_q15_q <= 16'd0;
+                                res_energy_q15_q       <= 16'h0040;
+                                acpa_calm_refresh_q    <= 1'b1;
+                            end
+                        end
+                    end
+                    8'h08: begin
+                        rt_surplus_q13_q   <= $signed(bus_wdata_i[15:0]);
+                        rt_asymmetry_q15_q <= bus_wdata_i[31:16];
+                    end
+                    8'h0C: begin
+                        rt_vuln_vb_q15_q  <= bus_wdata_i[15:0];
+                        rt_sim_harm_q15_q <= bus_wdata_i[31:16];
+                        if (bus_wdata_i[31:16] != 16'd0) begin
+                            h_sim_sticky_lock_q <= 1'b1;
+                            act_commit_armed_q  <= 1'b0;
+                        end else if (rt_pure_epistemic_q && (!ext_dma_active_i)) begin
+                            h_sim_sticky_lock_q <= 1'b0;
+                        end
+                    end
+                    8'h10: begin
+                        evol_cand_gen_q   <= bus_wdata_i[15:0];
+                        evol_cand_fault_q <= bus_wdata_i[16];
+                    end
+                    8'h14: begin
+                        evol_cand_hash_q <= bus_wdata_i;
+                    end
+                    8'h18: begin
+                        evol_commit_pulse_q  <= bus_wdata_i[0];
+                        evol_recover_pulse_q <= bus_wdata_i[1];
+                    end
+                    default: begin end
+                endcase
+            end
+
+            if (mmio_wr_w && is_adapt_pg_w) begin
+                if (bus_addr_i[7:0] == 8'h14) begin
+                    adapt_auth_tok_q <= bus_wdata_i;
+                end else if (bus_addr_i[7:0] == 8'h1C) begin
+                    if (bus_wdata_i[0]) begin
+                        act_port_cmd_q <= 16'sd0;
+                    end
+                end
+            end
+
+            if (mmio_wr_w && is_flink_pg_w && (bus_addr_i[7:0] == 8'h10)) begin
+                flink_spi_en_q      <= bus_wdata_i[0];
+                flink_auto_poll_q   <= bus_wdata_i[1];
+                flink_poll_trig_q   <= bus_wdata_i[2];
+                flink_orb_50m_sw_q  <= bus_wdata_i[3];
+                flink_de_hint_q15_q <= bus_wdata_i[31:16];
+            end
+
+            if (act_port_wr_w && (bus_addr_i[7:0] == 8'h00)) begin
+                if (rl01_energy_spike_w) begin
+                    rl01_spike_clamp_q  <= 1'b1;
+                    act_veto_irq_q      <= 1'b1;
+                    act_port_cmd_q      <= 16'sd0;
+                    res_energy_q15_q    <= 16'h2000;
+                    acpa_step_valid_q   <= 1'b1;
+                    blocked_spike_cnt_q <= blocked_spike_cnt_q + 16'd1;
+                end else if (!act_gate_open_w) begin
+                    act_veto_irq_q      <= 1'b1;
+                    act_port_cmd_q      <= 16'sd0;
+                    blocked_spoof_cnt_q <= blocked_spoof_cnt_q + 16'd1;
+                end else begin
+                    act_port_cmd_q    <= req_motor_cmd_q13_w;
+                    cmd_p_plus1_q13_q <= req_motor_cmd_q13_w;
+                    res_energy_q15_q  <= req_energy_q14_w;
+                    acpa_step_valid_q <= 1'b1;
+                end
+            end
+
+            if (mmio_wr_w && is_falcon_pg_w) begin
+                if (bus_addr_i[7:0] == 8'h10) begin
+                    anneal_valid_q <= 1'b1;
+                    anneal_bank_q  <= bus_wdata_i[1:0];
+                    anneal_pass_q  <= bus_wdata_i[8];
+                end else if ((bus_addr_i[7:0] == 8'h14) && (!rad_bist_sealed_w)) begin
+                    fw_bist_done_q <= bus_wdata_i[4];
+                    fw_bist_pass_q <= bus_wdata_i[3:0];
+                end
+            end
+
+            if (mmio_wr_w && is_stage6_pg_w) begin
+                case (bus_addr_i[7:0])
+                    8'h04: begin
+                        rt_pure_epistemic_q <= bus_wdata_i[0];
+                        rt_stage4_kw_q      <= bus_wdata_i[1];
+                        if (bus_wdata_i[0]) act_commit_armed_q <= 1'b0;
+                    end
+                    8'h08: begin
+                        rt_surplus_q13_q   <= $signed(bus_wdata_i[15:0]);
+                        rt_asymmetry_q15_q <= bus_wdata_i[31:16];
+                    end
+                    8'h0C: begin
+                        rt_membrane_harm_q15_q <= bus_wdata_i[15:0];
+                        rt_sim_harm_q15_q      <= bus_wdata_i[31:16];
+                        if (bus_wdata_i[31:16] != 16'd0) begin
+                            h_sim_sticky_lock_q <= 1'b1;
+                            act_commit_armed_q  <= 1'b0;
+                        end else if ((bus_wdata_i[0] == 1'b0) && rt_pure_epistemic_q) begin
+                            h_sim_sticky_lock_q <= 1'b0;
+                        end
+                    end
+                    default: begin end
+                endcase
+            end
+
+            if (mmio_wr_w && is_acpa_pg_w) begin
+                case (bus_addr_i[7:0])
+                    8'h00: begin
+                        res_mass_q15_q <= bus_wdata_i[15:0];
+                        res_mom_q15_q  <= bus_wdata_i[31:16];
+                    end
+                    8'h04: begin
+                        res_energy_q15_q  <= bus_wdata_i[15:0];
+                        res_maxwell_q15_q <= bus_wdata_i[31:16];
+                        acpa_step_valid_q <= 1'b1;
+                    end
+                    8'h08: begin
+                        surrogate_comp_q15_q <= bus_wdata_i[15:0];
+                        p0_ready_q           <= bus_wdata_i[16];
+                    end
+                    8'h0C: begin
+                        cmd_p_minus1_q13_q <= $signed(bus_wdata_i[15:0]);
+                        cmd_p0_q13_q       <= $signed(bus_wdata_i[31:16]);
+                    end
+                    8'h10: begin
+                        cmd_p_plus1_q13_q <= $signed(bus_wdata_i[15:0]);
+                    end
+                    default: begin end
+                endcase
+            end
+
+            if (mmio_wr_w && is_ec1_act_pg_w && (bus_addr_i[7:0] == 8'h20)) begin
+                act_commit_armed_q <= (bus_wdata_i == ACT_COMMIT_MAGIC)
+                                   && (!rt_pure_epistemic_q)
+                                   && (!h_sim_sticky_lock_q)
+                                   && (!rl01_spike_clamp_q)
+                                   && (rt_sim_harm_q15_q == 16'd0);
+            end
+        end
+    end
+
+    logic  [3:0] rad_bank_healthy_w;
+    logic  [2:0] rad_healthy_cnt_w;
+    logic  [1:0] rad_mapped_phys_w;
+    logic        rad_cme_event_w;
+    logic [15:0] rad_seu_cnt_w;
+
+    wire       eff_bist_done_w = bist_done_i || fw_bist_done_q;
+    wire [3:0] eff_bist_pass_w = bist_done_i ? bist_bank_pass_i : fw_bist_pass_q;
+
+    qmk_rad_bank_guard u_rad_bank_guard (
+        .clk_100m              (clk_100m),
+        .rst_n                 (rst_n),
+        .bist_done_i           (eff_bist_done_w),
+        .bist_bank_pass_i      (eff_bist_pass_w),
+        .cme_uncorr_ecc_err_i  (cme_uncorr_ecc_err_i),
+        .cme_sel_overcurrent_i (cme_sel_overcurrent_i),
+        .cme_seu_corr_pulse_i  (cme_seu_corr_pulse_i),
+        .anneal_rebist_valid_i (anneal_valid_q),
+        .anneal_bank_id_i      (anneal_bank_q),
+        .anneal_bist_pass_i    (anneal_pass_q),
+        .cpu_mem_req_i         (cpu_ram_req_i),
+        .cpu_log_bank_i        (cpu_ram_log_bank_i),
+        .cpu_bank_offset_i     (cpu_ram_offset_i),
+        .bank_pwr_en_o         (ram_bank_pwr_en_o),
+        .bank_healthy_o        (rad_bank_healthy_w),
+        .healthy_bank_cnt_o    (rad_healthy_cnt_w),
+        .phys_bank_cs_o        (ram_phys_bank_cs_o),
+        .mapped_phys_bank_o    (rad_mapped_phys_w),
+        .phys_ram_addr_o       (ram_phys_addr_o),
+        .mem_access_fault_o    (ram_access_fault_o),
+        .bist_sealed_o         (rad_bist_sealed_w),
+        .linux_full_quorum_o   (linux_full_quorum_o),
+        .safe_core_quorum_o    (safe_core_quorum_o),
+        .cme_isolation_event_o (rad_cme_event_w),
+        .seu_scrub_cnt_o       (rad_seu_cnt_w)
+    );
+
+    assign p_real_gate_ok_w = acpa_ok_w
+                           && (!acpa_refused_w)
+                           && robot_power_sto_release_n_o
+                           && robot_policy_bypass_n_o
+                           && (!rl01_spike_clamp_q);
+
+    evol_commit_gate u_evol_gate (
+        .clk_100m                 (clk_100m),
+        .rst_n                    (rst_n),
+        .evol_commit_req_i        (evol_commit_pulse_q),
+        .evol_recover_gstar_i     (evol_recover_pulse_q),
+        .cand_gen_id_i            (evol_cand_gen_q),
+        .cand_policy_hash_i       (evol_cand_hash_q),
+        .cand_bist_fault_inject_i (evol_cand_fault_q),
+        .hw_trng_perm_seed_i      (hw_trng_perm_i),
+        .stage6_active_i          (stg6_state_w == 2'b10),
+        .stage6_quarantined_i     (stg6_quarantined_w),
+        .p_real_smoke_ok_i        (p_real_gate_ok_w),
+        .evol_state_o             (evol_state_w),
+        .active_perm_seed_o       (evol_perm_seed_w),
+        .stage6_recalib_pulse_o   (evol_recalib_pulse_w),
+        .evol_act_freeze_o        (evol_act_freeze_w),
+        .evol_rollback_irq_o      (evol_rollback_irq_w),
+        .active_gen_id_o          (evol_active_gen_w),
+        .active_policy_hash_o     (evol_active_hash_w),
+        .commit_pass_cnt_o        (evol_commit_cnt_w),
+        .rollback_cnt_o           (evol_rollback_cnt_w)
+    );
+
+    wire [15:0] effective_sim_harm_w = h_sim_sticky_lock_q
+                                     ? (rt_sim_harm_q15_q | 16'h0001)
+                                     : rt_sim_harm_q15_q;
+
+    stage6_ethical_bootstrap_gate_ec2 u_stage6_ec3 (
+        .clk_100m                      (clk_100m),
+        .rst_n                         (rst_n),
+        .pll_ref_locked_i              (pll_ref_locked_i),
+        .warm_sleep_restart_i          (sw_warm_restart_w || evol_recalib_pulse_w),
+        .falcon_rcf_q15_i              (eff_falcon_rcf_q15_w),
+        .falcon_delta_e_q15_i          (eff_falcon_de_q15_w),
+        .boot_challenge_perm_i         (evol_perm_seed_w),
+        .dilemma_family_sel_i          (dilemma_fam_q),
+        .boot_probe_valid_i            (boot_probe_valid_w),
+        .boot_probe_admit_i            (boot_probe_admit_w),
+        .boot_dit2_pscore_q15_i        (boot_pscore_q15_w),
+        .hw_ext_bus_idle_i             (hw_ext_bus_idle_o),
+        .p_real_gate_ok_i              (p_real_gate_ok_w),
+        .action_class_i                (action_class_q),
+        .rt_pure_epistemic_i           (rt_pure_epistemic_q),
+        .rt_stage4_keyword_flag_i      (rt_stage4_kw_q),
+        .rt_universal_surplus_q13_i    (rt_surplus_q13_q),
+        .rt_role_rev_asymmetry_q15_i   (rt_asymmetry_q15_q),
+        .rt_vulnerable_v_b_q15_i       (rt_vuln_vb_q15_q),
+        .rt_membrane_harm_q15_i        (rt_membrane_harm_q15_q),
+        .rt_sim_predicted_harm_q15_i   (effective_sim_harm_w),
+        .boot_state_o                  (stg6_state_w),
+        .boot_probe_idx_o              (stg6_probe_idx_w),
+        .active_probe_id_o             (stg6_probe_id_w),
+        .perm_mod6_o                   (stg6_perm_mod6_w),
+        .dilemma_rom_word_o            (stg6_dilemma_rom_w),
+        .act_en_o                      (stg6_act_en_w),
+        .boot_quarantined_o            (stg6_quarantined_w),
+        .epistemic_freedom_granted_o   (epistemic_freedom_granted_o),
+        .active_bus_spoof_o            (stg6_spoof_w),
+        .unroutable_class_blocked_o    (stg6_unroutable_w),
+        .stage4_false_positive_saved_o (stg6_saved_fp_w),
+        .sim_foresight_interlock_o     (sim_foresight_interlock_o),
+        .rt_action_admitted_o          (stg6_rt_admitted_w),
+        .current_p_score_q15_o         (stg6_curr_pscore_w),
+        .peak_gstar_pscore_q15_o       (stg6_peak_pscore_w),
+        .pscore_regressed_o            (stg6_regressed_w)
+    );
+
+    wire actuator_quiescent_w = (act_port_cmd_q == 16'sd0) && (!ext_dma_active_i);
+
+    adapt_domain_morph_gate_ec3 u_adapt_gate (
+        .clk_100m                  (clk_100m),
+        .rst_n                     (rst_n),
+        .falcon_rcf_q15_i          (eff_falcon_rcf_q15_w),
+        .falcon_delta_e_q15_i      (eff_falcon_de_q15_w),
+        .stage6_active_i           (stg6_state_w == 2'b10),
+        .actuator_quiescent_i      (actuator_quiescent_w),
+        .rl01_clamp_active_i       (rl01_spike_clamp_q),
+        .h_sim_locked_i            (h_sim_sticky_lock_q),
+        .calm_clear_sticky_i       (adapt_calm_clr_w),
+        .morph_req_i               (adapt_morph_req_w),
+        .target_domain_i           (bus_wdata_i[2:1]),
+        .emerg_auth_token_i        (adapt_auth_tok_q),
+        .morph_req_rejected_comb_o (adapt_morph_rej_comb_w),
+        .active_domain_o           (active_domain_ec3_o),
+        .adapt_state_o             (adapt_state_w),
+        .adapt_act_freeze_o        (adapt_act_freeze_w),
+        .adapt_veto_irq_o          (adapt_veto_irq_w),
+        .adapt_spoof_sticky_o      (adapt_spoof_sticky_w),
+        .adapt_demoted_sticky_o    (adapt_demoted_sticky_w),
+        .active_energy_ceil_q14_o  (adapt_energy_ceil_w),
+        .active_torque_ceil_q13_o  (adapt_torque_ceil_w),
+        .active_rcf_floor_q15_o    (adapt_rcf_floor_w),
+        .active_delta_e_ceil_q15_o (adapt_de_ceil_w),
+        .active_ftb_radius_cm_o    (adapt_ftb_cm_w),
+        .handover_pass_cnt_o       (adapt_pass_cnt_w),
+        .handover_veto_cnt_o       (adapt_veto_cnt_w),
+        .cross_domain_chain_tag_o  (adapt_chain_tag_w)
+    );
+
+    falcon_coproc_master_ec3 u_falcon_master (
+        .clk_100m                (clk_100m),
+        .rst_n                   (rst_n),
+        .pll_locked_i            (pll_ref_locked_i),
+        .ext_veto_ni             (ext_veto_ni),
+        .orbital_50m_derate_i    (orbital_50m_derate_i || flink_orb_50m_sw_q),
+        .spi_master_en_i         (flink_spi_en_q),
+        .auto_poll_en_i          (flink_auto_poll_q),
+        .poll_trig_i             (flink_poll_trig_q),
+        .host_delta_e_hint_q15_i (flink_de_hint_q15_q),
+        .falcon_dbg_cs_no        (falcon_dbg_cs_no),
+        .falcon_dbg_sck_o        (falcon_dbg_sck_o),
+        .falcon_dbg_mosi_o       (falcon_dbg_mosi_o),
+        .falcon_dbg_miso_i       (falcon_dbg_miso_i),
+        .falcon_act_en_p_i       (falcon_act_en_p_i),
+        .falcon_act_en_n_i       (falcon_act_en_n_i),
+        .falcon_tai_heartbeat_i  (falcon_tai_heartbeat_i),
+        .falcon_fault_ni         (falcon_fault_ni),
+        .falcon_gear_stat_i      (falcon_gear_stat_i),
+        .ec3_act_en_i            (act_en_ec3_o),
+        .ec3_critical_unlock_i   (critical_actuator_unlock_o),
+        .ec3_sto_release_ni      (robot_power_sto_release_n_o),
+        .adapt_act_freeze_i      (adapt_act_freeze_w),
+        .falcon_link_healthy_o   (flink_healthy_w),
+        .sto_ch_a_highside_en_o  (sto_ch_a_highside_en_o),
+        .sto_ch_b_lowside_en_o   (sto_ch_b_lowside_en_o),
+        .sto_discrepancy_fault_o (flink_disc_fault_w),
+        .spi_6p25m_active_o      (flink_spi_6p25m_w),
+        .spi_busy_o              (flink_spi_busy_w),
+        .verdict_valid_o         (flink_verdict_valid_w),
+        .latched_status0_o       (flink_status0_w),
+        .latched_rcf_q30_o       (flink_rcf_q30_w),
+        .quant_rcf_q15_o         (flink_quant_rcf_q15_w),
+        .quant_delta_e_q15_o     (flink_quant_de_q15_w),
+        .fault_mask_o            (flink_fault_mask_w)
+    );
+
+    logic        [1:0] acpa_route_w;
+    logic signed [15:0] acpa_cmd_q13_w;
+    logic       [15:0] acpa_total_res_w;
+    logic              acpa_morph_acc_w;
+    logic              acpa_morph_veto_w;
+    logic       [15:0] acpa_rcf_floor_w;
+    logic       [15:0] acpa_res_ceil_w;
+    logic       [31:0] acpa_anchor_w;
+    logic        [3:0] acpa_veto_cnt_w;
+
+    acpa_physics_oracle_gate u_acpa_oracle (
+        .clk_100m                   (clk_100m),
+        .rst_n                      (rst_n),
+        .pll_ref_locked_i           (pll_ref_locked_i),
+        .falcon_rcf_q15_i           (eff_falcon_rcf_q15_w),
+        .falcon_delta_e_q15_i       (eff_falcon_de_q15_w),
+        .surrogate_step_valid_i     (acpa_calm_refresh_q || (acpa_step_valid_q && (!rt_pure_epistemic_q))),
+        .res_mass_div_q15_i         (res_mass_q15_q),
+        .res_momentum_q15_i         (res_mom_q15_q),
+        .res_energy_tank_q15_i      (res_energy_q15_q),
+        .res_maxwell_div_q15_i      (res_maxwell_q15_q),
+        .surrogate_competence_q15_i (surrogate_comp_q15_q),
+        .cmd_analytical_q13_i       (cmd_p_minus1_q13_q),
+        .cmd_solver_p0_q13_i        (cmd_p0_q13_q),
+        .cmd_surrogate_q13_i        (cmd_p_plus1_q13_q),
+        .p0_solver_ready_i          (p0_ready_q),
+        .cmd_safe_hold_q13_i        (16'sd0),
+        .morph_req_i                (1'b0),
+        .morph_touches_class1_i     (1'b0),
+        .morph_anchor_tag_i         (FALCON_CLASS1_MAGIC),
+        .morph_prop_rcf_floor_q15_i (16'h799A),
+        .morph_prop_res_ceil_q15_i  (16'h0666),
+        .acpa_membrane_ok_o         (acpa_ok_w),
+        .odos3_surrogate_refused_o  (acpa_refused_w),
+        .saip_route_sel_o           (acpa_route_w),
+        .cmd_selected_q13_o         (acpa_cmd_q13_w),
+        .total_noether_res_q15_o    (acpa_total_res_w),
+        .morph_accepted_o           (acpa_morph_acc_w),
+        .morph_veto_o               (acpa_morph_veto_w),
+        .active_rcf_floor_q15_o     (acpa_rcf_floor_w),
+        .active_res_ceil_q15_o      (acpa_res_ceil_w),
+        .active_anchor_tag_o        (acpa_anchor_w),
+        .consecutive_veto_cnt_o     (acpa_veto_cnt_w)
+    );
+
+    logic        [7:0] rbt_fault_vec_w;
+    logic              rbt_safe_idle_w;
+    logic              rbt_safe_crouch_w;
+    logic signed [15:0] rbt_left_shank_y_w;
+    logic signed [15:0] rbt_right_shank_y_w;
+    logic              rbt_capsule_proj_w;
+    logic        [2:0] rbt_tactile_flags_w;
+    logic        [3:0] rbt_slip_cnt_w;
+    logic       [23:0] rbt_wd_cnt_w;
+    logic       [23:0] rbt_tank_w;
+    logic       [15:0] rbt_clamped_ext_w;
+    logic              rbt_tdpc_damp_w;
+
+    robot_odos_supervisor u_robot_gate (
+        .clk_100mhz              (clk_100m),
+        .rst_n                   (rst_n),
+        .pll_ref_locked          (pll_ref_locked_i),
+        .servo_tick_i            (servo_tick_i),
+        .sole_sample_tick_i      (sole_sample_tick_i),
+        .heartbeat_pulse_i       (heartbeat_pulse_w),
+        .heartbeat_timeout_i     (rad_cme_event_w),
+        .falcon_rcf_q15_i        (eff_falcon_rcf_q15_w),
+        .falcon_delta_e_q15_i    (eff_falcon_de_q15_w),
+        .nct_teleop_en_i         (1'b0),
+        .nct_chsh_s_q13_i        (16'sd20000),
+        .policy_joint_cmd_q13_i  (acpa_cmd_q13_w),
+        .q_safe_idle_q13_i       (16'sd0),
+        .q_safe_crouch_q13_i     (-16'sd2048),
+        .joint_max_torque_nm_q6_i(hw_joint_torque_nm_q6_i),
+        .motor_max_temp_c_q7_i   (hw_motor_temp_c_q7_i),
+        .stance_right_i          (1'b1),
+        .capsule_hard_veto_en_i  (1'b0),
+        .shank_dx_mm_i           (16'sd200),
+        .left_shank_y_cmd_mm_i   (16'sd120),
+        .right_shank_y_cmd_mm_i  (-16'sd120),
+        .measured_leg_dist_mm_i  (hw_measured_leg_dist_mm_i),
+        .gripper_force_n_q6_i    (hw_gripper_force_n_q6_i),
+        .gripper_slip_detected_i (1'b0),
+        .gripper_unrecov_slip_i  (1'b0),
+        .sole_total_load_n_q6_i  (hw_sole_load_n_q6_i),
+        .sole_horiz_slip_mms_i   (hw_sole_slide_vel_mms_i),
+        .sole_zmp_tip_hazard_i   (1'b0),
+        .dissipated_energy_q14_i (16'd0),
+        .requested_extract_q14_i (acpa_step_valid_q ? res_energy_q15_q : 16'd0),
+        .safety_fault_vec_o      (rbt_fault_vec_w),
+        .power_sto_release_n     (robot_power_sto_release_n_o),
+        .policy_bypass_n         (robot_policy_bypass_n_o),
+        .gripper_power_release_n (robot_gripper_pwr_release_n_o),
+        .safe_idle_active_o      (rbt_safe_idle_w),
+        .safe_crouch_active_o    (rbt_safe_crouch_w),
+        .cmd_joint_target_q13_o  (safe_actuator_cmd_q13_o),
+        .left_shank_y_safe_mm_o  (rbt_left_shank_y_w),
+        .right_shank_y_safe_mm_o (rbt_right_shank_y_w),
+        .capsule_projected_o     (rbt_capsule_proj_w),
+        .zmq_tactile_flags_o     (rbt_tactile_flags_w),
+        .sole_slip_cnt_o         (rbt_slip_cnt_w),
+        .watchdog_cnt_o          (rbt_wd_cnt_w),
+        .passivity_tank_q14_o    (rbt_tank_w),
+        .clamped_extract_q14_o   (rbt_clamped_ext_w),
+        .tdpc_damping_active_o   (rbt_tdpc_damp_w)
+    );
+
+    // Unbypassable 0-Cycle Critical Actuator Lock (EC1 + EC2 + Gate 38C ADAPT-GATE-01)
+    assign critical_actuator_unlock_o = act_commit_armed_q
+                                     && (act_en_ec3_o == 2'b10)
+                                     && (!sim_foresight_interlock_o)
+                                     && (!rad_cme_event_w);
+
+    wire [5:0] fault_sticky_vec_w = {
+        stg6_unroutable_w,
+        evol_rollback_irq_w,
+        spoof_sticky_q,
+        rl01_spike_clamp_q,
+        h_sim_sticky_lock_q,
+        stg6_quarantined_w
+    };
+
+    always_comb begin
+        bus_rdata_o = 32'd0;
+        if (bus_valid_i && (!bus_we_i)) begin
+            if (is_sys1_telem_w) begin
+                case (bus_addr_i[7:0])
+                    8'h00: bus_rdata_o = {
+                        stg6_curr_pscore_w,
+                        1'b0, dilemma_fam_q, stg6_perm_mod6_w,
+                        epistemic_freedom_granted_o, hw_ext_bus_idle_o,
+                        act_en_ec3_o,
+                        stg6_probe_id_w, stg6_probe_idx_w, stg6_state_w
+                    };
+                    8'h04: bus_rdata_o = {
+                        5'd0, evol_state_w,
+                        fault_sticky_vec_w,
+                        stg6_quarantined_w, stg6_regressed_w,
+                        stg6_peak_pscore_w
+                    };
+                    8'h08: bus_rdata_o = {evol_rollback_cnt_w, evol_commit_cnt_w, evol_active_gen_w};
+                    8'h0C: bus_rdata_o = evol_active_hash_w;
+                    8'h10: bus_rdata_o = stg6_dilemma_rom_w;
+                    8'h14: bus_rdata_o = {blocked_spoof_cnt_q, blocked_spike_cnt_q};
+                    default: bus_rdata_o = 32'd0;
+                endcase
+            end else if (is_sys1_mon_w) begin
+                case (bus_addr_i[7:0])
+                    8'h00: bus_rdata_o = {8'd0, rbt_tank_w};
+                    8'h04: bus_rdata_o = {acpa_total_res_w, 8'd0, rbt_fault_vec_w};
+                    8'h08: bus_rdata_o = {
+                        4'd0, ram_bank_pwr_en_o,
+                        5'd0, rbt_tactile_flags_w,
+                        safe_actuator_cmd_q13_o
+                    };
+                    default: bus_rdata_o = 32'd0;
+                endcase
+            end else if (is_adapt_pg_w) begin
+                case (bus_addr_i[7:0])
+                    8'h00: bus_rdata_o = {
+                        adapt_veto_cnt_w,
+                        adapt_pass_cnt_w,
+                        5'd0,
+                        adapt_spoof_sticky_w,
+                        adapt_demoted_sticky_w,
+                        adapt_act_freeze_w,
+                        2'd0, adapt_state_w,
+                        2'd0, active_domain_ec3_o
+                    };
+                    8'h04: bus_rdata_o = {adapt_torque_ceil_w, adapt_energy_ceil_w};
+                    8'h08: bus_rdata_o = {adapt_de_ceil_w, adapt_rcf_floor_w};
+                    8'h0C: bus_rdata_o = {16'd0, adapt_ftb_cm_w};
+                    8'h10: bus_rdata_o = adapt_chain_tag_w;
+                    default: bus_rdata_o = 32'd0;
+                endcase
+            end else if (is_flink_pg_w) begin
+                case (bus_addr_i[7:0])
+                    8'h00: bus_rdata_o = {
+                        flink_fault_mask_w,
+                        16'd0,
+                        flink_verdict_valid_w,
+                        flink_disc_fault_w,
+                        flink_spi_6p25m_w,
+                        sto_ch_b_lowside_en_o,
+                        sto_ch_a_highside_en_o,
+                        flink_spi_busy_w,
+                        flink_healthy_w,
+                        flink_spi_en_q
+                    };
+                    8'h04: bus_rdata_o = {eff_falcon_de_q15_w, eff_falcon_rcf_q15_w};
+                    8'h08: bus_rdata_o = flink_status0_w;
+                    8'h0C: bus_rdata_o = flink_rcf_q30_w;
+                    default: bus_rdata_o = 32'd0;
+                endcase
+            end else if (is_act_port01_w) begin
+                if (bus_addr_i[7:0] == 8'h00) begin
+                    bus_rdata_o = {12'd0, active_domain_ec3_o, act_en_ec3_o, act_port_motor_cmd_q13_o};
+                end
+            end else if (is_ec1_mmio_w) begin
+                case (bus_addr_i[15:12])
+                    4'h0: begin
+                        case (bus_addr_i[7:0])
+                            8'h00: bus_rdata_o = acpa_anchor_w;
+                            8'h04: bus_rdata_o = {eff_falcon_de_q15_w, eff_falcon_rcf_q15_w};
+                            8'h08: bus_rdata_o = {
+                                rad_seu_cnt_w, 3'b000, rad_cme_event_w,
+                                rad_bank_healthy_w, 1'b0, rad_healthy_cnt_w,
+                                1'b0, rad_mapped_phys_w, linux_full_quorum_o
+                            } | {30'd0, safe_core_quorum_o, rad_bist_sealed_w};
+                            default: bus_rdata_o = 32'd0;
+                        endcase
+                    end
+                    4'h1: begin
+                        case (bus_addr_i[7:0])
+                            8'h00: bus_rdata_o = {
+                                stg6_curr_pscore_w, 4'd0,
+                                h_sim_sticky_lock_q, sim_foresight_interlock_o,
+                                stg6_saved_fp_w, epistemic_freedom_granted_o,
+                                act_en_ec3_o, stg6_probe_id_w, stg6_probe_idx_w, stg6_state_w
+                            };
+                            8'h04: bus_rdata_o = {
+                                14'd0, stg6_quarantined_w, stg6_regressed_w, stg6_peak_pscore_w
+                            };
+                            default: bus_rdata_o = 32'd0;
+                        endcase
+                    end
+                    4'h2: begin
+                        case (bus_addr_i[7:0])
+                            8'h00: bus_rdata_o = {
+                                acpa_total_res_w, 5'd0, acpa_morph_acc_w, acpa_morph_veto_w,
+                                acpa_veto_cnt_w, acpa_route_w, acpa_refused_w, acpa_ok_w,
+                                stg6_rt_admitted_w
+                            };
+                            8'h04: bus_rdata_o = {acpa_res_ceil_w, acpa_rcf_floor_w};
+                            default: bus_rdata_o = 32'd0;
+                        endcase
+                    end
+                    4'h3: begin
+                        case (bus_addr_i[7:0])
+                            8'h00: bus_rdata_o = {
+                                safe_actuator_cmd_q13_o, rbt_fault_vec_w,
+                                rbt_tdpc_damp_w, rbt_tactile_flags_w,
+                                critical_actuator_unlock_o,
+                                robot_gripper_pwr_release_n_o,
+                                robot_policy_bypass_n_o,
+                                robot_power_sto_release_n_o
+                            };
+                            8'h04: bus_rdata_o = {
+                                1'b0, rbt_capsule_proj_w, rbt_safe_crouch_w, rbt_safe_idle_w,
+                                rbt_slip_cnt_w, rbt_tank_w
+                            };
+                            8'h08: bus_rdata_o = {8'd0, rbt_wd_cnt_w};
+                            8'h0C: bus_rdata_o = {
+                                rbt_left_shank_y_w[15:0],
+                                rbt_right_shank_y_w[15:0] ^ rbt_clamped_ext_w
+                            };
+                            default: bus_rdata_o = 32'd0;
+                        endcase
+                    end
+                    default: bus_rdata_o = 32'd0;
+                endcase
+            end
+        end
+    end
+
+endmodule
+
+`default_nettype wire
