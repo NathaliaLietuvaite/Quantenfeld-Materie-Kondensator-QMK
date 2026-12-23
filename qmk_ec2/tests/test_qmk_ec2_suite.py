@@ -250,7 +250,7 @@ def test_11_pfad_b_ec2_falcon_bridge_and_qfn64_contract() -> None:
     sv = root / "rtl/bridge_ec2_falcon/ec2_falcon_coproc_bridge.sv"
     tb = root / "rtl/bridge_ec2_falcon/tb_ec2_falcon_coproc_bridge.sv"
     _run_verilator_lint("ec2_falcon_coproc_bridge", [sv])
-    _run_iverilog_tb("pfad_b_bridge", [sv, tb], "18/18 HARDWARE CHECKS PASSED")
+    _run_iverilog_tb("pfad_b_bridge", [sv, tb], "22/22 HARDWARE CHECKS PASSED")
 
     lean_dir = root / "formal_lean4"
     lean_f = lean_dir / "Ec2FalconCityBrainTheorems.lean"
