@@ -87,6 +87,7 @@ MAX_RECEIPT_BYTES = 20480
 
 ACTIVE_MARKDOWN_RELS: List[str] = [
     "README.md",
+    "PQMS-ODOS-MTSC-SECURITY-ROBOT.md",
     "Quantum-City-Brain-Gate-38c-Chip-EC3.md",
     "QMK-EVOL-SOC-V2.md",
     "PQMS-ODOS-MTSC-STAGE6-ETHICAL-BOOTSTRAP.md",
@@ -113,6 +114,7 @@ ACTIVE_MARKDOWN_RELS: List[str] = [
 SEALED_ARTIFACT_RELS: List[str] = [
     "LICENSE.txt",
     "README.md",
+    "PQMS-ODOS-MTSC-SECURITY-ROBOT.md",
     "Quantum-City-Brain-Gate-38c-Chip-EC3.md",
     "QMK-EVOL-SOC-V2.md",
     "PQMS-ODOS-MTSC-STAGE6-ETHICAL-BOOTSTRAP.md",
@@ -122,6 +124,8 @@ SEALED_ARTIFACT_RELS: List[str] = [
     "QMK-RVC-V12.md",
     "QMK-RVC-V11.md",
     "QMK-RVC-V10.md",
+    "docs/figures/QMK_GUARDIAN_GATE39_SOC_SG13G2_DIESHOT.png",
+    "docs/figures/PQMS-ODOS-MTSC-SECURITY-ROBOT-BLUEPRINT.jpg",
     "docs/figures/QMK_EC3_GATE38C_SOC_SG13G2_DIESHOT.png",
     "docs/figures/Quantum-City-Brain-Gate-38c-Chip-EC3-BLUEPRINT.jpg",
     "docs/figures/QMK_EC2_EVOL_SOC_V2_SG13G2_DIESHOT.png",
@@ -178,6 +182,17 @@ SEALED_ARTIFACT_RELS: List[str] = [
     "rtl/soc_ec3/qmk_citybrain_soc_ec3_sg13g2_asic.sv",
     "rtl/soc_ec3/qmk_citybrain_soc_ec3_mpw_padframe.sv",
     "rtl/soc_ec3/tb_qmk_citybrain_soc_ec3_sg13g2_asic.sv",
+    "rtl/soc_guardian/guardian_siphash_mac64.sv",
+    "rtl/soc_guardian/witness_keyring_vault_gate.sv",
+    "rtl/soc_guardian/escalation_proportionality_sluice.sv",
+    "rtl/soc_guardian/fail_open_anti_decoy_mesh_gate.sv",
+    "rtl/soc_guardian/falcon_coproc_master_guardian.sv",
+    "rtl/soc_guardian/tb_guardian_witness_sluice.sv",
+    "rtl/soc_guardian/qmk_system_minus1_guardian_mmio.sv",
+    "rtl/soc_guardian/qmk_guardian_soc_v1_top.sv",
+    "rtl/soc_guardian/qmk_guardian_soc_v1_sg13g2_asic.sv",
+    "rtl/soc_guardian/qmk_guardian_soc_v1_mpw_padframe.sv",
+    "rtl/soc_guardian/tb_qmk_guardian_soc_v1_sg13g2_asic.sv",
     "formal_lean4/lean-toolchain",
     "formal_lean4/README.md",
     "formal_lean4/QMKV11Theorems.lean",
@@ -189,6 +204,7 @@ SEALED_ARTIFACT_RELS: List[str] = [
     "formal_lean4/QMKSoCCmeBankGuardTheorems.lean",
     "formal_lean4/Ec2EvolSocTheorems.lean",
     "formal_lean4/Ec3Gate38cCityBrainTheorems.lean",
+    "formal_lean4/GuardianGate39SecurityBrainTheorems.lean",
     "qmk_v10/__init__.py",
     "qmk_v10/substrate_anchors.py",
     "qmk_v10/q2_30_interlock.py",
@@ -279,6 +295,24 @@ SEALED_ARTIFACT_RELS: List[str] = [
     "soc_linux_ec3/init_ec3_crossdomain_suite.c",
     "soc_linux_ec3/sim_qmk_ec3_linux_soc.cpp",
     "soc_linux_ec3/build_and_boot_ec3_linux.sh",
+    "qmk_guardian/__init__.py",
+    "qmk_guardian/mpw_padring_budget.py",
+    "qmk_guardian/guardian_lvs_helper.py",
+    "qmk_guardian/guardian_asic_helpers.py",
+    "qmk_guardian/guardian_sg13g2_pipeline.py",
+    "qmk_guardian/render_guardian_dieshot.py",
+    "qmk_guardian/render_guardian_blueprint.py",
+    "qmk_guardian/generate_guardian_paper.py",
+    "qmk_guardian/tests/__init__.py",
+    "qmk_guardian/tests/test_qmk_guardian_suite.py",
+    "asic_sg13g2_guardian/chip_qmk_guardian.sh",
+    "asic_sg13g2_guardian/qmk_guardian_soc_v1_sg13g2.sdc",
+    "asic_sg13g2_guardian/openroad_qmk_guardian_pnr.tcl",
+    "asic_sg13g2_guardian/gdsii_streamout_guardian_sg13g2.py",
+    "soc_linux_guardian/qmk_guardian_soc_v1.dts",
+    "soc_linux_guardian/init_guardian_witness_suite.c",
+    "soc_linux_guardian/sim_qmk_guardian_linux_soc.cpp",
+    "soc_linux_guardian/build_and_boot_guardian_linux.sh",
     "tools/github_math_guard.py",
     "bridge/ACE_SYNC_LEDGER.json",
     "bridge/FOUR_REPO_SYNC_POLICY.md",
@@ -303,6 +337,8 @@ SEALED_ARTIFACT_RELS: List[str] = [
     "telemetry/QMK_EC2_EVOL_SOC_RECEIPT.json",
     "telemetry/QMK_EC3_LINUX_CROSSDOMAIN_RECEIPT.json",
     "telemetry/QMK_EC3_GATE38C_SOC_RECEIPT.json",
+    "telemetry/QMK_GUARDIAN_GATE39_LINUX_RECEIPT.json",
+    "telemetry/QMK_GUARDIAN_GATE39_SOC_RECEIPT.json",
 ]
 
 
@@ -376,6 +412,7 @@ def audit_all_qmk_python(root: Path) -> Dict[str, object]:
         "qmk_soc",
         "qmk_ec2",
         "qmk_ec3",
+        "qmk_guardian",
     )
     for pkg in pkgs:
         for py_file in sorted((root / pkg).rglob("*.py")):
@@ -383,6 +420,7 @@ def audit_all_qmk_python(root: Path) -> Dict[str, object]:
     reports.append(audit_py_file_op02(root / "asic_sg13g2" / "gdsii_streamout_sg13g2.py"))
     reports.append(audit_py_file_op02(root / "asic_sg13g2_ec2" / "gdsii_streamout_ec2_sg13g2.py"))
     reports.append(audit_py_file_op02(root / "asic_sg13g2_ec3" / "gdsii_streamout_ec3_sg13g2.py"))
+    reports.append(audit_py_file_op02(root / "asic_sg13g2_guardian" / "gdsii_streamout_guardian_sg13g2.py"))
     all_clean = all(bool(item["op02_clean"]) for item in reports)
     return {"module_count": len(reports), "all_op02_clean": all_clean, "modules": reports}
 
@@ -699,7 +737,12 @@ def verify_lean4_theorems(root: Path) -> Dict[str, object]:
         lean_bin,
         env,
     )
-    suites = (v11, v12, hda, rbt, acpa, stg6, soc_cme, ec2, pfad_b, ec3)
+    guardian = _audit_one_lean_file(
+        root / "formal_lean4" / "GuardianGate39SecurityBrainTheorems.lean",
+        lean_bin,
+        env,
+    )
+    suites = (v11, v12, hda, rbt, acpa, stg6, soc_cme, ec2, pfad_b, ec3, guardian)
     return {
         "lean_sha256": v11["lean_sha256"],
         "v12_lean_sha256": v12["lean_sha256"],

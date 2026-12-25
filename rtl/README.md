@@ -2,6 +2,15 @@
 
 Synthesizable IEEE 1800-2017 SystemVerilog phase-conjugate, single-dimer QND, `12`-channel Twin-Anchor Intercom, `4`-Stage Holodeck, and `System -1` `ROBOT-GATE-01` humanoid hardware supervisors anchored to the frozen Class-1 **`FALCON V7.0.2`** (`SHA-256: c97287d0c060f9f6d6ec76db821f604a5e095d47389a0f0bf1671c1d943e074e`) architecture.
 
+## Gate 39 — `rtl/soc_guardian/` (`QMK-GUARDIAN-SOC-V1` · `PQMS-ODOS-MTSC-SECURITY-ROBOT`)
+
+- `guardian_siphash_mac64.sv` — Synthesizable `64-bit` RFC `SipHash-2-4` cryptographic seal engine (`128-bit` hardware key, `10`-cycle pipeline, `0`-LSB C/Python parity).
+- `witness_keyring_vault_gate.sv` (`WITNESS-VAULT-01`, `0x1002_0500`) — `60 s` Cryptographic Amnesia Ring, court-admissible `NEGATIV-ATTEST`, `3-of-3` independent judicial quorum, hardwired bystander-intimacy `0`-cycle `SLVERR` redaction, `30`-day TAI epoch auto-shred, and `100 % UNROUTABLE` Foundry SRAM `#2` (`0x2001_xxxx`) + quorum-redacted Foundry SRAM `#3` (`0x2002_xxxx`).
+- `escalation_proportionality_sluice.sv` (`ESCALATION-SLUICE-01`, `0x1002_0600`) — 4-Tier Kantian proportionality sluice (`Tier 0` Non-Interference, `Tier 1` Obligatory Calming Presence `0 N*m` & `0` permanent record, `Tier 2` Protective Interposition + Welfare Help, `Tier 3` Non-Lethal Containment + Police/Mesh, `2'b11` lethal hardwired `UNROUTABLE`), Voluntary Embodiment + No-Flash Gate, and Cultural Charter Layer-0 Veto.
+- `fail_open_anti_decoy_mesh_gate.sv` (`LIFEGUARD-MESH-01`, `0x1002_0700`) — `25.0 ns` physical fail-open custody release (`!hw_fire_smoke_ni`, `hw_medical_distress_i`, timeout) keeping stance legs energized, Anti-Decoy quorum (`N_present > N_min >= 1`), and ballistic swarm summon.
+- `falcon_coproc_master_guardian.sv` (`FALCON-LINK-02`) — Monolithic `FALCON V7.0.2` `DBG_SPI` master with saturating `UQ1.15` ceiling quantizer and `25.0 ns` Kelvin sticky latch.
+- `qmk_system_minus1_guardian_mmio.sv`, `qmk_guardian_soc_v1_top.sv`, `qmk_guardian_soc_v1_sg13g2_asic.sv` (`7` `IHP SG13G2` 1P SRAM macros), `qmk_guardian_soc_v1_mpw_padframe.sv` (`QFN-80`), `tb_guardian_witness_sluice.sv` (`18/18` PASS), `tb_qmk_guardian_soc_v1_sg13g2_asic.sv` (`20/20` PASS).
+
 ## Verified Modules
 
 | File | Target Spec | Role & Verification Scope (`REGISTER_M`) |

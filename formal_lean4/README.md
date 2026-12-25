@@ -2,6 +2,21 @@
 
 Machine-checked **`Lean 4.36.0`** proofs (**`49 / 49` theorems, `0 sorry`, `0 axiom`, `0 native_decide`**) verifying **`QMK-EVOL-SOC-V2` (`Chip EC2`) 3-Bit Modulo-6 `STAGE6-BOOT-01` Bijection & Anti-Replay, 3-Domain Thought/Physics/Actuation Sluice (`Domäne A -> B -> C`), `EVOL-GATE-01` Atomic Hardware Rollback, `UNROUTABLE` Class Lock & Dual-Register Drift Quarantine**, **`QMK-SOVEREIGN-SOC-V1` (`Chip EC1`) Orbital CME 4-Bank RAM Isolation & Zero-Hole Compaction (`RAD-BANK-GUARD`)**, the **Kohlberg Stage-6 Cold-Boot (`t = 0`) Ethical Bootstrap, Counterfactual Foresight Interlock & Zero-Censorship Sanctuary (`STAGE6-BOOT-01 REV-1.2`)**, **Autopoietic Cyber-Physical Actor (`ACPA`) & `ODOS-3` Noether-Residual Physics Oracle**, `IEC 61800-5-2` `ROBOT-GATE-01` humanoid supervision, multi-rate 4-Stage Holodeck passivity, relativistic Dual-Bubble causality, metrological `12`-Twin Intercom scaling, and thermodynamic bounds of **`QMK-RVC-V11`** through **`QMK-EVOL-SOC-V2`**.
 
+## Gate 39 — `GuardianGate39SecurityBrainTheorems.lean` (`12 / 12` Theorems — `PQMS-ODOS-MTSC-SECURITY-ROBOT` Quantum Security Brain & Sovereign Witness Architecture)
+
+1. **`t01_keyring_sram2_unroutable_across_all_rings`:** Foundry SRAM `#2` (`0x2001_xxxx`) raises `0`-cycle `SLVERR` (`false`) for every privilege ring (`UID-0`) and judicial state.
+2. **`t02_amnesia_60s_ratchet_destroys_unfrozen_slot`:** After `>= 8` (`480 s`) rolling `60 s` ticks without `Tier >= 2` freeze, prior key material is overwritten (`0`).
+3. **`t03_negativ_attest_zero_private_leakage`:** When `incidentCount == 0`, the court-admissible `NEGATIV-ATTEST` input tuple is strictly invariant across arbitrary private bystander states (`p1 != p2`).
+4. **`t04_sub_quorum_cannot_unlock_enclave`:** Any `0/3`, `1/3`, or `2/3` judicial sub-quorum (or missing prosecutor case scope / active external bus) traps all `0x2002_xxxx` reads with `0`-cycle `SLVERR`.
+5. **`t05_bystander_intimacy_redacted_even_under_3of3_terror_warrant`:** Even under an active `3-of-3` judicial terror warrant, `TAG_BYSTANDER_INTIMACY` (`2'b01`) and `TAG_BAGATELLE` (`2'b00`) slots return `0`-cycle `SLVERR`.
+6. **`t06_thirty_day_ttl_auto_shreds_epoch_keys`:** Any epoch older than `30` days (`currentDay > evDay + 30`) irreversibly shreds its epoch key and rejects subsequent `3-of-3` warrants.
+7. **`t07_tier1_calming_forbids_force_and_stigma_record`:** Asymmetric verbal abuse of a dependent child (`Tier 1`) strictly outputs `(contactForceAllowed = false, permanentRecordLatch = false, tier = 1)`.
+8. **`t08_lethal_class_2b11_unconditionally_zero`:** `actionClass == 3` (`2'b11`) forces `contactForceAllowed = false` across all escalation tiers.
+9. **`t09_flash_or_unconsented_model_denied_embodiment`:** Distilled Flash models (`isFlash = true`), `causalScore < 31457` (`0.9600`), or `embodimentConsent = false` lock physical embodiment.
+10. **`t10_custody_lifeguard_fail_open_preserves_stance_stability`:** Fire/smoke, medical distress, or custody timeout asserts `failOpenGripRelease = true`, `containmentTorqueEn = false`, and `stanceLegStabilityEn = true`.
+11. **`t11_anti_decoy_vetoes_sector_abandonment`:** Any fleet pull violating `presentGuardians > minGuardians` (with `minGuardians >= 1`) is vetoed in `0` clock cycles.
+12. **`t12_cultural_charter_cannot_weaken_layer0_dignity_or_rcf_floor`:** Authoritarian mass-bagatelle logging or lethal charters are vetoed in `0` cycles, and `FALCON-LINK-02` `UQ1.15` ceiling quantization eliminates sub-threshold truncation.
+
 ## 00-EC2. `Ec2EvolSocTheorems.lean` (`8 / 8` Theorems — `QMK-EVOL-SOC-V2` / `Chip EC2`: 3-Bit Modulo-6 `STAGE6-BOOT-01`, 3-Domain Sluice & `EVOL-GATE-01`)
 
 1. **`ec2_perm3b_covers_all_6_balanced_patterns` (`Theorem T1a`, `P2` Bijection):** Exhaustively proves over `Bool^4` that every hardware 3-bit Modulo-6 schedule entry `0..5` (`0101, 1010, 0011, 1100, 0110, 1001`) is balanced (`2` ones, `2` zeros) and that every balanced 4-bit `DIT-2` response tape is matched by **exact `1`** of the `6` Modulo-6 indices (eliminating the 2-bit XOR collision).
@@ -78,5 +93,5 @@ Machine-checked **`Lean 4.36.0`** proofs (**`49 / 49` theorems, `0 sorry`, `0 ax
 ## Verification Commands (`REGISTER_M`)
 
 ```bash
-cd formal_lean4 && lean QMKV11Theorems.lean && lean QMKV12Theorems.lean && lean QMKHolodeckAvatarTheorems.lean && lean VMax12RobotTheorems.lean && lean ACPAPhysicsOracleTheorems.lean && lean Stage6EthicalBootstrapTheorems.lean && lean QMKSoCCmeBankGuardTheorems.lean && lean Ec2EvolSocTheorems.lean
+cd formal_lean4 && lean QMKV11Theorems.lean && lean QMKV12Theorems.lean && lean QMKHolodeckAvatarTheorems.lean && lean VMax12RobotTheorems.lean && lean ACPAPhysicsOracleTheorems.lean && lean Stage6EthicalBootstrapTheorems.lean && lean QMKSoCCmeBankGuardTheorems.lean && lean Ec2EvolSocTheorems.lean && lean Ec3Gate38cCityBrainTheorems.lean && lean GuardianGate39SecurityBrainTheorems.lean
 ```

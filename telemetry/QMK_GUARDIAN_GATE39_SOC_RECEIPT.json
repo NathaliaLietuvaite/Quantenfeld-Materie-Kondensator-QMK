@@ -1,0 +1,244 @@
+{
+  "chip_id": "QMK-GUARDIAN-SOC-V1 (Gate 39, PQMS-ODOS-MTSC-SECURITY-ROBOT)",
+  "date": "2026-12-25",
+  "epistemic_register": "REGISTER_M",
+  "fabrication_disclosure": "Core-Macro Post-Layout Signoff / Virtual Fabrication on Official IHP-Open-PDK ihp-sg13g2 (130 nm BiCMOS) + Netgen 1.5.272 LVS (0 mismatches) + QFN-80 MPW Padring/Sealring Feasibility Budget (Digital Signoff-Verified IHP SG13G2 SoC Candidate Prior to Physical MPW Foundry Wafer) (No Physical Foundry Wafer Claimed)",
+  "gdsii_streamout": {
+    "bbox_um": [
+      0.0,
+      0.0,
+      2016.0,
+      1512.0
+    ],
+    "cell_count_in_gds": 382,
+    "gds_path": "synth_state/qmk_guardian_soc_v1/build/qmk_guardian_soc_v1_sg13g2_asic.gds",
+    "gds_sha256": "d9fcf78a2f4367d1be9a9c4cd2e02493fad1e9e0a2a8d798aa81c6c1ca331625",
+    "gds_size_bytes": 101754972,
+    "gds_size_mb": 101.75,
+    "macro_resolution_mode": 0,
+    "minarea_patch_stats": {
+      "Metal2": {
+        "patched": 52944,
+        "small": 52946,
+        "unpatched": 2
+      },
+      "Metal3": {
+        "patched": 14339,
+        "small": 14342,
+        "unpatched": 3
+      },
+      "Metal4": {
+        "patched": 3413,
+        "small": 3413,
+        "unpatched": 0
+      },
+      "Metal5": {
+        "patched": 0,
+        "small": 0,
+        "unpatched": 0
+      }
+    },
+    "post_fill_metal_density_est_pct": {
+      "Metal1": 31.65,
+      "Metal2": 23.6,
+      "Metal3": 27.37,
+      "Metal4": 25.84,
+      "Metal5": 27.54,
+      "TopMetal1": 32.61,
+      "TopMetal2": 27.07
+    },
+    "same_wire_notches_closed": 12,
+    "sram_macro_instances_embedded": 7,
+    "top_cell": "qmk_guardian_soc_v1_sg13g2_asic"
+  },
+  "immutable_ec1_base_commit": "c8c58e297756347d6d97758cda45ac39d84ad07c",
+  "klayout_sg13g2_drc": {
+    "feol_beol_antenna_drc_violations": 0,
+    "feol_beol_antenna_rules": {},
+    "log_path": "synth_state/qmk_guardian_soc_v1/logs/guardian_06_klayout_drc.log",
+    "macro_density_rule_flags": 37,
+    "profile": "--run_mode deep --mp 2 --density_thr 8 --disable_extra_rules --antenna",
+    "returncode": 0
+  },
+  "managed_via": "./chip_ctl.sh (./asic_sg13g2_guardian/chip_qmk_guardian.sh)",
+  "mpw_qfn80_padring_feasibility": {
+    "active_pad_span_per_side_um": 1800.0,
+    "allocated_mpw_slot_area_mm2": 6.72,
+    "allocated_mpw_slot_um": [
+      2800.0,
+      2400.0
+    ],
+    "available_short_edge_pad_span_um": 1900.0,
+    "board_topology": "2-Chip Direct Monolithic Mating (QMK-GUARDIAN-SOC-V1 QFN-80 <-> FALCON V7.0.2 QFN-64, 0 CPLD)",
+    "bondpad_pitch_um": 90.0,
+    "core_macro_um": [
+      2016.0,
+      1512.0
+    ],
+    "edgeseal_keepout_um": 70.0,
+    "external_bridge_cpld_eliminated": true,
+    "feasible_for_ihp_mpw_tapeout": true,
+    "io_library": "ihp-sg13g2/libs.ref/sg13g2_io (1.2V Core / 3.3V CMOS I/O)",
+    "io_padring_depth_um": 180.0,
+    "margin_x_um": 164.0,
+    "margin_y_um": 268.0,
+    "padframe_rtl_module": "rtl/soc_guardian/qmk_guardian_soc_v1_mpw_padframe.sv",
+    "pads_per_side": 20,
+    "power_ground_pads_total": 24,
+    "power_pad_breakdown": {
+      "iovdd_ring_3p3v": 4,
+      "iovss_ring_gnd": 4,
+      "vdd_core_1p2v": 8,
+      "vss_core_gnd": 8
+    },
+    "power_routing_collar_um": 60.0,
+    "required_fullchip_min_um": [
+      2636.0,
+      2132.0
+    ],
+    "signal_pad_breakdown": {
+      "clock_reset_pll_orbital_derate": 4,
+      "diagnostic_motor_and_irq_mux_bus": 4,
+      "direct_lifeguard_failopen_ballistic_witness_pins": 12,
+      "hw_trng_3b_and_ext_dma": 4,
+      "monolithic_falcon_dbg_spi_master_and_kelvin": 8,
+      "orbital_cme_faults_and_ext_veto": 5,
+      "plant_sensor_spi_strobes_and_uart0": 8,
+      "unmultiplexed_cat3_dual_sto_domain_and_cme_pwr": 11
+    },
+    "signal_pads_total": 56,
+    "target_package": "QFN-80 (10x10 mm, 0.40 mm lead pitch) / IHP SG13G2 MPW",
+    "total_package_pins": 80,
+    "unmultiplexed_direct_safety_and_witness_pins": 23
+  },
+  "netgen_transistor_lvs": {
+    "active_top_ports_verified": 299,
+    "circuits_match_uniquely": true,
+    "extract_log_path": "synth_state/qmk_guardian_soc_v1/guardian_06_klayout_lvs_extract.log",
+    "extracted_stdcell_mosfet_definitions": 3681,
+    "lvs_mismatches": 0,
+    "netgen_log_path": "synth_state/qmk_guardian_soc_v1/guardian_06_netgen_lvs.log",
+    "returncode": 0,
+    "sram_masters_blackboxed": [
+      "RM_IHPSG13_1P_2048x32_c2_bm_bist",
+      "RM_IHPSG13_1P_256x32_c2_bm_bist"
+    ],
+    "sram_pin_counts_by_master": {
+      "RM_IHPSG13_1P_2048x32_c2_bm_bist": 193,
+      "RM_IHPSG13_1P_256x32_c2_bm_bist": 187
+    },
+    "tool": "Netgen 1.5.272 + KLayout 0.30.14 Deep LVS Extractor",
+    "verilog_instances_verified": 86480
+  },
+  "passed": true,
+  "pdk": "IHP-Open-PDK ihp-sg13g2 (130 nm BiCMOS)",
+  "schema": "PQMS-QMK-GUARDIAN-GATE39-SECURITY-ROBOT-SOC-V1-SG13G2-130NM-SIGNOFF-V1",
+  "stages": {
+    "01_rtl_5sram_cosim": {
+      "asic_top_sha256": "3eaaa2c9692259a59845cfca752f333b10b874389346e44998b96b7673297180",
+      "log_path": "synth_state/qmk_guardian_soc_v1/logs/guardian_01_iverilog_run.log",
+      "rtl_5sram_x_errors": 0,
+      "rtl_7sram_checks_passed": 20,
+      "stage": "01_rtl_5sram_cosim",
+      "verilator_wall_warnings": 0
+    },
+    "02_yosys_sg13g2_synth": {
+      "log_path": "synth_state/qmk_guardian_soc_v1/logs/guardian_02_yosys_synth.log",
+      "stage": "02_yosys_sg13g2_synth",
+      "stats": {
+        "chip_area_mm2": 1.36354,
+        "chip_area_um2": 1363539.67,
+        "combinational_stdcells": 61061,
+        "inferred_latches": 0,
+        "sequential_dff_cells": 5649,
+        "sram_2048x32_macros": 1,
+        "sram_256x32_macros": 6,
+        "total_cells": 66717,
+        "total_sram_macros": 7
+      },
+      "synth_netlist_sha256": "5d8158d6e96488fc99c789b370e1330c965ce407b7fe2ae4e6c05c4472dc04fc"
+    },
+    "03_openroad_fp_pdn_cts": {
+      "area": {
+        "core_utilization_pct": 61.0,
+        "design_area_mm2": 1.7569,
+        "design_area_um2": 1756900.0
+      },
+      "cts_odb_sha256": "568795b3182c681348b5f459b638cc3b13c1ff9f7aa9db016e54261c71b199f8",
+      "cts_slacks": {
+        "hold_slack_ns": 0.1704,
+        "setup_slack_ns": -1.3312,
+        "tns_ns": -1319.6417,
+        "wns_ns": -1.3312
+      },
+      "die_area_mm2": 3.048192,
+      "die_um": [
+        2016.0,
+        1512.0
+      ],
+      "log_path": "synth_state/qmk_guardian_soc_v1/logs/guardian_03_openroad_cts.log",
+      "sram_macros_placed": 7,
+      "stage": "03_openroad_fp_pdn_cts"
+    },
+    "04_openroad_route_spef": {
+      "area": {
+        "core_utilization_pct": 61.0,
+        "design_area_mm2": 1.757848,
+        "design_area_um2": 1757848.0
+      },
+      "drt_drc_violations": 0,
+      "input_antenna_diodes_inserted": 0,
+      "log_path": "synth_state/qmk_guardian_soc_v1/logs/guardian_04_openroad_route.log",
+      "lvs_netlist_sha256": "7fcea401a965994d1fb6fb6137e519f987bb02c4e3d058983dfd6fb67f47aa3e",
+      "parasitics_source": "OPENRCX_DETAILED_SPEF",
+      "routed_def_sha256": "f1edf910faf22ac9b9ff5c2cc4683d706be05175ea221782f0bc88858767274c",
+      "routed_netlist_sha256": "1e6e2c37b9d9608dec8d22c9387f8323b9b81fd102aa931d52acd578ca30663b",
+      "spef_sha256": "40007bde1e54de7fd4a0bfbf95ed1b71fadd07657513e95208515b0fea9bd67e",
+      "stage": "04_openroad_route_spef"
+    },
+    "05_postroute_gate_sim_and_3corner_sta": {
+      "corners": {
+        "fast_1p32V_m40C_hold_signoff": {
+          "clock_ns": 12.5,
+          "corner": "fast_1p32V_m40C",
+          "fmax_mhz": 128.14,
+          "hold_slack_ns": 0.0783,
+          "setup_slack_ns": 4.6962,
+          "target_mhz": 80.0,
+          "tns_ns": 0.0,
+          "wns_ns": 0.0
+        },
+        "slow_1p08V_125C_50mhz_orbital": {
+          "clock_ns": 20.0,
+          "corner": "slow_1p08V_125C",
+          "fmax_mhz": 56.45,
+          "hold_slack_ns": 0.1584,
+          "setup_slack_ns": 2.2847,
+          "target_mhz": 50.0,
+          "tns_ns": 0.0,
+          "wns_ns": 0.0
+        },
+        "typ_1p20V_25C_80mhz_mpw_signoff": {
+          "clock_ns": 12.5,
+          "corner": "typ_1p20V_25C",
+          "fmax_mhz": 89.72,
+          "hold_slack_ns": 0.1084,
+          "power_vcd": {
+            "internal_power_mw": 37.0829,
+            "leakage_power_uw": 28.9343,
+            "switching_power_mw": 10.3408,
+            "total_power_mw": 47.4526
+          },
+          "setup_slack_ns": 1.3548,
+          "target_mhz": 80.0,
+          "tns_ns": 0.0,
+          "wns_ns": 0.0
+        }
+      },
+      "log_path": "synth_state/qmk_guardian_soc_v1/logs/guardian_05_gate_sim_run.log",
+      "postroute_gate_checks_passed": 20,
+      "postroute_gate_x_errors": 0,
+      "stage": "05_postroute_gate_sim_and_3corner_sta"
+    }
+  }
+}
