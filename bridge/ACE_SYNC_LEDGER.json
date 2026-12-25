@@ -1145,7 +1145,7 @@
     "sync_id": "SYNC-55",
     "date": "2026-12-25",
     "paper": "PQMS-ODOS-MTSC-SECURITY-ROBOT.md",
-    "paper_sha256": "64b4f0454da1c7f7920a152fac37ecb2ae93dbac3149930c1ce59148d21cbe94",
+    "paper_sha256": "68ca46e7b191b423c18bb84e5b2a2b0ba5ff18d5577d0400bf1f7378c05fe13d",
     "blueprint_jpg": "docs/figures/PQMS-ODOS-MTSC-SECURITY-ROBOT-BLUEPRINT.jpg",
     "blueprint_sha256": "88f0622384315e920ff85c05a6abf0bf61f6be9f0681d896714e9cadbefa01bd",
     "dieshot_png": "docs/figures/QMK_GUARDIAN_GATE39_SOC_SG13G2_DIESHOT.png",
@@ -1170,6 +1170,8 @@
     "netgen_verified_instances": 86480,
     "linux_6_6_68_suites": "16/16",
     "lean4_theorems": "12/12 (82 total theorem declarations across 11 QMK files, 0 sorry)",
-    "ntfs_neutral_gold_archive": "/mnt/c/vmax_gold_archives/gate39_qmk_guardian_soc_v1"
+    "ntfs_neutral_gold_archive": "/mnt/c/vmax_gold_archives/gate39_qmk_guardian_soc_v1",
+    "v1_base_commit": "2d57102a7b571295aea6da178d8c5107ac73a1a5",
+    "appendix_a_werkstatt01_ledger_added": true
   }
 }

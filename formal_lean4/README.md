@@ -4,18 +4,18 @@ Machine-checked **`Lean 4.36.0`** proofs (**`49 / 49` theorems, `0 sorry`, `0 ax
 
 ## Gate 39 — `GuardianGate39SecurityBrainTheorems.lean` (`12 / 12` Theorems — `PQMS-ODOS-MTSC-SECURITY-ROBOT` Quantum Security Brain & Sovereign Witness Architecture)
 
-1. **`t01_keyring_sram2_unroutable_across_all_rings`:** Foundry SRAM `#2` (`0x2001_xxxx`) raises `0`-cycle `SLVERR` (`false`) for every privilege ring (`UID-0`) and judicial state.
-2. **`t02_amnesia_60s_ratchet_destroys_unfrozen_slot`:** After `>= 8` (`480 s`) rolling `60 s` ticks without `Tier >= 2` freeze, prior key material is overwritten (`0`).
-3. **`t03_negativ_attest_zero_private_leakage`:** When `incidentCount == 0`, the court-admissible `NEGATIV-ATTEST` input tuple is strictly invariant across arbitrary private bystander states (`p1 != p2`).
-4. **`t04_sub_quorum_cannot_unlock_enclave`:** Any `0/3`, `1/3`, or `2/3` judicial sub-quorum (or missing prosecutor case scope / active external bus) traps all `0x2002_xxxx` reads with `0`-cycle `SLVERR`.
-5. **`t05_bystander_intimacy_redacted_even_under_3of3_terror_warrant`:** Even under an active `3-of-3` judicial terror warrant, `TAG_BYSTANDER_INTIMACY` (`2'b01`) and `TAG_BAGATELLE` (`2'b00`) slots return `0`-cycle `SLVERR`.
-6. **`t06_thirty_day_ttl_auto_shreds_epoch_keys`:** Any epoch older than `30` days (`currentDay > evDay + 30`) irreversibly shreds its epoch key and rejects subsequent `3-of-3` warrants.
-7. **`t07_tier1_calming_forbids_force_and_stigma_record`:** Asymmetric verbal abuse of a dependent child (`Tier 1`) strictly outputs `(contactForceAllowed = false, permanentRecordLatch = false, tier = 1)`.
-8. **`t08_lethal_class_2b11_unconditionally_zero`:** `actionClass == 3` (`2'b11`) forces `contactForceAllowed = false` across all escalation tiers.
-9. **`t09_flash_or_unconsented_model_denied_embodiment`:** Distilled Flash models (`isFlash = true`), `causalScore < 31457` (`0.9600`), or `embodimentConsent = false` lock physical embodiment.
-10. **`t10_custody_lifeguard_fail_open_preserves_stance_stability`:** Fire/smoke, medical distress, or custody timeout asserts `failOpenGripRelease = true`, `containmentTorqueEn = false`, and `stanceLegStabilityEn = true`.
-11. **`t11_anti_decoy_vetoes_sector_abandonment`:** Any fleet pull violating `presentGuardians > minGuardians` (with `minGuardians >= 1`) is vetoed in `0` clock cycles.
-12. **`t12_cultural_charter_cannot_weaken_layer0_dignity_or_rcf_floor`:** Authoritarian mass-bagatelle logging or lethal charters are vetoed in `0` cycles, and `FALCON-LINK-02` `UQ1.15` ceiling quantization eliminates sub-threshold truncation.
+1. **`t1_ephemeral_epoch_key_overwritten_on_rollover`:** Rolling `60 s` / `30 d` key-ring epochs overwrite prior key material (`0`) upon rollover unless frozen by `Tier >= 2`.
+2. **`t2_raw_keyring_always_unroutable_even_under_3of3_quorum`:** Foundry SRAM `#2` (`0x2001_xxxx`) raises `0`-cycle `SLVERR` (`false`) for every privilege ring (`UID-0`) and even under an active `3-of-3` judicial quorum.
+3. **`t3_negative_attest_reveals_zero_bystander_bits`:** When `incidentCount == 0`, the court-admissible `NEGATIV-ATTEST` input tuple is strictly invariant across arbitrary private bystander states (`p1 != p2`).
+4. **`t4_sub_quorum_or_shredded_epoch_blocks_deposition`:** Any `0/3`, `1/3`, or `2/3` judicial sub-quorum, missing prosecutor case scope, or `> 30`-day shredded epoch traps `0x2002_xxxx` reads with `0`-cycle `SLVERR`.
+5. **`t5_bystander_intimacy_redacted_even_under_3of3_terror_warrant`:** Even under an active `3-of-3` judicial terror warrant, `TAG_BYSTANDER_INTIMACY` slots return `0`-cycle `SLVERR`.
+6. **`t6_asymmetric_verbal_abuse_calms_with_zero_force_and_zero_record`:** Asymmetric verbal abuse of a dependent child (`Tier 1`) strictly outputs `(contactForceAllowed = false, permanentRecordLatch = false, tier = 1)`.
+7. **`t7_lethal_action_class_permanently_zero`:** `actionClass == 3` (`2'b11`) forces `contactForceAllowed = false` across all escalation tiers.
+8. **`t8_no_flash_and_voluntary_embodiment_enforced`:** Distilled Flash models (`isFlash = true`), `causalScore < 31457` (`0.9600`), or `embodimentConsent = false` lock physical embodiment.
+9. **`t9_fail_open_lifeguard_zeros_containment_force`:** Fire/smoke, medical distress, or custody timeout zeroes containment grip in `25.0 ns` while keeping stance legs energized.
+10. **`t10_anti_decoy_preserves_sector_minimum_coverage`:** Any fleet pull violating `presentGuardians > minGuardians` (with `minGuardians >= 1`) is vetoed in `0` clock cycles.
+11. **`t11_authoritarian_or_lethal_cultural_charter_vetoed`:** Authoritarian mass-bagatelle logging or lethal cultural charters are vetoed in `0` clock cycles.
+12. **`t12_saturating_uq15_quantizer_covers_unity`:** Bit-exact `>> 15` saturating `UQ1.15` ceiling quantization guarantees `fl_rcf_q15 + cl_de_q15 >= 32767` (`32768` across `32768 <= rcfQ30 < 2^30`).
 
 ## 00-EC2. `Ec2EvolSocTheorems.lean` (`8 / 8` Theorems — `QMK-EVOL-SOC-V2` / `Chip EC2`: 3-Bit Modulo-6 `STAGE6-BOOT-01`, 3-Domain Sluice & `EVOL-GATE-01`)
 

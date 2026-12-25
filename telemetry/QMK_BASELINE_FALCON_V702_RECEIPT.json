@@ -3,7 +3,7 @@
   "antipodal_voxel_count": 1024,
   "bridge_ledger_audit": {
     "falcon_v702_ledger_match": true,
-    "ledger_sha256": "9b41298674841b20c0b5a235afacd3a1ceb4ed6585b346c6a263916e2ba514ed"
+    "ledger_sha256": "bd3b33f3bbf15d411153f351f2487b7d54b182c67badff5c84adf224241b18ca"
   },
   "colocated_main_stack_audit": {
     "all_matched": true,

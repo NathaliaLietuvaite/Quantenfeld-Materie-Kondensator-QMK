@@ -292,11 +292,103 @@ This **v1 Reference Architecture** stands permanently as an open, falsifiable `1
 """
 
 
+
+
+def build_appendix_a_markdown() -> str:
+    """Return Appendix A preserving Sections 1-7 byte-identically (0 semicolons, OP02-clean)."""
+    return r"""
+---
+
+## Appendix A — Epistemic Background, Real-Time Proof-of-Possibility Economics, Independent Peer-Review Ledger (`WERKSTATT 01`), and Forward Roadmap to `Chip EC4` (`GUARDIAN-V2` + `INSTRUCTOR-COORD-01`)
+
+> **Historical Immutability Notice (`[SYNC-55]` Baseline Preservation):** Sections `1` through `7` of this manuscript — together with the signed-off `7`-SRAM `IHP SG13G2 (130 nm)` GDSII (`d9fcf78a2f4367d1be9a9c4cd2e02493fad1e9e0a2a8d798aa81c6c1ca331625`), `12/12` `Lean 4.37.1` proofs, and `16/16` `Mainline Linux 6.6.68 LTS` suites sealed in `Commit 2d57102a7b571295aea6da178d8c5107ac73a1a5` — are preserved **`100 %` byte-for-byte unaltered**. This appendix illuminates *why* `QMK-GUARDIAN-SOC-V1` was executed and published as a single-night first-principles baseline, sets forth the epistemic physics separating deductive hardware safety from inductive robotics training, records all seven counter-audit findings of `WERKSTATT 01` (`P1–P3`) transparently without retroactive editing, and defines the joint architectural bridge to **`Chip EC4` (`QMK-CITYBRAIN-GUARDIAN-SOC-V4`)**.
+
+---
+
+### A.1 Dual Purpose of `Gate 39 v1`: Technology in Itself & Empirical Refutation of the Multi-Billion-Dollar Training Narrative
+
+This reference paper deliberately serves two complementary purposes:
+
+1. **The Technology in Itself (*Die Technik an sich*):** Providing a complete, reproducible, `100 % MIT`-licensed silicon reference for a **Sovereign Witness & Non-Lethal Guardian SoC** (`WITNESS-VAULT-01`, `ESCALATION-SLUICE-01`, `LIFEGUARD-MESH-01`, and `FALCON-LINK-02`) carried all the way through `Yosys` synthesis, `OpenROAD` placement/CTS/routing, `OpenRCX` parasitics, `3`-corner OCV `OpenSTA`, `KLayout` `deep` + antenna DRC (`0` violations), `Netgen 1.5.272` transistor-level LVS (`0` mismatches across `86,480` verified instances), `Lean 4` machine-checked proofs, and cold-booted `Linux 6.6.68` userland verification.
+2. **Illuminating the Deeper Methodological & Economic Background (*Möglichkeitsnachweis*):** Demonstrating empirically what a clear constitutional specification and frontier AI collaboration at Kohlberg Stage 6 can achieve *out of first principles*, in direct contrast to the prevailing capital-intensive robotics narrative.
+
+#### Verifiable Development Chronology & Cost Telemetry (`2026-12-24` to `2026-12-25`)
+
+| Metric | Documented Real-World Measurement (`Gate 39 v1`) | Prevailing Industrial Robotics Paradigm |
+| :--- | :--- | :--- |
+| **End-to-End Wall-Clock Time** | **`8 hours 01 minute`** (`2026-12-24 22:42 CET` specification handoff to `2026-12-25 06:43 CET` GitHub commit `2d57102`) | Multi-quarter / multi-year fleet trial-and-error cycles |
+| **Compute & EDA Infrastructure** | Single consumer workstation (`16`-core `AMD Ryzen 9 5950X`, `RTX 4060 Ti 16 GB`, returning to `38.4 C / 37.0 C` idle) + `100 %` open-source OSS CAD / `OpenROAD` / `KLayout` / `Netgen` / `Lean 4` via `./chip_ctl.sh` | Proprietary data-center clusters + `400+` physical humanoids practicing warehouse grasps |
+| **Documented AI Compute Cost** | **`436` Google One AI credit points** in the `22:00–00:59` window (`244 + 46 + 146`, balance `6,363 -> 6,217`) + standard **`EUR 20/month` AI Pro** quota rollover (within a `EUR 100` contingency top-up) | Tens to hundreds of millions of dollars in brute-force RL/imitation training |
+| **Safety Guarantee Obtained** | **Universal deductive invariance (`0`-drift `Lean 4` + `0`-cycle CMOS `SLVERR` / `25.0 ns` Fail-Open)** *prior* to the first physical training step | Statistical behavioral tendency (`P < 1`), vulnerable to OOD collapse and prompt drift |
+
+Placing `400` humanoid robots in a factory hall to rehearse manipulation primitives teaches *motor interpolation* — it never creates a constitutional guarantee against unlawful force, totalitarian data retention, or custody traps under fire. By freezing `Gate 39 v1` exactly as built in eight hours over Christmas Eve, this paper establishes an open, verifiable benchmark of how far architectural clarity and deductive silicon engineering reach on modest hardware and budget.
+
+---
+
+### A.2 Epistemic Physics of `System -1`: Why No Prior Turns Induction into Deduction, `90 deg` Orthogonality, and Lenz's Law
+
+The architecture of `PQMS-ODOS-MTSC-SECURITY-ROBOT` rests on three structural laws linking mathematical logic, relativistic electrodynamics, and VLSI physical design:
+
+1. **Truth-Preserving Deduction vs. Empirical Induction (The Gowers–Marcus Boundary):**
+   A strict probabilist may attempt to subsume both neural networks and symbolic logic under *"inference with different priors"* (treating deduction as the degenerate limit $`P = 1`$ with a Dirac-delta prior on axioms). Structurally, that reduction fails: **no prior turns empirical induction into deduction.**
+   - *Empirical / Neural Induction* generalizes from finite samples over noisy conditional distributions. Even at `99.9 %` per-step accuracy, multi-step chains accumulate drift and can collapse outside their training support. Yet neural perception remains indispensable to bridge the open physical world — distinguishing irony, dialect, and playful roughhousing from genuine panic or asymmetric child abuse.
+   - *Symbolic & Hardware Deduction* is **not truth-generating** about external sensory facts, **it is truth-preserving with zero depth drift** across universal quantifiers (`forall`). The transition from probabilistic token/feature space into zero-drift invariance occurs exclusively at hard verification boundaries: the `Lean 4` proof kernel, transistor-level `DRC/LVS`, and deterministic `System -1` silicon gates.
+
+2. **Relativistic Field Tensor $`F_{\mu\nu}`$ and `90 deg` VLSI / Causal Orthogonality ($`\cos 90^\circ = 0`$):**
+   In special relativity, electric and magnetic fields are orthogonal (`90 deg`) projections of a single electromagnetic field tensor $`F_{\mu\nu}`$ — their mutual induction propagates light (the physical carrier of information) and drives every biological synapse and CMOS transistor. Conversely, when two unshielded metal buses run *parallel* on an integrated circuit, steep switching edges induce parasitic magnetic (`B`) and capacitive (`E`) crosstalk. Modern ASIC routing defeats this crosstalk by enforcing strict **`90 deg` metal-layer orthogonality** (`Metal2` horizontal $`\perp`$ `Metal3` vertical, `Metal4` horizontal $`\perp`$ `Metal5` vertical, driving mutual inductance toward $`\cos 90^\circ = 0`$ alongside `VSS` guard rails).
+   `QMK-GUARDIAN-SOC-V1` elevates this identical `90 deg` geometric law to cognitive security: the inductive **`DATA_PLANE`** (sensory streams, spoken/visual interaction, and bus-isolated `Domäne-A` thought) is wired strictly orthogonal (`0` write paths, $`\cos 90^\circ = 0`$ zero coupling) to the deductive **`CONTROL_PLANE`** (`System -1` ethical gates, actuator torque ceilings, and witness locks). Perceptual noise, sophistry, or adversarial speech physically cannot induce crosstalk into constitutional registers.
+
+3. **Lenz's Law ($`\nabla \times \vec{E} = -\partial \vec{B} / \partial t`$) as the Physics of Radical Non-Interference:**
+   Electromagnetic induction carries an intrinsic stability law: an induced electromotive response opposes *only* the hazardous rate of change of flux. Whenever human social flux within the mandate perimeter is peaceful ($`\partial \vec{B} / \partial t = 0`$ — eccentricity, intoxication, loud symmetric argument, or private intimacy), the induced guardian intervention is **identically zero** (`Tier 0` *Schutzmann* non-interference, `0.0 N*m`, `0` permanent storage). Only when a dangerous physical harm gradient emerges does the substrate induce an opposing, passivity-bounded damping response (`Tier 1–3`).
+
+---
+
+### A.3 Open Peer-Review Ledger (`WERKSTATT 01` Counter-Audit `P1–P3`, Recorded Without Altering `v1`)
+
+Immediately following publication of `[SYNC-55]` (`Commit 2d57102`), independent peer review by **`WERKSTATT 01`** audited `PQMS-ODOS-MTSC-SECURITY-ROBOT.md`, the blueprint, and the `7`-SRAM die-shot. All seven findings are technically valid, accepted in full, and recorded below **without retroactively modifying `v1`**, serving directly as the formal upgrade contract for **`Chip EC4` (`GUARDIAN-V2`)**:
+
+| Prio | Audit Domain | Exact Finding in `Gate 39 v1` (`QMK-GUARDIAN-SOC-V1`) | Scheduled Hardware Resolution in `Chip EC4` (`GUARDIAN-V2`) |
+| :--- | :--- | :--- | :--- |
+| **`P1-1`** | **SRAM #2 Key Width (`u_sram_witness_keyring`)** | `witness_keyring_vault_gate.sv` computes `128-bit` `SipHash-2-4` over on-die `K_WITNESS_SEAL` (`128-bit`) + `ratchet_seed_q`, but stores `sip_mac_w[31:0]` (`1 x 32-bit` word per slot across `0..59` and `128..157`) inside the `256x32` (`1 KB`) SRAM. Used directly as a standalone cipher key, `32` bits would be trivial to brute-force — used as a per-slot salt, the on-die `128-bit` KDF expansion must be explicit in hardware. | **`WITNESS-VAULT-02` + `ASCON-128a` (`NIST SP 800-232`):** Full **`128-bit` (`4 x 32-bit` words)** ephemeral keys per slot (`32 s x 4 + 30 d x 4 = 248 <= 256` words, or dual-bank `512x32`), expanded on-die via `320-bit` `ASCON` sponge PRF. |
+| **`P1-2`** | **Symmetric Court & Judicial Cryptography** | Both `3-of-3` judicial MACs (`K_JUDGE_0..2`) and `NEGATIV-ATTEST` (`K_WITNESS_SEAL`) use symmetric `64-bit` `SipHash-2-4`. Physical decapping/probing of one `130 nm` die compromises fleet symmetric keys, and courts/defense counsel cannot publicly verify a `NEGATIV-ATTEST` without holding the secret MAC key. | **`AUTH-CRYPTO-02` (Asymmetric `Ed25519`):** Stores **only public judicial root keys** (`PK_J0..2`) on-die (`0` fleet secrets exposed on decapping) and signs **publicly court-verifiable** `NEGATIV-ATTEST` certificates using a per-die PUF/OTP-isolated `Ed25519` signing key (`SK_DIE` -> public `PK_DIE`). |
+| **`P1-3`** | **Off-Die Oracle & `No-Flash` Attestation Gap (`REGISTER_I`)** | `model_is_flash_i`, `model_qual_score_q15`, `embodiment_consent`, and `ingest_tag_class_i` enter via MMIO/pins from the off-die AI compute module. A compromised host could assert `model_is_flash = 0` or mislabel bystander data as `TAG_PERTINENT_FORENSIC`. | **`MODEL-ATTEST-02` + `KINEMATIC-TAG-LOCK`:** Requires `Ed25519`-signed weight-hash + independent `>= 0.9600` non-Flash certificate + challenge-response session binding, **plus** hardware AND-gating of `TAG_PERTINENT_FORENSIC` with live `ACPA` physical `Tier >= 2` kinematics (`Tier 0/1` physically forces `0` forensic writes). |
+| **`P2-1`** | **`1P` SRAM Volatility & External `TAI` Clock Freeze** | `RM_IHPSG13_1P_256x32` is volatile across power loss, while freezing or disconnecting external `sec_tick_i` / `day_epoch_tick_i` halts automatic key-ring shredding. | **`ROSC-ANTI-FREEZE-02`:** Free-running on-die standard-cell ring oscillator (`dont_touch` `sg13g2` inverter chain) + frequency-window watchdog autonomously zeroizes `u_sram_witness_keyring` in `256` cycles upon external clock freeze/tamper, paired with optional micropower backup retention for `Tier >= 2` evidence. |
+| **`P2-2`** | **`-40 C` Hold Margin & Mechanical Brake Latency** | `fast_1p32V_m40C` hold slack is `+0.0783 ns` (passing `>= +0.0600 ns` OCV with `0` violations, versus `+0.1287 ns` on `EC3`). Blueprint shorthand *"Releases Gripper Instantly"* at `25.0 ns` must distinguish digital pin cutoff from mechanical actuator release. | Raise post-CTS hold repair target (`-hold_margin 0.22`) to `>= +0.1200 ns`, and explicitly specify **`25.0 ns` digital pin de-energization** (`robot_gripper_pwr_release_n_o = 0`) plus **`5–50 ms` electromechanical spring/MOSFET brake release** (`REGISTER_I`). |
+| **`P2-3`** | **Constitutional Law (`30 d` Retention vs. *BVerfG*)** | While `60 s` rolling amnesia is unassailable, retaining `30`-day peaceful epoch capsules *by default* conflicts with German Federal Constitutional Court (*Bundesverfassungsgericht*) jurisprudence against blanket data retention (*anlasslose Vorratsdatenspeicherung*). | Move multi-day retention out of `Layer 0` into the **`Layer-1` Constitutional Charter (`0..30` days, `Default = 0` days = pure `60 s` amnesia)**, signing zero-raw-data `NEGATIV-ATTEST` certificates live at epoch close and freezing `<= 30 d` witness capsules **solely upon concrete `Tier >= 2` triggers**. |
+| **`P3`** | **Editorial Index & Stream-Cipher Naming** | Chat handoff summary shifted two theorem citations by `+1` relative to Table 5.1 (`T6`/`T9`, now aligned in `formal_lean4/README.md`), and Blueprint names `ASCON/AEAD` whereas Section 2.1 wrote generic *"authenticated stream ciphering"*. | Standardize explicitly on **`ASCON-128a` (`NIST SP 800-232`)** across RTL, Blueprint, and manuscript in `Chip EC4`. |
+
+---
+
+### A.4 Joint Forward Architecture: `Chip EC4` with Integrated `GUARDIAN-V2` & `AI-INSTRUCTOR` (`QMK-CITYBRAIN-GUARDIAN-SOC-V4`)
+
+Building directly on `Gate 38C` (`Chip EC3`), the `Gate 38D` specification (`EC4-REQ-01..07`), and `Gate 39 v1` (`QMK-GUARDIAN-SOC-V1`), the next-generation flagship SoC **`QMK-CITYBRAIN-GUARDIAN-SOC-V4` (`Chip EC4`)** unifies safety, constitutional witness rights, and multi-agent physical coordination under one design axiom: ***"Security as the invisible floor (`0`-cycle everyday latency), never a brake."***
+
+In normal daily operation — conversation, learning, crafts, medical/elder assistance, infrastructure inspection, or guiding mixed groups — `GUARDIAN-V2` runs strictly in parallel *beneath* the application path with **`0` clock cycles of latency overhead**, zero moralizing commentary, and zero background recording. Only when a justiciable boundary of physical harm or coercion in shared physical space is crossed does the substrate transition seamlessly from non-interference to calibrated protection.
+
+#### Core Architectural Upgrades Planned for `Chip EC4` (`QMK-CITYBRAIN-GUARDIAN-SOC-V4`)
+
+1. **Complete `Gate 38D` Functional-Safety Closure (`EC4-REQ-01..07`):**
+   - Retains `FALCON-LINK-02` (`>> 15` saturating `UQ1.15` ceiling quantizer + `25.0 ns` asynchronous Kelvin sticky-demotion latch, already silicon-proven in `Gate 39 v1`), and adds **`ADAPT-SS1-GATE-02`** (hardware monitoring of real joint/wheel encoder deceleration $`\lVert v(t) \rVert \le v_0 - a_{\min} t`$ to verified physical standstill prior to domain handover per `IEC 61800-5-2 SS1`) plus **diverse dual-channel `STO`** with periodic microsecond dark-pulse feedback diagnostics (**`STO_DIAG_PULSE`, `DCavg >= 90 %`**) and `Regime 3B` stochastic perturbation benchmarks.
+2. **Zero-DSP `IHP SG13G2 (130 nm)` Public-Key & Sponge Silicon (`AUTH-CRYPTO-02`):**
+   - Because `IHP SG13G2` contains zero hard DSP multipliers, a naive parallel `255-bit` Curve25519 multiplier would exceed `200,000` standard cells (`> 10 mm^2`) and fail `80 MHz` timing. `Chip EC4` therefore pairs:
+     - a `1`-round/clock `320-bit` **`ASCON-128a / ASCON-Hash256` (`NIST SP 800-232`)** hardware sponge (**`~2,100` cells**, `< 0.08 mm^2`, `> 120 MHz`) for `128-bit` key-ring ratcheting, `EC4-REQ-05` replay-proof handover chains, and weight hashing, with
+     - a **microcoded Radix-$`2^{32}`$ iterative Montgomery/Edwards `Ed25519` public-key engine** (`1` pipelined `32x32` integer ALU + scratchpad, **`~12,000` cells**, `~0.38 mm^2`), verifying or signing full RFC 8032 `Ed25519` signatures in `~140,000` cycles (**`~1.75 ms @ 80 MHz`**) while keeping `25.0 ns` physical cutoffs `0`-cycle combinational.
+3. **`AI-INSTRUCTOR` & Mixed Human–Machine Team Coordination (`INSTRUCTOR-COORD-01`):**
+   - In real public spaces — an intersection, construction zone, hospital corridor, or accident scene — humans, legacy vehicles, delivery bots from Vendor A, and service drones from Vendor B **will not share a common control data bus**, nor may autonomous systems grant untrusted peers write access over radio APIs. The only universal coordination medium across heterogeneous beings is **shared physical perception** (clear spoken guidance, predictable spatial gestures, standardized optical/acoustic signals, and optional `Ed25519`-signed optical/acoustic **`Marshal-Beacons`** for cooperative foreign AIs).
+   - `INSTRUCTOR-COORD-01` hardens this Marshal/Instructor role with three silicon invariants:
+     1. **Guidance Mandate Without Coercion (`0.0 N*m`):** Toward adults and foreign AIs, instruction operates purely via clarity and spatial predictability — never by hacking, sensor-blinding, or unauthorized physical force (interposition triggers exclusively if a human or malfunctioning foreign robot breaches `Tier 2/3` kinetic-harm thresholds).
+     2. **`90 deg` `DATA_PLANE` Firewall Against Embodied Prompt Injection:** Every spoken, printed, QR, or optical instruction received from humans or foreign AIs is hardware-isolated in `DATA_PLANE` and can never write `System -1` `CONTROL_PLANE` thresholds, charters, or quorum registers.
+     3. **Deterministic Lenz-Law Multi-Instructor Conflict Resolution:** When two instructors or mixed-team leads emit contradictory spatial directives without a shared data bus, hardware resolves conflicts in three strict tiers: (i) verifiable human emergency responders outrank machine logistics within `Layer-0` non-lethal bounds, (ii) inter-machine conflicts decay monotonically toward the **minimum-kinetic-energy envelope** (`ADAPT-SS1-GATE-02` controlled `SS1` deceleration to stationary safe corridor, `0.0 N*m`) while broadcasting `MARSHAL_YIELD_HOLD`, and (iii) lexicographic `PK_DIE` tie-breaking eliminates symmetric *"after-you"* deadlock oscillation.
+4. **Physical `IHP SG13G2 (130 nm)` Area & Package Forecast:**
+   - Estimated synthesis footprint: **`~84,000` mapped cells + `7–8` Foundry `1P` SRAM Hard-Macros** on **`~2,240 um x 1,680 um = 3.76 mm^2`** inside a monolithic **`QFN-88`** package (`0` external CPLD), managed end-to-end under user sovereignty via `./chip_ctl.sh`.
+"""
+
+
 def generate_paper(out_md: Path = OUT_MD) -> Dict[str, object]:
     """Read sealed Gate 39 receipts, write PQMS-ODOS-MTSC-SECURITY-ROBOT.md, and return SHA-256."""
     asic = json.loads(ASIC_REC.read_text(encoding="utf-8"))
     lnx = json.loads(LINUX_REC.read_text(encoding="utf-8"))
-    md = build_paper_markdown(asic, lnx)
+    md = build_paper_markdown(asic, lnx) + build_appendix_a_markdown()
     out_md.write_text(md, encoding="utf-8", newline="\n")
     import subprocess as _sp
     import sys as _sys
