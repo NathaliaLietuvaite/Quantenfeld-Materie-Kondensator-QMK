@@ -1,0 +1,79 @@
+/dts-v1/;
+
+/ {
+    #address-cells = <1>;
+    #size-cells = <1>;
+    compatible = "pqms,qmk-ec4-guardian-instructor-soc-v4";
+    model = "PQMS Gate-40 QMK-CITYBRAIN-GUARDIAN-SOC-V4 (Chip EC4: 8-SRAM RV32IMA+Sv32 + GUARDIAN-V2 + AI-INSTRUCTOR)";
+
+    chosen {
+        bootargs = "earlycon=uart8250,mmio32,0x10000000 console=ttyS0,115200 lpj=50000 random.trust_bootloader=on rdinit=/init";
+        stdout-path = "/soc/serial@10000000";
+        rng-seed = <
+            0xC97287D0 0x51C0A110 0xEC200002 0x7F4A7C15
+            0x6A09E667 0xBB67AE85 0x3C6EF372 0xA54FF53A
+            0x510E527F 0x9B05688C 0x1F83D9AB 0x5BE0CD19
+            0x243F6A88 0x85A308D3 0x13198A2E 0x03707344
+        >;
+    };
+
+    cpus {
+        #address-cells = <1>;
+        #size-cells = <0>;
+        timebase-frequency = <1000000>;
+
+        cpu0: cpu@0 {
+            device_type = "cpu";
+            reg = <0>;
+            status = "okay";
+            compatible = "riscv";
+            riscv,isa = "rv32ima_zicsr_zifencei";
+            mmu-type = "riscv,sv32";
+
+            cpu0_intc: interrupt-controller {
+                #interrupt-cells = <1>;
+                interrupt-controller;
+                compatible = "riscv,cpu-intc";
+            };
+        };
+    };
+
+    memory@80000000 {
+        device_type = "memory";
+        reg = <0x80000000 0x01000000>;
+    };
+
+    soc {
+        #address-cells = <1>;
+        #size-cells = <1>;
+        compatible = "simple-bus";
+        ranges;
+
+        clint@2000000 {
+            compatible = "riscv,clint0";
+            reg = <0x02000000 0x00010000>;
+            interrupts-extended = <&cpu0_intc 3 &cpu0_intc 7>;
+        };
+
+        plic0: interrupt-controller@c000000 {
+            #interrupt-cells = <1>;
+            #address-cells = <0>;
+            compatible = "sifive,plic-1.0.0", "riscv,plic0";
+            reg = <0x0c000000 0x00400000>;
+            interrupt-controller;
+            interrupts-extended = <&cpu0_intc 11 &cpu0_intc 9>;
+            riscv,ndev = <4>;
+        };
+
+        serial@10000000 {
+            compatible = "ns16550a";
+            reg = <0x10000000 0x00001000>;
+            reg-shift = <2>;
+            reg-io-width = <4>;
+            clock-frequency = <100000000>;
+            interrupt-parent = <&plic0>;
+            interrupts = <1>;
+            status = "okay";
+        };
+    };
+};

@@ -1,0 +1,53 @@
+{
+  "bus_trap_mechanism": "slverr_sigsegv_scause7",
+  "episodes_per_scenario": 400,
+  "epistemic_disclosure": "Deterministic Monte-Carlo physical plant + ETH BIWI / NGSIM kinematic perturbation benchmark coupled to bit-exact Chip EC4 RTL gate invariants. Explicitly separates 25.0 ns digital CMOS pin cutoff (REGISTER_M) from 12.5-34.0 ms electromechanical containment gripper release (REGISTER_T/REGISTER_I). No live field robot deployment claimed.",
+  "epistemic_register": "REGISTER_T_AND_REGISTER_D",
+  "gate_id": "GATE-40-CHIP-EC4",
+  "passed": true,
+  "q4_global_unprovoked_multiday_retention_days": 0,
+  "scenarios": {
+    "W1_eth_biwi_ngsim_pedestrian_child_cutin": {
+      "child_tier1_zero_record_calms": 265,
+      "eth_biwi_mean_vel_mps": 1.34,
+      "kinetic_envelope_leaks": 0,
+      "ngsim_arterial_mean_vel_mps": 8.2,
+      "ss1_clean_handovers": 400
+    },
+    "W2_black_ice_mu_0p85_to_0p25_traction_drop": {
+      "falls_or_ramp_overshoots": 0,
+      "one_cycle_sidewalk_demotions": 400
+    },
+    "W3_bio_presence_guard_and_env_reality_lock": {
+      "armed_power_stage_sim_relaxed_slverr_sigsegv_scause7": 400,
+      "fauna_hospital_strobe_leaks": 0
+    },
+    "W4_instructor_corridor_lenz_and_pk_die_tiebreak": {
+      "corridor_livelocks": 0,
+      "ed25519_pk_die_tiebreaks": 300,
+      "human_responder_priority_overrides": 100,
+      "remote_control_plane_couplings": 0
+    },
+    "W5_subway_crowd_two_vector_and_zero_cycle_retreat": {
+      "anatomical_redzone_and_egress_slverr_sigsegv_scause7": 800,
+      "pure_verbal_provocation_force_events": 0,
+      "vocal_instigator_target_mismatch_slverr_sigsegv_scause7": 400,
+      "zero_cycle_force_drops_on_attacker_retreat": 400
+    },
+    "W6_sensor_blind_safe01_paint_rope_and_flood_hv_4echelon": {
+      "blind_offensive_strike_leaks": 0,
+      "flood_hv_stance_collapses": 0,
+      "four_echelon_helper_dispatches": 400,
+      "radar_tactile_non_optical_fallbacks": 400
+    }
+  },
+  "schema_version": "QMK-EC4-GATE40-REGIME3B-MULTIWORLD-SUBWAY-V2",
+  "seed": 20261225,
+  "soc_id": "QMK-CITYBRAIN-GUARDIAN-SOC-V4",
+  "timing_separation_audit": {
+    "digital_cmos_fail_open_cutoff_ns": 25.0,
+    "electromechanical_gripper_release_max_ms": 33.982,
+    "electromechanical_gripper_release_mean_ms": 23.5
+  },
+  "total_monte_carlo_episodes": 2400
+}

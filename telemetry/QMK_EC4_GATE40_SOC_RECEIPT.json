@@ -1,0 +1,232 @@
+{
+  "absorbed_specification": "GATE-38D-PLUS-GUARDIAN-V2-PLUS-AI-INSTRUCTOR-PLUS-CROWD-RESILIENCE",
+  "bus_trap_mechanism": "slverr_sigsegv_scause7",
+  "chip_id": "QMK-CITYBRAIN-GUARDIAN-SOC-V4 (Gate 40 \u2014 Chip EC4, PQMS-ODOS-MTSC-SECURITY-ROBOT-V2)",
+  "date": "2026-12-25",
+  "epistemic_register": "REGISTER_M",
+  "fabrication_disclosure": "REGISTER_M / REGISTER_I: Core-Macro Post-Layout Signoff / Virtual Fabrication on Official IHP-Open-PDK ihp-sg13g2 (130 nm BiCMOS, 8 Foundry 1P SRAM Hard-Macros = 15 KB) + Netgen 1.5.272 LVS (0 mismatches) + QFN-88 (64 signal + 24 power/GND) MPW Padring/Sealring Feasibility Budget. Digital Signoff-Verified IHP SG13G2 SoC Candidate Prior to Physical MPW Foundry Wafer. Production MPW silicon provisions SK_DIE via unroutable foundry OTP/SRAM-PUF and separates 25.0 ns CMOS pin cutoff from 5-50 ms electromechanical brake release.",
+  "gate_id": "GATE-40-CHIP-EC4",
+  "gdsii_streamout": {
+    "bbox_um": [
+      0.0,
+      0.0,
+      2772.0,
+      2041.2
+    ],
+    "cell_count_in_gds": 371,
+    "gds_path": "synth_state/qmk_ec4_soc_v4/build/qmk_ec4_soc_v4_sg13g2_asic.gds",
+    "gds_sha256": "804cfb158d7bc21a8eac14819645630619dc4d41e4f4a446af60abc0e4f21f2c",
+    "gds_size_bytes": 258459990,
+    "gds_size_mb": 258.46,
+    "macro_resolution_mode": 0,
+    "minarea_patch_stats": {
+      "Metal2": {
+        "patched": 121141,
+        "small": 121151,
+        "unpatched": 10
+      },
+      "Metal3": {
+        "patched": 35624,
+        "small": 35640,
+        "unpatched": 16
+      },
+      "Metal4": {
+        "patched": 10409,
+        "small": 10409,
+        "unpatched": 0
+      },
+      "Metal5": {
+        "patched": 0,
+        "small": 0,
+        "unpatched": 0
+      }
+    },
+    "post_fill_metal_density_est_pct": {
+      "Metal1": 33.32,
+      "Metal2": 21.27,
+      "Metal3": 27.16,
+      "Metal4": 23.11,
+      "Metal5": 23.51,
+      "TopMetal1": 30.98,
+      "TopMetal2": 27.39
+    },
+    "same_wire_notches_closed": 23,
+    "sram_macro_instances_embedded": 8,
+    "top_cell": "qmk_ec4_soc_v4_sg13g2_asic"
+  },
+  "immutable_ec1_base_commit": "c8c58e297756347d6d97758cda45ac39d84ad07c",
+  "immutable_gate39_v1_base_commit": "0b9cd03c4834612c3020ce36bff37aab8dee0c40",
+  "klayout_sg13g2_drc": {
+    "feol_beol_antenna_drc_violations": 0,
+    "feol_beol_antenna_rules": {},
+    "log_path": "synth_state/qmk_ec4_soc_v4/logs/ec4_06_klayout_drc.log",
+    "macro_density_rule_flags": 90,
+    "profile": "--run_mode deep --mp 2 --density_thr 8 --disable_extra_rules --antenna",
+    "returncode": 0
+  },
+  "managed_via": "./chip_ctl.sh (./asic_sg13g2_ec4/chip_qmk_ec4.sh)",
+  "mpw_qfn88_padring_feasibility": {
+    "core_macro_area_mm2": 5.658206,
+    "core_macro_die_um": [
+      2772.0,
+      2041.2
+    ],
+    "fits_qfn88_perimeter": true,
+    "max_perimeter_pads_at_80um_pitch": 120,
+    "mpw_otp_puf_sk_die_provisioning_disclosure": "REGISTER_I: Production MPW silicon provisions SK_DIE in an unroutable foundry OTP/SRAM-PUF macro with external JTAG/test readout permanently blown.",
+    "mpw_outer_sealring_area_mm2": 8.906126,
+    "mpw_outer_sealring_die_um": [
+      3372.0,
+      2641.2
+    ],
+    "new_gate40_dedicated_safety_pins": [
+      "sto_fb_a_i",
+      "sto_fb_b_i",
+      "bio_fauna_proximity_i",
+      "hw_real_power_stage_armed_i",
+      "hw_flood_hv_fault_ni",
+      "hw_opt_occluded_i",
+      "hw_tether_drag_i",
+      "marshal_beacon_rx_i",
+      "marshal_beacon_tx_o"
+    ],
+    "package_target": "QFN-88 (10x10 mm, 0.40 mm pitch, exposed thermal ground paddle)",
+    "pad_pitch_um": 80.0,
+    "padframe_wrapper_module": "qmk_ec4_mpw_padframe (rtl/soc_ec4/qmk_ec4_mpw_padframe.sv)",
+    "power_ground_pads": 24,
+    "serial_plant_spi_qei_multiplexed": true,
+    "signal_io_pads": 64,
+    "total_package_pins": 88
+  },
+  "netgen_transistor_lvs": {
+    "active_top_ports_verified": 329,
+    "circuits_match_uniquely": true,
+    "extract_log_path": "synth_state/qmk_ec4_soc_v4/logs/ec4_06_klayout_lvs_extract.log",
+    "extracted_stdcell_mosfet_definitions": 3689,
+    "lvs_mismatches": 0,
+    "netgen_log_path": "synth_state/qmk_ec4_soc_v4/logs/ec4_06_netgen_lvs.log",
+    "returncode": 0,
+    "sram_masters_blackboxed": [
+      "RM_IHPSG13_1P_2048x32_c2_bm_bist",
+      "RM_IHPSG13_1P_256x32_c2_bm_bist"
+    ],
+    "sram_pin_counts_by_master": {
+      "RM_IHPSG13_1P_2048x32_c2_bm_bist": 193,
+      "RM_IHPSG13_1P_256x32_c2_bm_bist": 187
+    },
+    "tool": "Netgen 1.5.272 + KLayout 0.30.14 Deep LVS Extractor",
+    "verilog_instances_verified": 196835
+  },
+  "passed": true,
+  "pdk": "IHP-Open-PDK ihp-sg13g2 (130 nm BiCMOS)",
+  "q4_global_unprovoked_multiday_retention_days": 0,
+  "schema": "PQMS-QMK-EC4-GATE40-GUARDIAN-V2-INSTRUCTOR-SOC-V4-SG13G2-130NM-SIGNOFF-V2",
+  "stages": {
+    "01_rtl_5sram_cosim": {
+      "asic_top_sha256": "f427b1d424defac77c3d839572fa92588602ca5c270d24b4a80cb59e114903f0",
+      "log_path": "synth_state/qmk_ec4_soc_v4/logs/ec4_01_iverilog_run.log",
+      "rtl_5sram_x_errors": 0,
+      "rtl_8sram_checks_passed": 24,
+      "stage": "01_rtl_5sram_cosim",
+      "verilator_wall_warnings": 0
+    },
+    "02_yosys_sg13g2_synth": {
+      "log_path": "synth_state/qmk_ec4_soc_v4/logs/ec4_02_yosys_synth.log",
+      "stage": "02_yosys_sg13g2_synth",
+      "stats": {
+        "chip_area_mm2": 2.550625,
+        "chip_area_um2": 2550625.48,
+        "combinational_stdcells": 128400,
+        "inferred_latches": 0,
+        "sequential_dff_cells": 16736,
+        "sram_2048x32_macros": 1,
+        "sram_256x32_macros": 7,
+        "total_cells": 145144,
+        "total_sram_macros": 8
+      },
+      "synth_netlist_sha256": "88573e6effd84d688d887deb6eb7284af3f40849dba539bfe2b9111185dfc3d5"
+    },
+    "03_openroad_fp_pdn_cts": {
+      "area": {
+        "core_utilization_pct": 66.0,
+        "design_area_mm2": 3.592356,
+        "design_area_um2": 3592356.0
+      },
+      "cts_odb_sha256": "fd4edcc896443fbdb4f53d36e73930f401a4fd737776f3e9923f7cc0cc70f61a",
+      "cts_slacks": {
+        "hold_slack_ns": 0.5001,
+        "setup_slack_ns": 0.1327,
+        "tns_ns": 0.0,
+        "wns_ns": 0.0
+      },
+      "die_area_mm2": 5.658206,
+      "die_um": [
+        2772.0,
+        2041.2
+      ],
+      "log_path": "synth_state/qmk_ec4_soc_v4/logs/ec4_03_openroad_cts.log",
+      "sram_macros_placed": 8,
+      "stage": "03_openroad_fp_pdn_cts"
+    },
+    "04_openroad_route_spef": {
+      "area": {
+        "core_utilization_pct": 66.0,
+        "design_area_mm2": 3.593339,
+        "design_area_um2": 3593339.0
+      },
+      "drt_drc_violations": 0,
+      "input_antenna_diodes_inserted": 198,
+      "log_path": "synth_state/qmk_ec4_soc_v4/logs/ec4_04_openroad_route.log",
+      "lvs_netlist_sha256": "d815b855a6733f509ce60bd6d8b95c01d88e414fb18eaeeca4a135080cf8a388",
+      "parasitics_source": "OPENRCX_DETAILED_SPEF",
+      "routed_def_sha256": "26fa4adb5382e8022e02a98ca49cf71d417976227948ee92dc629f1068accb79",
+      "routed_netlist_sha256": "307f2f8f8c9d585a3c0db6b14775a875b19ae5e2c58d20b95cf4fe38ec1c97f2",
+      "spef_sha256": "3d114c0ef5eca2e66e284aead089a137f153ae105c7bfba180b0861c694b79f7",
+      "stage": "04_openroad_route_spef"
+    },
+    "05_postroute_gate_sim_and_3corner_sta": {
+      "corners": {
+        "fast_1p32V_m40C_hold_signoff": {
+          "clock_ns": 12.5,
+          "corner": "fast_1p32V_m40C",
+          "fmax_mhz": 120.63,
+          "hold_slack_ns": 0.1281,
+          "setup_slack_ns": 4.2105,
+          "target_mhz": 80.0,
+          "tns_ns": 0.0,
+          "wns_ns": 0.0
+        },
+        "slow_1p08V_125C_50mhz_orbital": {
+          "clock_ns": 20.0,
+          "corner": "slow_1p08V_125C",
+          "fmax_mhz": 52.61,
+          "hold_slack_ns": 0.3983,
+          "setup_slack_ns": 0.992,
+          "target_mhz": 50.0,
+          "tns_ns": 0.0,
+          "wns_ns": 0.0
+        },
+        "typ_1p20V_25C_80mhz_mpw_signoff": {
+          "clock_ns": 12.5,
+          "corner": "typ_1p20V_25C",
+          "fmax_mhz": 82.21,
+          "hold_slack_ns": 0.2488,
+          "power_vcd": {
+            "internal_power_mw": 98.9332,
+            "leakage_power_uw": 66.3203,
+            "switching_power_mw": 22.8755,
+            "total_power_mw": 121.8751
+          },
+          "setup_slack_ns": 0.3357,
+          "target_mhz": 80.0,
+          "tns_ns": 0.0,
+          "wns_ns": 0.0
+        }
+      },
+      "log_path": "synth_state/qmk_ec4_soc_v4/logs/ec4_05_gate_sim_run.log",
+      "postroute_gate_checks_passed": 24,
+      "postroute_gate_x_errors": 0,
+      "stage": "05_postroute_gate_sim_and_3corner_sta"
+    }
+  }
+}

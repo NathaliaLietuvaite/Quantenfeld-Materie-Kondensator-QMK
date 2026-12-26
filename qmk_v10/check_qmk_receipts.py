@@ -87,6 +87,7 @@ MAX_RECEIPT_BYTES = 20480
 
 ACTIVE_MARKDOWN_RELS: List[str] = [
     "README.md",
+    "PQMS-ODOS-MTSC-SECURITY-ROBOT-V2.md",
     "PQMS-ODOS-MTSC-SECURITY-ROBOT.md",
     "Quantum-City-Brain-Gate-38c-Chip-EC3.md",
     "QMK-EVOL-SOC-V2.md",
@@ -124,6 +125,8 @@ SEALED_ARTIFACT_RELS: List[str] = [
     "QMK-RVC-V12.md",
     "QMK-RVC-V11.md",
     "QMK-RVC-V10.md",
+    "docs/figures/QMK_EC4_GATE40_SOC_SG13G2_DIESHOT.png",
+    "docs/figures/PQMS-ODOS-MTSC-SECURITY-ROBOT-V2-BLUEPRINT.jpg",
     "docs/figures/QMK_GUARDIAN_GATE39_SOC_SG13G2_DIESHOT.png",
     "docs/figures/PQMS-ODOS-MTSC-SECURITY-ROBOT-BLUEPRINT.jpg",
     "docs/figures/QMK_EC3_GATE38C_SOC_SG13G2_DIESHOT.png",
@@ -193,6 +196,23 @@ SEALED_ARTIFACT_RELS: List[str] = [
     "rtl/soc_guardian/qmk_guardian_soc_v1_sg13g2_asic.sv",
     "rtl/soc_guardian/qmk_guardian_soc_v1_mpw_padframe.sv",
     "rtl/soc_guardian/tb_qmk_guardian_soc_v1_sg13g2_asic.sv",
+    "rtl/soc_ec4/ascon128a_hash256_sponge_ec4.sv",
+    "rtl/soc_ec4/ec4_csela_add260.sv",
+    "rtl/soc_ec4/ed25519_radix32_coproc_ec4.sv",
+    "rtl/soc_ec4/ec4_rosc_ring5_cell.sv",
+    "rtl/soc_ec4/rosc_anti_freeze_watchdog_ec4.sv",
+    "rtl/soc_ec4/sto_ch_b_demorgan_ec4.sv",
+    "rtl/soc_ec4/falcon_coproc_master_ec4.sv",
+    "rtl/soc_ec4/adapt_ss1_morph_gate_ec4.sv",
+    "rtl/soc_ec4/witness_keyring_vault_v2_ec4.sv",
+    "rtl/soc_ec4/escalation_sluice_v2_ec4.sv",
+    "rtl/soc_ec4/lifeguard_mesh_v2_ec4.sv",
+    "rtl/soc_ec4/instructor_crowd_coord_ec4.sv",
+    "rtl/soc_ec4/qmk_system_minus1_ec4_mmio.sv",
+    "rtl/soc_ec4/qmk_ec4_soc_v4_top.sv",
+    "rtl/soc_ec4/qmk_ec4_soc_v4_sg13g2_asic.sv",
+    "rtl/soc_ec4/qmk_ec4_mpw_padframe.sv",
+    "rtl/soc_ec4/tb_qmk_ec4_soc_v4_sg13g2_asic.sv",
     "formal_lean4/lean-toolchain",
     "formal_lean4/README.md",
     "formal_lean4/QMKV11Theorems.lean",
@@ -205,6 +225,7 @@ SEALED_ARTIFACT_RELS: List[str] = [
     "formal_lean4/Ec2EvolSocTheorems.lean",
     "formal_lean4/Ec3Gate38cCityBrainTheorems.lean",
     "formal_lean4/GuardianGate39SecurityBrainTheorems.lean",
+    "formal_lean4/Ec4CityBrainGuardianInstructorTheorems.lean",
     "qmk_v10/__init__.py",
     "qmk_v10/substrate_anchors.py",
     "qmk_v10/q2_30_interlock.py",
@@ -313,6 +334,28 @@ SEALED_ARTIFACT_RELS: List[str] = [
     "soc_linux_guardian/init_guardian_witness_suite.c",
     "soc_linux_guardian/sim_qmk_guardian_linux_soc.cpp",
     "soc_linux_guardian/build_and_boot_guardian_linux.sh",
+    "qmk_ec4/__init__.py",
+    "qmk_ec4/mpw_padring_budget_ec4.py",
+    "qmk_ec4/ec4_lvs_helper.py",
+    "qmk_ec4/ec4_asic_helpers.py",
+    "qmk_ec4/ec4_sg13g2_pipeline.py",
+    "qmk_ec4/regime3b_multiworld_subway_benchmark.py",
+    "qmk_ec4/render_ec4_dieshot.py",
+    "qmk_ec4/render_ec4_blueprint.py",
+    "qmk_ec4/generate_ec4_paper.py",
+    "qmk_ec4/tests/__init__.py",
+    "qmk_ec4/tests/test_qmk_ec4_suite.py",
+    "asic_sg13g2_ec4/chip_qmk_ec4.sh",
+    "asic_sg13g2_ec4/qmk_ec4_soc_v4_sg13g2.sdc",
+    "asic_sg13g2_ec4/openroad_qmk_ec4_pnr.tcl",
+    "asic_sg13g2_ec4/gdsii_streamout_ec4_sg13g2.py",
+    "soc_linux_ec4/qmk_ec4_soc_v4.dts",
+    "soc_linux_ec4/init_ec4_guardian_instructor_suite.c",
+    "soc_linux_ec4/sim_qmk_ec4_linux_soc.cpp",
+    "soc_linux_ec4/build_and_boot_ec4_linux.sh",
+    "telemetry/QMK_EC4_GATE40_SOC_RECEIPT.json",
+    "telemetry/QMK_EC4_GATE40_LINUX_RECEIPT.json",
+    "telemetry/QMK_EC4_GATE40_REGIME3B_RECEIPT.json",
     "tools/github_math_guard.py",
     "bridge/ACE_SYNC_LEDGER.json",
     "bridge/FOUR_REPO_SYNC_POLICY.md",
@@ -413,6 +456,7 @@ def audit_all_qmk_python(root: Path) -> Dict[str, object]:
         "qmk_ec2",
         "qmk_ec3",
         "qmk_guardian",
+        "qmk_ec4",
     )
     for pkg in pkgs:
         for py_file in sorted((root / pkg).rglob("*.py")):
@@ -421,6 +465,7 @@ def audit_all_qmk_python(root: Path) -> Dict[str, object]:
     reports.append(audit_py_file_op02(root / "asic_sg13g2_ec2" / "gdsii_streamout_ec2_sg13g2.py"))
     reports.append(audit_py_file_op02(root / "asic_sg13g2_ec3" / "gdsii_streamout_ec3_sg13g2.py"))
     reports.append(audit_py_file_op02(root / "asic_sg13g2_guardian" / "gdsii_streamout_guardian_sg13g2.py"))
+    reports.append(audit_py_file_op02(root / "asic_sg13g2_ec4" / "gdsii_streamout_ec4_sg13g2.py"))
     all_clean = all(bool(item["op02_clean"]) for item in reports)
     return {"module_count": len(reports), "all_op02_clean": all_clean, "modules": reports}
 

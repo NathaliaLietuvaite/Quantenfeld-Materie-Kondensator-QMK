@@ -88,3 +88,11 @@ iverilog -g2012 -o /tmp/qmk_v10_tb.vvp rtl/qmk_v10_voxel_synthesizer.sv rtl/tb_q
 # Mainline Linux 6.6.68 LTS (RV32IMA + Sv32 MMU) Verilator 5.055 Cold-Boot & Ring-3 /init Red-Team + Live Orbital CME Proof
 bash soc_linux/build_and_boot_linux.sh
 ```
+
+### Gate 40 — Chip EC4 (`QMK-CITYBRAIN-GUARDIAN-SOC-V4`, `rtl/soc_ec4/`)
+
+- `rtl/soc_ec4/ascon128a_hash256_sponge_ec4.sv`, `ec4_csela_add260.sv`, `ed25519_radix32_coproc_ec4.sv`: `AUTH-CRYPTO-02` non-blocking `ASCON-128a/Hash256` + `255-bit` Twisted Edwards `Ed25519`.
+- `rtl/soc_ec4/ec4_rosc_ring5_cell.sv`, `rosc_anti_freeze_watchdog_ec4.sv`, `witness_keyring_vault_v2_ec4.sv`: `WITNESS-VAULT-02` `2 KB` Dual-Bank `128b` `UNROUTABLE` Keyring, `Q4` `0`-day unprovoked retention, `3-of-3` `Ed25519` quorum & `256`-cycle `ROSC` `2`-FF CDC wipe.
+- `rtl/soc_ec4/sto_ch_b_demorgan_ec4.sv`, `falcon_coproc_master_ec4.sv`, `adapt_ss1_morph_gate_ec4.sv`: `FALCON-LINK-02` `UQ1.15` ceiling quantizer, `DUAL-STO-CAT3-02` dark-pulse feedback & mechanical `SS1` standstill gate.
+- `rtl/soc_ec4/escalation_sluice_v2_ec4.sv`, `lifeguard_mesh_v2_ec4.sv`, `instructor_crowd_coord_ec4.sv`: Two-Vector subway crowd de-escalation, `0`-cycle force drop on retreat, `SENSOR-BLIND-SAFE-01`, `25.0 ns` Flood/HV/Fire/Med `Fail-Open`, `4-Echelon` dispatch & `AI-INSTRUCTOR`.
+- `rtl/soc_ec4/qmk_system_minus1_ec4_mmio.sv`, `qmk_ec4_soc_v4_top.sv`, `qmk_ec4_soc_v4_sg13g2_asic.sv` (`8` Foundry `1P` SRAMs), `qmk_ec4_mpw_padframe.sv` (`QFN-88`), `tb_qmk_ec4_soc_v4_sg13g2_asic.sv` (`24/24` checks).
